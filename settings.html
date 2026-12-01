@@ -21,7 +21,7 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background: var(--bg); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+        body { background: var(--bg); color: var(--text-dark); display: flex; min-height: 100vh; height: 100dvh; overflow: hidden; }
 
         /* SIDEBAR & HEADER */
         .sidebar { width: var(--sidebar-width); background: var(--card-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px 20px; z-index: 50; transition: left 0.3s ease; flex-shrink: 0; }
@@ -40,7 +40,7 @@
 
         .mobile-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 40; display: none; backdrop-filter: blur(2px); }
         .mobile-overlay.active { display: block; }
-        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; position: relative; }
+        .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; position: relative; }
 
         .header { background: var(--bg); padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; gap: 16px; border-bottom: 1px solid rgba(226,232,240,0.6); }
         .mobile-toggle { display: none; background: transparent; border: none; cursor: pointer; color: var(--text-dark); padding: 4px; }
@@ -79,7 +79,7 @@
         .tab-pane.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-        .pane-header { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #F1F5F9; }
+        .pane-header { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
         .pane-header h2 { font-size: 1.08rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
         .pane-header p { font-size: 0.8rem; color: var(--text-muted); }
 
@@ -99,13 +99,69 @@
         /* INPUT WITH ACTION BUTTON */
         .input-action-wrap { display: flex; gap: 8px; }
         .input-action-wrap input { flex: 1; min-width: 0; }
-        .btn-outline { background: #F8FAFC; border: 1px solid var(--border); color: var(--text-dark); padding: 0 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.2s; }
+        .btn-outline { background: #F8FAFC; border: 1px solid var(--border); color: var(--text-dark); padding: 0 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: background 0.2s; text-decoration: none; }
         .btn-outline:hover { background: #E2E8F0; }
 
-        /* LIVE BRANDING PREVIEW */
-        .brand-preview { grid-column: 1 / -1; border-radius: 12px; padding: 16px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: linear-gradient(135deg, #00B37E, #007BFF); }
-        .brand-preview-text { font-size: 0.85rem; font-weight: 600; }
-        .brand-preview-badge { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 99px; }
+        /* VISUAL TEMPLATE PICKER */
+        .template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .template-card { border: 2px solid var(--border); border-radius: 14px; padding: 12px; background: #fff; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 10px; text-align: left; position: relative; }
+        .template-card:hover { border-color: #94A3B8; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .template-card.active { border-color: var(--blue); background: #F8FBFF; box-shadow: 0 0 0 3px rgba(0,123,255,0.12); }
+        .tpl-check { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; display: none; align-items: center; justify-content: center; z-index: 2; }
+        .template-card.active .tpl-check { display: flex; }
+
+        /* MINI PORTAL MOCKUPS */
+        .mini-portal { border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 7px; border: 1px solid rgba(15,23,42,0.08); overflow: hidden; }
+        .mini-header { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+        .mini-wifi { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+        .mini-title { font-size: 0.65rem; font-weight: 700; }
+        .mini-sub { font-size: 0.52rem; opacity: 0.7; }
+        .mini-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 2px; border-radius: 99px; font-size: 0.5rem; font-weight: 700; text-align: center; }
+        .mini-tabs span { padding: 3px 4px; border-radius: 99px; }
+        .mini-list { display: flex; flex-direction: column; gap: 4px; }
+        .mini-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 7px; border-radius: 6px; font-size: 0.56rem; font-weight: 600; }
+        .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .mini-pkg { padding: 6px; border-radius: 7px; display: flex; flex-direction: column; gap: 2px; position: relative; }
+        .mini-pkg-name { font-size: 0.54rem; font-weight: 600; }
+        .mini-pkg-price { font-size: 0.62rem; font-weight: 800; }
+        .mini-badge { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); font-size: 0.44rem; font-weight: 800; padding: 1px 5px; border-radius: 99px; white-space: nowrap; }
+        .mini-cta { text-align: center; padding: 6px; border-radius: 7px; font-size: 0.58rem; font-weight: 700; color: #fff; margin-top: 2px; }
+
+        /* Classic Mockup */
+        .mini-portal.classic { background: #F8FAFC; color: #0F172A; }
+        .mini-portal.classic .mini-wifi { background: #E6F7F2; color: #00B37E; }
+        .mini-portal.classic .mini-row { background: #fff; border: 1px solid #E2E8F0; }
+        .mini-portal.classic .mini-row.pop { border-color: #00B37E; background: #F0FDF9; }
+        .mini-portal.classic .mini-cta { background: #00B37E; }
+
+        /* Modern Grid Mockup */
+        .mini-portal.modern { background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%); color: #0F172A; }
+        .mini-portal.modern .mini-wifi { background: #DBEAFE; color: #007BFF; }
+        .mini-portal.modern .mini-tabs { background: #E2E8F0; }
+        .mini-portal.modern .mini-tabs span:first-child { background: #007BFF; color: #fff; }
+        .mini-portal.modern .mini-pkg { background: #fff; border: 1px solid #E2E8F0; }
+        .mini-portal.modern .mini-pkg.pop { border: 1.5px solid #007BFF; background: #EFF6FF; }
+        .mini-portal.modern .mini-badge { background: #007BFF; color: #fff; }
+        .mini-portal.modern .mini-cta { background: linear-gradient(90deg, #00B37E, #007BFF); }
+
+        /* Dark Cyber Mockup */
+        .mini-portal.dark { background: linear-gradient(180deg, #0B1120 0%, #0F172A 100%); color: #F8FAFC; border-color: #1E293B; }
+        .mini-portal.dark .mini-wifi { background: rgba(0,179,126,0.18); color: #00E5A0; }
+        .mini-portal.dark .mini-tabs { background: #1E293B; color: #94A3B8; }
+        .mini-portal.dark .mini-tabs span:first-child { background: #00B37E; color: #fff; }
+        .mini-portal.dark .mini-pkg { background: #1E293B; border: 1px solid #334155; }
+        .mini-portal.dark .mini-pkg.pop { border: 1.5px solid #00E5A0; box-shadow: 0 0 8px rgba(0,229,160,0.3); }
+        .mini-portal.dark .mini-badge { background: #00B37E; color: #fff; }
+        .mini-portal.dark .mini-cta { background: linear-gradient(90deg, #00B37E, #007BFF); }
+
+        .tpl-meta { display: flex; flex-direction: column; gap: 2px; }
+        .tpl-name { font-size: 0.84rem; font-weight: 700; color: var(--text-dark); }
+        .tpl-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; }
+
+        /* ACTION ROW */
+        .branding-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .btn-preview { background: #F0FDF9; color: #047857; border: 1px solid #A7F3D0; padding: 12px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: all 0.2s; }
+        .btn-preview:hover { background: #DCFCE7; border-color: #6EE7B7; }
 
         .btn-primary { background: var(--blue); color: #fff; border: none; padding: 12px 22px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
         .btn-primary:hover { background: #0056b3; }
@@ -125,10 +181,11 @@
             .settings-layout { grid-template-columns: 1fr; gap: 16px; }
             .tabs-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .tab-btn { justify-content: center; text-align: center; padding: 12px 10px; font-size: 0.8rem; }
+            .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         @media (max-width: 768px) {
-            .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; }
+            .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; height: 100dvh; }
             .sidebar.open { left: 0; }
             .mobile-toggle { display: block; }
             .header { padding: 12px 16px; }
@@ -136,8 +193,13 @@
             .page-header h1 { font-size: 1.3rem; }
             .tab-content-container { padding: 18px 16px; }
             .form-grid { grid-template-columns: 1fr; gap: 14px; }
-            .btn-primary { width: 100%; }
+            .branding-actions { flex-direction: column; align-items: stretch; }
+            .btn-primary, .btn-preview { width: 100%; }
             .toast-container { left: 14px; right: 14px; bottom: 14px; max-width: none; }
+        }
+
+        @media (max-width: 560px) {
+            .template-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -206,15 +268,87 @@
                     <!-- BRANDING TAB -->
                     <div class="tab-pane active" id="tab-branding">
                         <div class="pane-header">
-                            <h2>Captive Portal Branding</h2>
-                            <p>Customize how your Wi-Fi login and payment portal looks to customers.</p>
+                            <div>
+                                <h2>Captive Portal Branding</h2>
+                                <p>Choose your captive portal template, customize your brand colors, and open a live preview in your browser.</p>
+                            </div>
                         </div>
                         <form id="formBranding">
+                            <input type="hidden" id="portalTemplate" value="classic">
                             <div class="form-grid">
-                                <div class="brand-preview" id="brandPreviewBox">
-                                    <span class="brand-preview-text" id="brandPreviewText">Welcome to High-Speed Wi-Fi</span>
-                                    <span class="brand-preview-badge">Live Preview</span>
+                                <div class="form-group full">
+                                    <label>Captive Portal Template</label>
+                                    <div class="template-grid" id="templateGrid">
+                                        <!-- TEMPLATE 1: CLASSIC VERTICAL -->
+                                        <button type="button" class="template-card active" data-template="classic">
+                                            <span class="tpl-check"><i data-lucide="check" width="13"></i></span>
+                                            <div class="mini-portal classic">
+                                                <div class="mini-header">
+                                                    <div class="mini-wifi"><i data-lucide="wifi" width="11"></i></div>
+                                                    <div class="mini-title">Your Wi-Fi</div>
+                                                    <div class="mini-sub">Fast • Secure • Reliable</div>
+                                                </div>
+                                                <div class="mini-list">
+                                                    <div class="mini-row"><span>1 Hour</span><span>KES 10</span></div>
+                                                    <div class="mini-row pop"><span>★ 6 Hours</span><span>KES 20</span></div>
+                                                    <div class="mini-row"><span>1 Day</span><span>KES 30</span></div>
+                                                </div>
+                                                <div class="mini-cta">Pay with M-Pesa</div>
+                                            </div>
+                                            <div class="tpl-meta">
+                                                <div class="tpl-name">Classic Vertical</div>
+                                                <div class="tpl-desc">Simple, familiar vertical package list.</div>
+                                            </div>
+                                        </button>
+
+                                        <!-- TEMPLATE 2: MODERN GRID -->
+                                        <button type="button" class="template-card" data-template="modern_grid">
+                                            <span class="tpl-check"><i data-lucide="check" width="13"></i></span>
+                                            <div class="mini-portal modern">
+                                                <div class="mini-header">
+                                                    <div class="mini-wifi"><i data-lucide="wifi" width="11"></i></div>
+                                                    <div class="mini-title">Your Wi-Fi</div>
+                                                </div>
+                                                <div class="mini-tabs"><span>Buy Plan</span><span>Voucher</span></div>
+                                                <div class="mini-grid">
+                                                    <div class="mini-pkg"><span class="mini-pkg-name">1 Hour</span><span class="mini-pkg-price">KES 10</span></div>
+                                                    <div class="mini-pkg pop"><span class="mini-badge">★ Popular</span><span class="mini-pkg-name">6 Hours</span><span class="mini-pkg-price">KES 20</span></div>
+                                                    <div class="mini-pkg"><span class="mini-pkg-name">1 Day</span><span class="mini-pkg-price">KES 30</span></div>
+                                                    <div class="mini-pkg"><span class="mini-pkg-name">1 Week</span><span class="mini-pkg-price">KES 135</span></div>
+                                                </div>
+                                                <div class="mini-cta">Pay with M-Pesa</div>
+                                            </div>
+                                            <div class="tpl-meta">
+                                                <div class="tpl-name">Modern Grid</div>
+                                                <div class="tpl-desc">Bright 2-column cards with tabbed checkout.</div>
+                                            </div>
+                                        </button>
+
+                                        <!-- TEMPLATE 3: DARK CYBER -->
+                                        <button type="button" class="template-card" data-template="dark_cyber">
+                                            <span class="tpl-check"><i data-lucide="check" width="13"></i></span>
+                                            <div class="mini-portal dark">
+                                                <div class="mini-header">
+                                                    <div class="mini-wifi"><i data-lucide="wifi" width="11"></i></div>
+                                                    <div class="mini-title">Your Wi-Fi</div>
+                                                </div>
+                                                <div class="mini-tabs"><span>Buy Plan</span><span>Voucher</span></div>
+                                                <div class="mini-grid">
+                                                    <div class="mini-pkg"><span class="mini-pkg-name">1 Hour</span><span class="mini-pkg-price">KES 10</span></div>
+                                                    <div class="mini-pkg pop"><span class="mini-badge">★ Popular</span><span class="mini-pkg-name">6 Hours</span><span class="mini-pkg-price">KES 20</span></div>
+                                                    <div class="mini-pkg"><span class="mini-pkg-name">1 Day</span><span class="mini-pkg-price">KES 30</span></div>
+                                                    <div class="mini-pkg"><span class="mini-pkg-name">1 Week</span><span class="mini-pkg-price">KES 135</span></div>
+                                                </div>
+                                                <div class="mini-cta">Pay with M-Pesa</div>
+                                            </div>
+                                            <div class="tpl-meta">
+                                                <div class="tpl-name">Dark Cyber</div>
+                                                <div class="tpl-desc">Sleek dark mode with glowing highlights.</div>
+                                            </div>
+                                        </button>
+                                    </div>
                                 </div>
+
                                 <div class="form-group">
                                     <label>Primary Theme Color</label>
                                     <div class="color-picker-wrap">
@@ -242,15 +376,21 @@
                                     <input type="text" id="brandWelcome" placeholder="Welcome to High-Speed Wi-Fi">
                                 </div>
                             </div>
-                            <button type="submit" class="btn-primary" id="btnBranding"><i data-lucide="save" width="16"></i> Save Branding</button>
+
+                            <div class="branding-actions">
+                                <button type="submit" class="btn-primary" id="btnBranding"><i data-lucide="save" width="16"></i> Save Branding</button>
+                                <button type="button" class="btn-preview" id="btnLivePreview"><i data-lucide="external-link" width="16"></i> Live Preview Portal</button>
+                            </div>
                         </form>
                     </div>
 
                     <!-- PAYHERO TAB -->
                     <div class="tab-pane" id="tab-payhero">
                         <div class="pane-header">
-                            <h2>PayHero Integration</h2>
-                            <p>Connect your PayHero account so customer Wi-Fi payments settle directly to you.</p>
+                            <div>
+                                <h2>PayHero Integration</h2>
+                                <p>Connect your PayHero account so customer Wi-Fi payments settle directly to you.</p>
+                            </div>
                         </div>
                         <form id="formPayhero">
                             <div class="form-grid">
@@ -280,8 +420,10 @@
                     <!-- BUSINESS TAB -->
                     <div class="tab-pane" id="tab-business">
                         <div class="pane-header">
-                            <h2>Business Profile</h2>
-                            <p>Used on customer SMS vouchers, router outage alerts, and your dashboard.</p>
+                            <div>
+                                <h2>Business Profile</h2>
+                                <p>Used on customer SMS vouchers, router outage alerts, and your dashboard.</p>
+                            </div>
                         </div>
                         <form id="formBusiness">
                             <div class="form-grid">
@@ -301,8 +443,10 @@
                     <!-- SECURITY TAB -->
                     <div class="tab-pane" id="tab-security">
                         <div class="pane-header">
-                            <h2>Admin Credentials</h2>
-                            <p>Update your login username or password. Leave a field blank to keep it unchanged.</p>
+                            <div>
+                                <h2>Admin Credentials</h2>
+                                <p>Update your login username or password. Leave a field blank to keep it unchanged.</p>
+                            </div>
                         </div>
                         <form id="formSecurity">
                             <div class="form-grid">

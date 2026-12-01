@@ -26,6 +26,15 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
+    const STORAGE_VOUCHER_KEY = `isp_voucher_${tenantId}`;
+    const AUTO_CONNECT_GUARD_KEY = `isp_autoconnect_ts_${tenantId}`;
+
+    function getCleanMac() {
+        const raw = urlParams.get('mac') || (window.mTikData ? window.mTikData.mac : "") || "";
+        const cleaned = raw.trim();
+        return (!cleaned || cleaned.includes('$(')) ? "" : cleaned;
+    }
+
     // Grab the router's local IP destination and add Google Redirect
     let routerLoginUrl = urlParams.get('login_url') || "http://10.0.0.1/login";
     if (routerLoginUrl.includes('?')) {
@@ -59,6 +68,53 @@ document.addEventListener("DOMContentLoaded", () => {
         const valid = ['classic', 'modern_grid', 'dark_cyber'];
         const chosen = valid.includes(tpl) ? tpl : 'classic';
         document.body.dataset.theme = chosen;
+    }
+
+    // --- AUTO-CONNECT ACTIVE DEVICES (MAC + SAVED VOUCHER) ---
+    async function attemptAutoConnect() {
+        if (isPreview) return false;
+
+        // Prevent rapid redirect loops if router bounces back
+        try {
+            const lastAttempt = parseInt(sessionStorage.getItem(AUTO_CONNECT_GUARD_KEY) || "0", 10);
+            if (lastAttempt && (Date.now() - lastAttempt) < 15000) return false;
+        } catch (e) {}
+
+        const mac = getCleanMac();
+        let savedVoucher = "";
+        try {
+            savedVoucher = (localStorage.getItem(STORAGE_VOUCHER_KEY) || "").trim().toUpperCase();
+        } catch (e) {}
+
+        if (!mac && !savedVoucher) return false;
+
+        try {
+            const params = new URLSearchParams({ tenant_id: tenantId });
+            if (mac) params.set('mac', mac);
+            if (savedVoucher) params.set('voucher', savedVoucher);
+
+            const res = await fetch(`${API_BASE}/auto-connect?${params.toString()}`);
+            if (!res.ok) return false;
+
+            const data = await res.json();
+            if (data.status === "active" && data.username) {
+                try {
+                    localStorage.setItem(STORAGE_VOUCHER_KEY, data.username);
+                    sessionStorage.setItem(AUTO_CONNECT_GUARD_KEY, String(Date.now()));
+                } catch (e) {}
+
+                showToast("Active plan detected! Reconnecting you automatically...");
+                const user = encodeURIComponent(data.username);
+                const pass = encodeURIComponent(data.password || data.username);
+                setTimeout(() => {
+                    window.location.href = `${routerLoginUrl}&username=${user}&password=${pass}`;
+                }, 900);
+                return true;
+            }
+        } catch (err) {
+            console.error("Auto-connect check failed:", err);
+        }
+        return false;
     }
 
     // --- DYNAMIC BRANDING ENGINE (Tenant Specific) ---
@@ -229,7 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnPay.disabled = true;
 
         try {
-            const routerMac = urlParams.get('mac') || (window.mTikData ? window.mTikData.mac : "");
+            const routerMac = getCleanMac();
             const routerIp = urlParams.get('routerIp') || urlParams.get('ip') || (window.mTikData ? window.mTikData.ip : "");
 
             const res = await fetch(`${API_BASE}/pay`, {
@@ -262,6 +318,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (checkData.status === "success") {
                             clearInterval(pollInterval);
                             const autoVoucher = checkData.voucher;
+
+                            try { localStorage.setItem(STORAGE_VOUCHER_KEY, autoVoucher); } catch (e) {}
 
                             if (isPreview && !hasRouterLoginUrl) {
                                 btnPay.innerHTML = originalText;
@@ -303,7 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnConnect.innerHTML = `Verifying Code...`;
         btnConnect.disabled = true;
 
-        const routerMac = urlParams.get('mac') || (window.mTikData ? window.mTikData.mac : "");
+        const routerMac = getCleanMac();
 
         try {
             const res = await fetch(`${API_BASE}/reconnect`, {
@@ -316,6 +374,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (res.ok) {
                 const autoVoucher = data.username || voucher;
+
+                try { localStorage.setItem(STORAGE_VOUCHER_KEY, autoVoucher); } catch (e) {}
 
                 if (isPreview && !hasRouterLoginUrl) {
                     btnConnect.innerHTML = originalText;
@@ -338,7 +398,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    loadPortalBranding().then((isSuspended) => {
-        if (!isSuspended) loadPackages();
+    loadPortalBranding().then(async (isSuspended) => {
+        if (isSuspended) return;
+        const reconnecting = await attemptAutoConnect();
+        if (!reconnecting) loadPackages();
     });
 });

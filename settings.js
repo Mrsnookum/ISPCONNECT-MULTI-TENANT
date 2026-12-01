@@ -85,25 +85,60 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // --- LIVE BRANDING PREVIEW ---
+    // --- TEMPLATE PICKER & LIVE PREVIEW BUTTON ---
     const primaryInput = document.getElementById('brandPrimary');
     const secondaryInput = document.getElementById('brandSecondary');
+    const logoInput = document.getElementById('brandLogo');
+    const bgInput = document.getElementById('brandBg');
     const welcomeInput = document.getElementById('brandWelcome');
-    const previewBox = document.getElementById('brandPreviewBox');
-    const previewText = document.getElementById('brandPreviewText');
+    const templateInput = document.getElementById('portalTemplate');
+    const templateCards = document.querySelectorAll('#templateGrid .template-card');
+    const btnLivePreview = document.getElementById('btnLivePreview');
 
-    function updateBrandPreview() {
+    let currentTenantId = null;
+
+    function selectTemplateCard(tpl) {
+        const valid = ['classic', 'modern_grid', 'dark_cyber'].includes(tpl) ? tpl : 'classic';
+        templateInput.value = valid;
+        templateCards.forEach(card => {
+            card.classList.toggle('active', card.dataset.template === valid);
+        });
+    }
+
+    function updateColorHex() {
         const p = primaryInput.value || '#00B37E';
         const s = secondaryInput.value || '#007BFF';
         document.getElementById('brandPrimaryHex').textContent = p.toUpperCase();
         document.getElementById('brandSecondaryHex').textContent = s.toUpperCase();
-        previewBox.style.background = `linear-gradient(135deg, ${p}, ${s})`;
-        previewText.textContent = welcomeInput.value.trim() || 'Welcome to High-Speed Wi-Fi';
     }
 
-    primaryInput.addEventListener('input', updateBrandPreview);
-    secondaryInput.addEventListener('input', updateBrandPreview);
-    welcomeInput.addEventListener('input', updateBrandPreview);
+    templateCards.forEach(card => {
+        card.addEventListener('click', () => {
+            selectTemplateCard(card.dataset.template);
+        });
+    });
+
+    primaryInput.addEventListener('input', updateColorHex);
+    secondaryInput.addEventListener('input', updateColorHex);
+
+    if (btnLivePreview) {
+        btnLivePreview.addEventListener('click', () => {
+            if (!currentTenantId) {
+                showToast("Still loading your tenant profile. Please wait a second.", "error");
+                return;
+            }
+            const params = new URLSearchParams({
+                tenant_id: currentTenantId,
+                preview: '1',
+                template: templateInput.value || 'classic',
+                primary: primaryInput.value || '#00B37E',
+                secondary: secondaryInput.value || '#007BFF'
+            });
+            const welcome = welcomeInput.value.trim();
+            if (welcome) params.set('welcome', welcome);
+            window.open(`portal.html?${params.toString()}`, '_blank', 'noopener');
+        });
+    }
 
     // --- PAYHERO HELPERS ---
     document.getElementById('togglePhKey').addEventListener('click', (e) => {
@@ -134,12 +169,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const data = await res.json();
 
+            if (data.tenant_id) currentTenantId = data.tenant_id;
             if (data.brand_primary) primaryInput.value = data.brand_primary;
             if (data.brand_secondary) secondaryInput.value = data.brand_secondary;
-            if (data.brand_logo) document.getElementById('brandLogo').value = data.brand_logo;
-            if (data.brand_bg) document.getElementById('brandBg').value = data.brand_bg;
+            if (data.brand_logo) logoInput.value = data.brand_logo;
+            if (data.brand_bg) bgInput.value = data.brand_bg;
             if (data.brand_welcome) welcomeInput.value = data.brand_welcome;
-            updateBrandPreview();
+            selectTemplateCard(data.portal_template || 'classic');
+            updateColorHex();
 
             if (data.payhero_api_key) document.getElementById('phApiKey').value = data.payhero_api_key;
             if (data.payhero_channel_id) document.getElementById('phChannel').value = data.payhero_channel_id;
@@ -188,9 +225,10 @@ document.addEventListener("DOMContentLoaded", () => {
         saveSettings('branding', {
             brand_primary: primaryInput.value,
             brand_secondary: secondaryInput.value,
-            brand_logo: document.getElementById('brandLogo').value.trim(),
-            brand_bg: document.getElementById('brandBg').value.trim(),
-            brand_welcome: welcomeInput.value.trim()
+            brand_logo: logoInput.value.trim(),
+            brand_bg: bgInput.value.trim(),
+            brand_welcome: welcomeInput.value.trim(),
+            portal_template: templateInput.value || 'classic'
         }, 'btnBranding', '<i data-lucide="save" width="16"></i> Save Branding');
     });
 

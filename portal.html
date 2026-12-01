@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Connect | ISP Wi-Fi</title>
+    <title>Connect | Wi-Fi</title>
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
 
     <!-- MIKROTIK DATA INJECTION -->
     <script>
@@ -25,6 +27,7 @@
             --primary: #00B37E;
             --primary-dark: #00996B;
             --primary-soft: #ECFDF5;
+            --secondary: #007BFF;
             --accent-blue: #2563EB;
             --text-dark: #0F172A;
             --text-body: #334155;
@@ -45,37 +48,39 @@
             align-items: center;
             justify-content: center;
             padding: 18px 16px 28px;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
         }
 
         .portal-shell {
             width: 100%;
-            max-width: 410px;
+            max-width: 420px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
-        /* TOP BRAND BAR */
-        .top-brand-bar {
+        /* PREVIEW MODE BANNER */
+        .preview-banner {
+            display: none;
             width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 6px 0 14px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #FEF3C7;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-align: center;
         }
+        .preview-banner.visible { display: block; }
 
-        .top-brand-name {
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--text-dark);
-        }
-
-        /* HERO WELCOME */
+        /* HERO WELCOME (WHITE-LABELED TO ISP) */
         .portal-hero {
             text-align: center;
-            padding: 4px 8px 20px;
+            padding: 6px 8px 18px;
             width: 100%;
         }
 
@@ -84,6 +89,15 @@
             align-items: center;
             justify-content: center;
             margin-bottom: 10px;
+        }
+
+        .brand-logo-img {
+            display: none;
+            max-height: 52px;
+            max-width: 180px;
+            object-fit: contain;
+            margin: 0 auto 10px;
+            border-radius: 8px;
         }
 
         .portal-hero h1 {
@@ -113,7 +127,7 @@
             font-weight: 500;
         }
 
-        /* MAIN WHITE CARD */
+        /* MAIN CARD */
         .portal-card {
             width: 100%;
             background: var(--card-bg);
@@ -123,15 +137,43 @@
             overflow: hidden;
         }
 
-        /* Accent bar preserves #portalLeftPanel hook for dynamic ISP brand color */
         .portal-accent-bar {
             height: 4px;
             width: 100%;
-            background: linear-gradient(90deg, var(--primary) 0%, var(--accent-blue) 100%);
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
         }
 
         .portal-card-body {
             padding: 20px 18px 22px;
+        }
+
+        /* SEGMENTED MODE TABS (VISIBLE ON MODERN_GRID & DARK_CYBER) */
+        .mode-tabs {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 12px;
+            background: #F1F5F9;
+            margin-bottom: 18px;
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 9px 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-tab.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
         }
 
         .section-heading {
@@ -140,9 +182,21 @@
             color: var(--text-dark);
             margin-bottom: 12px;
             letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
-        /* PACKAGE RADIO LIST */
+        .secure-pill {
+            display: none;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--primary);
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* PACKAGE LIST (DEFAULT: CLASSIC VERTICAL) */
         .package-grid {
             display: flex;
             flex-direction: column;
@@ -158,21 +212,20 @@
             gap: 12px;
             padding: 8px 0 4px;
             width: 100%;
+            grid-column: 1 / -1;
         }
 
         .pkg-spinner-ring {
             width: 42px;
             height: 42px;
             border-radius: 50%;
-            background: conic-gradient(from 0deg, var(--primary), var(--accent-blue), transparent 78%);
+            background: conic-gradient(from 0deg, var(--primary), var(--secondary), transparent 78%);
             -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
             mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
             animation: pkgSpin 0.85s linear infinite;
         }
 
-        @keyframes pkgSpin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes pkgSpin { to { transform: rotate(360deg); } }
 
         .pkg-loader-text {
             font-size: 0.8rem;
@@ -213,28 +266,11 @@
 
         .pkg-skeleton-card:nth-child(2)::after { animation-delay: 0.15s; }
         .pkg-skeleton-card:nth-child(3)::after { animation-delay: 0.3s; }
+        @keyframes pkgShimmer { 100% { transform: translateX(100%); } }
 
-        @keyframes pkgShimmer {
-            100% { transform: translateX(100%); }
-        }
-
-        .pkg-skel-pill {
-            height: 10px;
-            width: 58%;
-            border-radius: 999px;
-            background: #E2E8F0;
-        }
-
-        .pkg-skel-line {
-            height: 8px;
-            width: 85%;
-            border-radius: 999px;
-            background: #E2E8F0;
-        }
-
-        .pkg-skel-line.short {
-            width: 52%;
-        }
+        .pkg-skel-pill { height: 10px; width: 58%; border-radius: 999px; background: #E2E8F0; }
+        .pkg-skel-line { height: 8px; width: 85%; border-radius: 999px; background: #E2E8F0; }
+        .pkg-skel-line.short { width: 52%; }
 
         .pkg-btn {
             position: relative;
@@ -256,7 +292,7 @@
         .pkg-btn:active { transform: scale(0.99); }
         .pkg-btn:hover { border-color: #CBD5E1; background: #FAFCFF; }
 
-        /* Radio Ring (Left) */
+        /* Radio Ring (Classic) */
         .pkg-btn::before {
             content: '';
             width: 19px;
@@ -286,10 +322,32 @@
             white-space: nowrap;
         }
 
+        /* MOST POPULAR BADGE */
+        .popular-badge {
+            position: absolute;
+            top: -10px;
+            left: 14px;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 99px;
+            letter-spacing: 0.02em;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+            white-space: nowrap;
+            z-index: 2;
+        }
+
+        .pkg-btn.popular {
+            border-color: var(--primary);
+            margin-top: 6px;
+        }
+
         .pkg-btn.selected {
-            border-color: var(--accent-blue);
+            border-color: var(--secondary);
             background: #F8FBFF;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
         .pkg-btn.selected::before {
@@ -298,7 +356,6 @@
             box-shadow: 0 0 0 3px rgba(0, 179, 126, 0.16);
         }
 
-        /* Corner Check Badge on Selected Package */
         .pkg-btn.selected::after {
             content: '✓';
             position: absolute;
@@ -307,7 +364,7 @@
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: var(--accent-blue);
+            background: var(--secondary);
             color: #FFFFFF;
             font-size: 0.7rem;
             font-weight: 800;
@@ -316,6 +373,7 @@
             justify-content: center;
             border: 2px solid #FFFFFF;
             box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+            z-index: 3;
         }
 
         /* M-PESA PAYMENT SECTION */
@@ -325,10 +383,7 @@
             transition: background 0.3s ease;
         }
 
-        .mpesa-section.highlight-pulse {
-            animation: focusPulse 0.75s ease;
-        }
-
+        .mpesa-section.highlight-pulse { animation: focusPulse 0.75s ease; }
         @keyframes focusPulse {
             0% { background: rgba(0, 179, 126, 0.12); }
             100% { background: transparent; }
@@ -342,16 +397,12 @@
             margin-bottom: 8px;
         }
 
-        .field-label {
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: var(--text-muted);
-        }
+        .field-label { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
 
         .voucher-toggle-link {
             font-size: 0.78rem;
             font-weight: 600;
-            color: var(--accent-blue);
+            color: var(--secondary);
             text-decoration: none;
             cursor: pointer;
             background: none;
@@ -360,11 +411,7 @@
         }
         .voucher-toggle-link:hover { text-decoration: underline; }
 
-        .input-group {
-            position: relative;
-            margin-bottom: 12px;
-        }
-
+        .input-group { position: relative; margin-bottom: 12px; }
         .input-group input {
             width: 100%;
             padding: 13px 14px 13px 42px;
@@ -377,12 +424,7 @@
             outline: none;
             transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
-
-        .input-group input::placeholder {
-            color: #94A3B8;
-            font-weight: 500;
-        }
-
+        .input-group input::placeholder { color: #94A3B8; font-weight: 500; }
         .input-group input:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(0, 179, 126, 0.14);
@@ -411,25 +453,19 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: background 0.18s ease, transform 0.12s ease;
+            transition: filter 0.18s ease, transform 0.12s ease;
         }
-
         .btn:active { transform: scale(0.99); }
-
         .btn-primary {
             background: var(--primary);
             color: #FFFFFF;
             box-shadow: 0 6px 16px rgba(0, 179, 126, 0.25);
         }
-        .btn-primary:hover { background: var(--primary-dark); }
-
-        .btn-dark {
-            background: var(--text-dark);
-            color: #FFFFFF;
-        }
+        .btn-primary:hover { filter: brightness(0.94); }
+        .btn-dark { background: var(--text-dark); color: #FFFFFF; }
         .btn-dark:hover { background: #1E293B; }
 
-        /* COLLAPSIBLE VOUCHER / RECONNECT SECTION */
+        /* VOUCHER / RECONNECT SECTION */
         .voucher-section {
             display: none;
             margin-top: 16px;
@@ -438,7 +474,7 @@
         }
         .voucher-section.open { display: block; }
 
-        /* ISP SUPPORT STRIP (POPULATED FROM SAVED ISP SUPPORT PHONE) */
+        /* ISP SUPPORT STRIP */
         .support-strip {
             display: none;
             margin-top: 16px;
@@ -458,7 +494,7 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            color: var(--accent-blue);
+            color: var(--secondary);
             font-weight: 700;
             text-decoration: none;
             white-space: nowrap;
@@ -476,11 +512,116 @@
             color: var(--text-muted);
             font-weight: 500;
         }
+        .platform-footer strong { color: var(--primary); font-weight: 700; }
 
-        .platform-footer strong {
-            color: var(--primary);
-            font-weight: 700;
+        /* =========================================================
+           THEME 2: MODERN GRID (2-COLUMN BRIGHT CARDS)
+           ========================================================= */
+        body[data-theme="modern_grid"] {
+            background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 45%, #F1F5F9 100%);
         }
+        body[data-theme="modern_grid"] .mode-tabs { display: grid; }
+        body[data-theme="modern_grid"] .secure-pill { display: inline-flex; }
+        body[data-theme="modern_grid"] .voucher-toggle-link { display: none; }
+        body[data-theme="modern_grid"] .package-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+        body[data-theme="modern_grid"] .pkg-btn {
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 4px;
+            padding: 15px 13px;
+            border-radius: 14px;
+            min-height: 82px;
+        }
+        body[data-theme="modern_grid"] .pkg-btn::before { display: none; }
+        body[data-theme="modern_grid"] .pkg-name { font-size: 0.84rem; color: var(--text-body); margin-right: 0; }
+        body[data-theme="modern_grid"] .pkg-price { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); }
+        body[data-theme="modern_grid"] .pkg-btn.popular { margin-top: 0; }
+        body[data-theme="modern_grid"] .popular-badge { left: 50%; transform: translateX(-50%); background: var(--secondary); }
+        body[data-theme="modern_grid"] .btn-primary {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        body[data-theme="modern_grid"] .voucher-section {
+            margin-top: 0;
+            padding-top: 4px;
+            border-top: none;
+        }
+
+        /* =========================================================
+           THEME 3: DARK CYBER (SLEEK DARK MODE)
+           ========================================================= */
+        body[data-theme="dark_cyber"] {
+            background: radial-gradient(circle at top right, rgba(0, 179, 126, 0.16), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(0, 123, 255, 0.14), transparent 45%),
+                        #0B1120;
+            color: #F8FAFC;
+        }
+        body[data-theme="dark_cyber"] .portal-hero h1 { color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .portal-hero p { color: #94A3B8; }
+        body[data-theme="dark_cyber"] .portal-card {
+            background: #111827;
+            border-color: #1F2937;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+        body[data-theme="dark_cyber"] .mode-tabs { display: grid; background: #1E293B; }
+        body[data-theme="dark_cyber"] .mode-tab { color: #94A3B8; }
+        body[data-theme="dark_cyber"] .mode-tab.active { background: var(--primary); color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .section-heading { color: #F8FAFC; }
+        body[data-theme="dark_cyber"] .secure-pill { display: inline-flex; }
+        body[data-theme="dark_cyber"] .voucher-toggle-link { display: none; }
+        body[data-theme="dark_cyber"] .package-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+        body[data-theme="dark_cyber"] .pkg-btn {
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 4px;
+            padding: 15px 13px;
+            border-radius: 14px;
+            min-height: 82px;
+            background: #1E293B;
+            border-color: #334155;
+        }
+        body[data-theme="dark_cyber"] .pkg-btn:hover { background: #263348; border-color: #475569; }
+        body[data-theme="dark_cyber"] .pkg-btn::before { display: none; }
+        body[data-theme="dark_cyber"] .pkg-name { font-size: 0.84rem; color: #CBD5E1; margin-right: 0; }
+        body[data-theme="dark_cyber"] .pkg-price { font-size: 1.05rem; font-weight: 800; color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .pkg-btn.popular {
+            margin-top: 0;
+            border-color: var(--primary);
+            box-shadow: 0 0 14px rgba(0, 179, 126, 0.25);
+        }
+        body[data-theme="dark_cyber"] .popular-badge { left: 50%; transform: translateX(-50%); background: var(--primary); }
+        body[data-theme="dark_cyber"] .pkg-btn.selected {
+            background: rgba(0, 179, 126, 0.14);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 179, 126, 0.35);
+        }
+        body[data-theme="dark_cyber"] .pkg-btn.selected::after { background: var(--primary); border-color: #111827; }
+        body[data-theme="dark_cyber"] .field-label { color: #94A3B8; }
+        body[data-theme="dark_cyber"] .input-group input {
+            background: #1E293B;
+            border-color: #334155;
+            color: #FFFFFF;
+        }
+        body[data-theme="dark_cyber"] .btn-primary {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        body[data-theme="dark_cyber"] .btn-dark { background: var(--secondary); color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .voucher-section { margin-top: 0; padding-top: 4px; border-top: none; }
+        body[data-theme="dark_cyber"] .support-strip { background: #1E293B; border-color: #334155; color: #94A3B8; }
+        body[data-theme="dark_cyber"] .platform-footer { color: #64748B; }
+        body[data-theme="dark_cyber"] .pkg-skeleton-card { background: #1E293B; border-color: #334155; }
+        body[data-theme="dark_cyber"] .pkg-skel-pill, body[data-theme="dark_cyber"] .pkg-skel-line { background: #334155; }
 
         /* TOAST */
         .toast {
@@ -513,40 +654,26 @@
         }
     </style>
 </head>
-<body>
+<body data-theme="classic">
 
     <main class="portal-shell">
-        <!-- TOP BRAND HEADER -->
-        <header class="top-brand-bar">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <defs>
-                    <linearGradient id="wifiGradSm" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#00B37E"/>
-                        <stop offset="100%" stop-color="#0EA5E9"/>
-                    </linearGradient>
-                </defs>
-                <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="url(#wifiGradSm)" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M1.42 9a16 16 0 0 1 21.16 0" stroke="url(#wifiGradSm)" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="url(#wifiGradSm)" stroke-width="2.4" stroke-linecap="round"/>
-                <circle cx="12" cy="20" r="1.5" fill="#00B37E"/>
-            </svg>
-            <span class="top-brand-name" id="portalBrandName">ISPConnect</span>
-        </header>
+        <div class="preview-banner" id="previewBanner">Live Preview Mode — Displaying your real branding &amp; packages</div>
 
-        <!-- HERO WELCOME -->
+        <!-- HERO WELCOME (WHITE-LABELED TO ISP) -->
         <section class="portal-hero">
-            <div class="hero-wifi-badge">
+            <img id="portalBrandLogo" class="brand-logo-img" alt="ISP Logo">
+            <div class="hero-wifi-badge" id="heroWifiBadge">
                 <svg width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true">
                     <defs>
                         <linearGradient id="wifiGradLg" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#00C48C"/>
-                            <stop offset="100%" stop-color="#0EA5E9"/>
+                            <stop offset="0%" stop-color="var(--primary)"/>
+                            <stop offset="100%" stop-color="var(--secondary)"/>
                         </linearGradient>
                     </defs>
                     <path d="M4 13.5C14.5 3.5 31.5 3.5 42 13.5" stroke="url(#wifiGradLg)" stroke-width="4" stroke-linecap="round"/>
                     <path d="M10.5 20.2C17.4 13.7 28.6 13.7 35.5 20.2" stroke="url(#wifiGradLg)" stroke-width="4" stroke-linecap="round"/>
                     <path d="M17 26.8C20.3 23.8 25.7 23.8 29 26.8" stroke="url(#wifiGradLg)" stroke-width="4" stroke-linecap="round"/>
-                    <circle cx="23" cy="32.5" r="2.7" fill="#00B37E"/>
+                    <circle cx="23" cy="32.5" r="2.7" fill="var(--primary)"/>
                 </svg>
             </div>
             <h1 id="portalWelcomeTitle">Welcome to Wi-Fi</h1>
@@ -559,53 +686,64 @@
             <div class="portal-accent-bar" id="portalLeftPanel"></div>
 
             <div class="portal-card-body">
-                <!-- 1. PACKAGES -->
-                <div class="section-heading">Choose Your Package</div>
-                <div class="package-grid" id="packagesContainer">
-                    <div class="pkg-loader-wrap" aria-live="polite" aria-label="Loading packages">
-                        <div class="pkg-spinner-ring"></div>
-                        <div class="pkg-loader-text">Fetching the best plans for you...</div>
-                        <div class="pkg-skeleton-grid">
-                            <div class="pkg-skeleton-card">
-                                <div class="pkg-skel-pill"></div>
-                                <div class="pkg-skel-line"></div>
-                                <div class="pkg-skel-line short"></div>
-                            </div>
-                            <div class="pkg-skeleton-card">
-                                <div class="pkg-skel-pill"></div>
-                                <div class="pkg-skel-line"></div>
-                                <div class="pkg-skel-line short"></div>
-                            </div>
-                            <div class="pkg-skeleton-card">
-                                <div class="pkg-skel-pill"></div>
-                                <div class="pkg-skel-line"></div>
-                                <div class="pkg-skel-line short"></div>
+                <!-- SEGMENTED TABS (MODERN GRID & DARK CYBER) -->
+                <div class="mode-tabs" id="modeTabs">
+                    <button type="button" class="mode-tab active" data-mode="buy">Buy Plan</button>
+                    <button type="button" class="mode-tab" data-mode="voucher">Reconnect / Voucher</button>
+                </div>
+
+                <!-- BUY PLAN VIEW -->
+                <div id="buyPlanView">
+                    <div class="section-heading">
+                        <span>Choose Your Package</span>
+                        <span class="secure-pill">● Secure Payment</span>
+                    </div>
+                    <div class="package-grid" id="packagesContainer">
+                        <div class="pkg-loader-wrap" aria-live="polite" aria-label="Loading packages">
+                            <div class="pkg-spinner-ring"></div>
+                            <div class="pkg-loader-text">Fetching the best plans for you...</div>
+                            <div class="pkg-skeleton-grid">
+                                <div class="pkg-skeleton-card">
+                                    <div class="pkg-skel-pill"></div>
+                                    <div class="pkg-skel-line"></div>
+                                    <div class="pkg-skel-line short"></div>
+                                </div>
+                                <div class="pkg-skeleton-card">
+                                    <div class="pkg-skel-pill"></div>
+                                    <div class="pkg-skel-line"></div>
+                                    <div class="pkg-skel-line short"></div>
+                                </div>
+                                <div class="pkg-skeleton-card">
+                                    <div class="pkg-skel-pill"></div>
+                                    <div class="pkg-skel-line"></div>
+                                    <div class="pkg-skel-line short"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
+
+                    <!-- M-PESA PAYMENT -->
+                    <div class="mpesa-section" id="mpesaSection">
+                        <div class="section-heading" style="margin-bottom: 6px;">M-Pesa Payment</div>
+                        <div class="label-row">
+                            <label for="phoneInput" class="field-label">Enter your Safaricom number</label>
+                            <button type="button" class="voucher-toggle-link" id="toggleVoucherBtn">Voucher &rarr;</button>
+                        </div>
+
+                        <div class="input-group">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                </svg>
+                            </span>
+                            <input type="tel" id="phoneInput" placeholder="07XXXXXXXX" inputmode="tel" autocomplete="tel">
+                        </div>
+
+                        <button class="btn btn-primary" id="btnPay">Pay with M-Pesa</button>
+                    </div>
                 </div>
 
-                <!-- 2. M-PESA PAYMENT -->
-                <div class="mpesa-section" id="mpesaSection">
-                    <div class="section-heading" style="margin-bottom: 6px;">M-Pesa Payment</div>
-                    <div class="label-row">
-                        <label for="phoneInput" class="field-label">Enter your phone number</label>
-                        <button type="button" class="voucher-toggle-link" id="toggleVoucherBtn">Voucher &rarr;</button>
-                    </div>
-
-                    <div class="input-group">
-                        <span class="input-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                            </svg>
-                        </span>
-                        <input type="tel" id="phoneInput" placeholder="07XXXXXXXX" inputmode="tel" autocomplete="tel">
-                    </div>
-
-                    <button class="btn btn-primary" id="btnPay">Pay with M-Pesa</button>
-                </div>
-
-                <!-- 3. VOUCHER / RECONNECT (TOGGLED VIA "Voucher ->") -->
+                <!-- VOUCHER / RECONNECT SECTION -->
                 <div class="voucher-section" id="voucherSection">
                     <div class="label-row" style="margin-bottom: 8px;">
                         <label for="voucherInput" class="field-label">Already have a code? Reconnect</label>
@@ -621,7 +759,7 @@
                     <button class="btn btn-dark" id="btnConnect">Connect Device &rarr;</button>
                 </div>
 
-                <!-- 4. DYNAMIC ISP SUPPORT CONTACT -->
+                <!-- DYNAMIC ISP SUPPORT CONTACT -->
                 <div class="support-strip" id="portalSupportBox">
                     <span>Need help connecting?</span>
                     <a href="#" class="support-call-link" id="portalSupportLink">
@@ -660,13 +798,29 @@
             lucide.createIcons();
         }
 
-        // Auto-move & focus into M-Pesa phone input when a package is selected
+        // Handle segmented tabs (modern_grid / dark_cyber) + classic voucher toggle + phone focus
         (function () {
             const pkgContainer = document.getElementById('packagesContainer');
             const phoneInput = document.getElementById('phoneInput');
             const mpesaSection = document.getElementById('mpesaSection');
+            const buyPlanView = document.getElementById('buyPlanView');
             const voucherSection = document.getElementById('voucherSection');
             const toggleVoucherBtn = document.getElementById('toggleVoucherBtn');
+            const modeTabs = document.querySelectorAll('#modeTabs .mode-tab');
+
+            modeTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    modeTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const isVoucher = tab.dataset.mode === 'voucher';
+                    if (buyPlanView) buyPlanView.style.display = isVoucher ? 'none' : 'block';
+                    if (voucherSection) voucherSection.classList.toggle('open', isVoucher);
+                    if (isVoucher) {
+                        const vInput = document.getElementById('voucherInput');
+                        if (vInput) vInput.focus({ preventScroll: true });
+                    }
+                });
+            });
 
             if (toggleVoucherBtn && voucherSection) {
                 toggleVoucherBtn.addEventListener('click', () => {
@@ -685,7 +839,7 @@
                     const pkgBtn = e.target.closest('.pkg-btn');
                     if (!pkgBtn) return;
 
-                    if (voucherSection && voucherSection.classList.contains('open')) {
+                    if (document.body.dataset.theme === 'classic' && voucherSection && voucherSection.classList.contains('open')) {
                         voucherSection.classList.remove('open');
                         if (toggleVoucherBtn) toggleVoucherBtn.innerHTML = 'Voucher &rarr;';
                     }
@@ -697,7 +851,6 @@
                         mpesaSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
 
-                    // Focus synchronously inside tap gesture so mobile keyboards open reliably
                     phoneInput.focus({ preventScroll: true });
                 });
             }

@@ -6,10 +6,18 @@ document.addEventListener("DOMContentLoaded", () => {
     // This will eventually be https://api.ispconnect.co.ke/api/portal
     const API_BASE = 'https://api.ispconnect.co.ke/api/portal';
     let selectedPackageId = null;
+    let selectedPackagePrice = null;
 
     // --- MULTI-TENANT ROUTING: Grab the specific ISP identifier ---
     const urlParams = new URLSearchParams(window.location.search);
     const tenantId = urlParams.get('tenant_id');
+    const isPreview = urlParams.get('preview') === '1';
+    const hasRouterLoginUrl = Boolean(urlParams.get('login_url'));
+
+    if (isPreview) {
+        const previewBanner = document.getElementById('previewBanner');
+        if (previewBanner) previewBanner.classList.add('visible');
+    }
 
     if (!tenantId) {
         showToast("Configuration Error: Missing ISP ID. Please connect through the official hotspot network.");
@@ -47,6 +55,12 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => toast.classList.remove('show'), 4000);
     }
 
+    function applyTemplate(tpl) {
+        const valid = ['classic', 'modern_grid', 'dark_cyber'];
+        const chosen = valid.includes(tpl) ? tpl : 'classic';
+        document.body.dataset.theme = chosen;
+    }
+
     // --- DYNAMIC BRANDING ENGINE (Tenant Specific) ---
     async function loadPortalBranding() {
         try {
@@ -76,14 +90,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 return true;
             }
 
-            // 1. Theme Colors
-            if (config.brand_primary) {
-                document.documentElement.style.setProperty('--primary', config.brand_primary);
-                document.documentElement.style.setProperty('--primary-dark', config.brand_primary);
-                const leftPanel = document.getElementById('portalLeftPanel');
-                if (leftPanel) {
-                    leftPanel.style.background = `linear-gradient(135deg, #022C22 0%, ${config.brand_primary} 100%)`;
-                }
+            // 0.5 Apply Captive Portal Template (URL preview param overrides saved template)
+            const previewTemplate = isPreview ? urlParams.get('template') : null;
+            applyTemplate(previewTemplate || config.portal_template || 'classic');
+
+            // 1. Theme Colors (URL preview params override saved colors)
+            const primaryColor = (isPreview && urlParams.get('primary')) || config.brand_primary;
+            const secondaryColor = (isPreview && urlParams.get('secondary')) || config.brand_secondary;
+
+            if (primaryColor) {
+                document.documentElement.style.setProperty('--primary', primaryColor);
+                document.documentElement.style.setProperty('--primary-dark', primaryColor);
+            }
+            if (secondaryColor) {
+                document.documentElement.style.setProperty('--secondary', secondaryColor);
+            }
+            const leftPanel = document.getElementById('portalLeftPanel');
+            if (leftPanel && (primaryColor || secondaryColor)) {
+                leftPanel.style.background = `linear-gradient(90deg, ${primaryColor || '#00B37E'} 0%, ${secondaryColor || '#007BFF'} 100%)`;
             }
 
             // 2. Custom Background Image
@@ -94,12 +118,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.body.style.backgroundAttachment = 'fixed';
             }
 
-            // 3. Custom Logo & ISP Name
-            const brandNameEl = document.getElementById('portalBrandName');
-            if (config.brand_logo && brandNameEl) {
-                brandNameEl.innerHTML = `<img src="${config.brand_logo}" alt="Logo" style="max-height: 28px; vertical-align: middle; border-radius: 4px; margin-right: 6px;"> ${config.isp_name || 'ISPConnect'}`;
-            } else if (config.isp_name && brandNameEl) {
-                brandNameEl.textContent = config.isp_name;
+            // 3. Custom Logo & ISP Name (White-Labeled)
+            const brandLogoEl = document.getElementById('portalBrandLogo');
+            const heroWifiBadge = document.getElementById('heroWifiBadge');
+            if (config.brand_logo && brandLogoEl) {
+                brandLogoEl.src = config.brand_logo;
+                brandLogoEl.style.display = 'block';
+                if (heroWifiBadge) heroWifiBadge.style.display = 'none';
             }
 
             if (config.isp_name) {
@@ -111,9 +136,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             // 4. Custom Welcome Message
-            if (config.brand_welcome) {
+            const welcomeText = (isPreview && urlParams.get('welcome')) || config.brand_welcome;
+            if (welcomeText) {
                 const welcomeMsg = document.getElementById('portalWelcome');
-                if (welcomeMsg) welcomeMsg.textContent = config.brand_welcome;
+                if (welcomeMsg) welcomeMsg.textContent = welcomeText;
             }
 
             // 5. Saved ISP Support Phone
@@ -133,6 +159,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function updatePayButtonLabel() {
+        if (selectedPackagePrice !== null) {
+            btnPay.textContent = `Pay KES ${selectedPackagePrice} with M-Pesa`;
+        } else {
+            btnPay.textContent = `Pay with M-Pesa`;
+        }
+    }
+
     // --- FETCH PACKAGES (Tenant Specific) ---
     async function loadPackages() {
         try {
@@ -146,20 +180,37 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            packagesContainer.innerHTML = packages.map(p => `
-                <div class="pkg-btn" data-id="${p.id}">
-                    <div class="pkg-price">KES ${p.price}</div>
-                    <div class="pkg-name">${p.name}</div>
-                </div>
-            `).join('');
+            packagesContainer.innerHTML = packages.map(p => {
+                const isPop = Boolean(p.is_popular);
+                const badgeHtml = isPop ? `<span class="popular-badge">&#9733; Most Popular</span>` : '';
+                return `
+                    <div class="pkg-btn ${isPop ? 'popular' : ''}" data-id="${p.id}" data-price="${p.price}">
+                        ${badgeHtml}
+                        <div class="pkg-price">KES ${p.price}</div>
+                        <div class="pkg-name">${p.name}</div>
+                    </div>
+                `;
+            }).join('');
 
-            document.querySelectorAll('.pkg-btn').forEach(btn => {
+            const allBtns = document.querySelectorAll('.pkg-btn');
+            allBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
-                    document.querySelectorAll('.pkg-btn').forEach(b => b.classList.remove('selected'));
+                    allBtns.forEach(b => b.classList.remove('selected'));
                     this.classList.add('selected');
                     selectedPackageId = this.getAttribute('data-id');
+                    selectedPackagePrice = this.getAttribute('data-price');
+                    updatePayButtonLabel();
                 });
             });
+
+            // Pre-select the Most Popular package on load if one is set
+            const popularBtn = packagesContainer.querySelector('.pkg-btn.popular');
+            if (popularBtn) {
+                popularBtn.classList.add('selected');
+                selectedPackageId = popularBtn.getAttribute('data-id');
+                selectedPackagePrice = popularBtn.getAttribute('data-price');
+                updatePayButtonLabel();
+            }
 
         } catch (err) {
             console.error("Error loading packages:", err);
@@ -210,10 +261,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         if (checkData.status === "success") {
                             clearInterval(pollInterval);
+                            const autoVoucher = checkData.voucher;
+
+                            if (isPreview && !hasRouterLoginUrl) {
+                                btnPay.innerHTML = originalText;
+                                btnPay.disabled = false;
+                                showToast(`Payment received! Voucher: ${autoVoucher} (Preview Mode)`);
+                                return;
+                            }
+
                             showToast("Payment received! Connecting you to the internet...");
-                            
                             setTimeout(() => {
-                                const autoVoucher = checkData.voucher;
                                 window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
                             }, 1500);
                         } else if (attempts >= maxAttempts) {
@@ -257,9 +315,17 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await res.json();
 
             if (res.ok) {
+                const autoVoucher = data.username || voucher;
+
+                if (isPreview && !hasRouterLoginUrl) {
+                    btnConnect.innerHTML = originalText;
+                    btnConnect.disabled = false;
+                    showToast(`Code ${autoVoucher} is valid! (Preview Mode — no router redirect)`);
+                    return;
+                }
+
                 showToast("Code accepted! Connecting...");
                 setTimeout(() => {
-                    const autoVoucher = data.username || voucher;
                     window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
                 }, 1500);
             } else {

@@ -163,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const fupResetSelect = document.getElementById('pkgFupResetPolicy');
     const fupDownloadInput = document.getElementById('pkgFupDownload');
     const fupUploadInput = document.getElementById('pkgFupUpload');
+    const popularCheckbox = document.getElementById('pkgPopular');
 
     function toggleFupFields(enabled, autoFill = false) {
         fupContainer.style.display = enabled ? 'grid' : 'none';
@@ -213,6 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('pkgDownload').value = pkg.speed_download_kbps ? parseFloat((pkg.speed_download_kbps / 1024).toFixed(2)) : '';
             document.getElementById('pkgUpload').value = pkg.speed_upload_kbps ? parseFloat((pkg.speed_upload_kbps / 1024).toFixed(2)) : '';
             document.getElementById('pkgDevices').value = pkg.devices;
+            if (popularCheckbox) popularCheckbox.checked = Boolean(pkg.is_popular);
 
             const hasFup = Boolean(pkg.fup_enabled);
             fupCheckbox.checked = hasFup;
@@ -229,6 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             document.getElementById('modalTitle').textContent = 'Create a package';
             document.getElementById('pkgId').value = '';
+            if (popularCheckbox) popularCheckbox.checked = false;
             fupCheckbox.checked = false;
             toggleFupFields(false, false);
         }
@@ -274,6 +277,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const speedString = `${formatSpeed(p.speed_upload_kbps)}/${formatSpeed(p.speed_download_kbps)}`;
             const durationString = formatDuration(p.duration_seconds);
             const serialized = encodeURIComponent(JSON.stringify(p));
+            const isPopular = Boolean(p.is_popular);
+            const popularBadgeHtml = isPopular ? `<span class="popular-pill">★ Most Popular</span>` : '';
 
             let fupBadgeHtml = '';
             if (p.fup_enabled && p.fup_limit_mb && p.fup_rate_limit) {
@@ -286,7 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `
                 <tr>
                     <td>
-                        <div style="font-weight: 600; color: var(--text-dark);">${p.name}</div>
+                        <div style="font-weight: 600; color: var(--text-dark);">${p.name}${popularBadgeHtml}</div>
                         <div style="font-size: 0.7rem; color: var(--text-muted);">${durationString}</div>
                     </td>
                     <td><span style="background: #E2E8F0; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; color: var(--text-muted);">${p.type}</span></td>
@@ -297,6 +302,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
                     <td><span class="status-pill ${statusClass}"><div class="dot"></div> ${statusText}</span></td>
                     <td style="text-align: right;">
+                        <button class="action-btn popular ${isPopular ? 'active' : ''}" onclick="togglePackagePopular('${p.id}', ${isPopular})" title="${isPopular ? 'Remove Most Popular' : 'Set as Most Popular'}">
+                            <i data-lucide="star" width="16"></i>
+                        </button>
                         <button class="action-btn" onclick="editPackage('${serialized}')" title="Edit"><i data-lucide="edit-2" width="16"></i></button>
                         <button class="action-btn" onclick="togglePackageStatus('${p.id}', ${p.is_active})" title="${p.is_active ? 'Hide' : 'Publish'}">
                             <i data-lucide="${p.is_active ? 'eye-off' : 'eye'}" width="16"></i>
@@ -319,6 +327,23 @@ document.addEventListener("DOMContentLoaded", () => {
     window.editPackage = function(encodedData) {
         const pkg = JSON.parse(decodeURIComponent(encodedData));
         openModal(pkg);
+    };
+
+    window.togglePackagePopular = async function(id, currentPopular) {
+        const newPopular = !currentPopular;
+        try {
+            const res = await fetch(`${API_BASE}/packages/${id}/popular?is_popular=${newPopular}`, {
+                method: 'PATCH',
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            if (!res.ok) throw new Error("Failed to update popular badge");
+
+            showToast(newPopular ? "Marked as Most Popular on your portal." : "Removed Most Popular badge.", "success");
+            loadPackages();
+        } catch (err) {
+            showToast("Failed to update Most Popular status.", "error");
+        }
     };
 
     window.togglePackageStatus = function(id, currentStatus) {
@@ -403,6 +428,7 @@ document.addEventListener("DOMContentLoaded", () => {
             speed_upload_kbps: Math.round(parseFloat(document.getElementById('pkgUpload').value) * 1024),
             devices: parseInt(document.getElementById('pkgDevices').value),
             is_active: document.getElementById('pkgStatus').value === 'true',
+            is_popular: popularCheckbox ? popularCheckbox.checked : false,
             fup_enabled: fupEnabled,
             fup_limit_mb: fupEnabled ? Math.round(parseFloat(fupLimitInput.value) * 1024) : null,
             fup_speed_download_kbps: fupEnabled ? Math.round(parseFloat(fupDownloadInput.value) * 1024) : null,

@@ -53,6 +53,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const voucherInput = document.getElementById('voucherInput');
     const btnPay = document.getElementById('btnPay');
     const btnConnect = document.getElementById('btnConnect');
+    const closeMpesaModal = document.getElementById('closeMpesaModal');
+    const modalPkgName = document.getElementById('modalPkgName');
+    const modalPkgPrice = document.getElementById('modalPkgPrice');
+
+    function setModalCloseLocked(locked) {
+        if (!closeMpesaModal) return;
+        closeMpesaModal.disabled = locked;
+        closeMpesaModal.style.opacity = locked ? '0.4' : '';
+        closeMpesaModal.style.pointerEvents = locked ? 'none' : '';
+    }
+
+    if (phoneInput) {
+        phoneInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !btnPay.disabled) {
+                e.preventDefault();
+                btnPay.click();
+            }
+        });
+    }
 
     function showToast(msg) {
         const toast = document.getElementById('toastMsg');
@@ -255,6 +274,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     this.classList.add('selected');
                     selectedPackageId = this.getAttribute('data-id');
                     selectedPackagePrice = this.getAttribute('data-price');
+                    const nameEl = this.querySelector('.pkg-name');
+                    if (modalPkgName) modalPkgName.textContent = nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan';
+                    if (modalPkgPrice) modalPkgPrice.textContent = `KES ${selectedPackagePrice}`;
                     updatePayButtonLabel();
                 });
             });
@@ -283,6 +305,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const originalText = btnPay.innerHTML;
         btnPay.innerHTML = `Initiating Payment...`;
         btnPay.disabled = true;
+        setModalCloseLocked(true);
 
         try {
             const routerMac = getCleanMac();
@@ -324,6 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             if (isPreview && !hasRouterLoginUrl) {
                                 btnPay.innerHTML = originalText;
                                 btnPay.disabled = false;
+                                setModalCloseLocked(false);
                                 showToast(`Payment received! Voucher: ${autoVoucher} (Preview Mode)`);
                                 return;
                             }
@@ -336,6 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             clearInterval(pollInterval);
                             btnPay.innerHTML = originalText;
                             btnPay.disabled = false;
+                            setModalCloseLocked(false);
                             showToast("Verification timeout. If you paid, try logging in with your phone number.");
                         }
                     } catch (err) {
@@ -350,6 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showToast(`Error: ${err.message}`);
             btnPay.innerHTML = originalText;
             btnPay.disabled = false;
+            setModalCloseLocked(false);
         } 
     });
 

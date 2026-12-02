@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof lucide !== 'undefined') lucide.createIcons();
 
     const API_BASE = 'https://api.ispconnect.co.ke/api/admin/settings';
+    const BACKUP_API_BASE = 'https://api.ispconnect.co.ke/api/admin/backup';
 
     // --- AUTHENTICATION & BRANDING ---
     const adminName = localStorage.getItem("adminName");
@@ -278,6 +279,156 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('adminPass').value = '';
         });
     });
+
+    // --- BACKUP & RECOVERY ---
+    const btnDownloadBackup = document.getElementById('btnDownloadBackup');
+    const backupDropzone = document.getElementById('backupDropzone');
+    const backupFileInput = document.getElementById('backupFileInput');
+    const backupFilePill = document.getElementById('backupFilePill');
+    const backupFileName = document.getElementById('backupFileName');
+    const btnRestoreBackup = document.getElementById('btnRestoreBackup');
+    const restoreConfirmModal = document.getElementById('restoreConfirmModal');
+    const modalBackupFileName = document.getElementById('modalBackupFileName');
+    const btnCancelRestore = document.getElementById('btnCancelRestore');
+    const btnConfirmRestore = document.getElementById('btnConfirmRestore');
+
+    let selectedBackupFile = null;
+
+    function setSelectedBackupFile(file) {
+        if (!file) {
+            selectedBackupFile = null;
+            if (backupFileInput) backupFileInput.value = '';
+            if (backupFilePill) backupFilePill.classList.remove('visible');
+            if (btnRestoreBackup) btnRestoreBackup.disabled = true;
+            return;
+        }
+        if (!file.name.toLowerCase().endsWith('.json')) {
+            showToast("Please select a valid .json backup file.", "error");
+            return;
+        }
+        selectedBackupFile = file;
+        if (backupFileName) backupFileName.textContent = file.name;
+        if (backupFilePill) backupFilePill.classList.add('visible');
+        if (btnRestoreBackup) btnRestoreBackup.disabled = false;
+    }
+
+    if (btnDownloadBackup) {
+        btnDownloadBackup.addEventListener('click', async () => {
+            const originalHtml = btnDownloadBackup.innerHTML;
+            btnDownloadBackup.disabled = true;
+            btnDownloadBackup.innerHTML = `<i data-lucide="loader-2" width="16" class="spin"></i> Generating Backup...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnDownloadBackup });
+
+            try {
+                const res = await fetch(`${BACKUP_API_BASE}/export`, {
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.detail || "Failed to generate backup.");
+                }
+
+                const blob = await res.blob();
+                const disposition = res.headers.get("Content-Disposition") || "";
+                const match = disposition.match(/filename="?([^"]+)"?/);
+                const filename = match ? match[1] : `ispconnect-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+
+                showToast("Backup downloaded successfully.", "success");
+            } catch (err) {
+                showToast(err.message || "Backup download failed.", "error");
+            } finally {
+                btnDownloadBackup.disabled = false;
+                btnDownloadBackup.innerHTML = originalHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnDownloadBackup });
+            }
+        });
+    }
+
+    if (backupDropzone && backupFileInput) {
+        backupDropzone.addEventListener('click', () => backupFileInput.click());
+        backupFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                setSelectedBackupFile(e.target.files[0]);
+            }
+        });
+        backupDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            backupDropzone.classList.add('dragover');
+        });
+        backupDropzone.addEventListener('dragleave', () => {
+            backupDropzone.classList.remove('dragover');
+        });
+        backupDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            backupDropzone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                setSelectedBackupFile(e.dataTransfer.files[0]);
+            }
+        });
+    }
+
+    if (btnRestoreBackup && restoreConfirmModal) {
+        btnRestoreBackup.addEventListener('click', () => {
+            if (!selectedBackupFile) return;
+            if (modalBackupFileName) modalBackupFileName.textContent = selectedBackupFile.name;
+            restoreConfirmModal.classList.add('active');
+        });
+    }
+
+    if (btnCancelRestore && restoreConfirmModal) {
+        btnCancelRestore.addEventListener('click', () => restoreConfirmModal.classList.remove('active'));
+        restoreConfirmModal.addEventListener('click', (e) => {
+            if (e.target === restoreConfirmModal) restoreConfirmModal.classList.remove('active');
+        });
+    }
+
+    if (btnConfirmRestore) {
+        btnConfirmRestore.addEventListener('click', async () => {
+            if (!selectedBackupFile) return;
+            const originalHtml = btnConfirmRestore.innerHTML;
+            btnConfirmRestore.disabled = true;
+            btnCancelRestore.disabled = true;
+            btnConfirmRestore.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Restoring...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnConfirmRestore });
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedBackupFile);
+
+                const res = await fetch(`${BACKUP_API_BASE}/restore`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${ispToken}` },
+                    body: formData
+                });
+                if (checkAuthError(res)) return;
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.detail || "Restore failed.");
+
+                restoreConfirmModal.classList.remove('active');
+                setSelectedBackupFile(null);
+                showToast(data.message || "Backup restored successfully.", "success");
+                loadSettings();
+            } catch (err) {
+                showToast(err.message || "Failed to restore backup.", "error");
+            } finally {
+                btnConfirmRestore.disabled = false;
+                btnCancelRestore.disabled = false;
+                btnConfirmRestore.innerHTML = originalHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnConfirmRestore });
+            }
+        });
+    }
 
     loadSettings();
 });

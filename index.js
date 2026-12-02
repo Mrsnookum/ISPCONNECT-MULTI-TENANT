@@ -1,32 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const WHATSAPP_NUMBER = "254712153539";
 
-    // --- 1. MOBILE MENU TOGGLE ---
-    const mobileToggle = document.getElementById("mobileToggle");
-    const navMenu = document.getElementById("navMenu");
-    const navItems = document.querySelectorAll(".nav-item");
-
-    const burgerIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg>';
-    const closeIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
-
-    function closeMobileMenu() {
-        if (!navMenu || !mobileToggle) return;
-        navMenu.classList.remove("active");
-        mobileToggle.setAttribute("aria-expanded", "false");
-        mobileToggle.innerHTML = burgerIcon;
-    }
-
-    if (mobileToggle && navMenu) {
-        mobileToggle.addEventListener("click", () => {
-            const isOpen = navMenu.classList.toggle("active");
-            mobileToggle.setAttribute("aria-expanded", String(isOpen));
-            mobileToggle.innerHTML = isOpen ? closeIcon : burgerIcon;
-        });
-
-        navItems.forEach((item) => item.addEventListener("click", closeMobileMenu));
-    }
-
-    // --- 2. SCROLL REVEAL ANIMATIONS ---
+    // --- 1. SCROLL REVEAL ANIMATIONS ---
     const revealEls = document.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window && revealEls.length) {
         const observer = new IntersectionObserver(
@@ -45,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
         revealEls.forEach((el) => el.classList.add("visible"));
     }
 
-    // --- 3. FAQ ACCORDION ---
+    // --- 2. FAQ ACCORDION ---
     const faqItems = document.querySelectorAll(".faq-item");
     faqItems.forEach((item) => {
         const btn = item.querySelector(".faq-question");
@@ -57,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // --- 4. SMOOTH SCROLLING ---
+    // --- 3. SMOOTH SCROLLING ---
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
         anchor.addEventListener("click", function (e) {
             const targetId = this.getAttribute("href");
@@ -73,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // --- 5. STICKY NAVBAR SHADOW ---
+    // --- 4. STICKY NAVBAR SHADOW ---
     const navbar = document.getElementById("navbar");
     if (navbar) {
         window.addEventListener("scroll", () => {
@@ -81,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, { passive: true });
     }
 
-    // --- 6. INTERACTIVE REVENUE ESTIMATOR ---
+    // --- 5. INTERACTIVE REVENUE ESTIMATOR ---
     const estUsers = document.getElementById("estUsers");
     const estPrice = document.getElementById("estPrice");
     const estUsersVal = document.getElementById("estUsersVal");
@@ -108,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateEstimator();
     }
 
-    // --- 7. MODAL HELPERS ---
+    // --- 6. MODAL HELPERS ---
     const customModal = document.getElementById("customModal");
     const modalTitle = document.getElementById("modalTitle");
     const modalMessage = document.getElementById("modalMessage");
@@ -150,11 +125,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
             closeAllModals();
-            closeMobileMenu();
         }
     });
 
-    // --- 8. INTERACTIVE CAPTIVE PORTAL DEMO ---
+    // --- 7. INTERACTIVE CAPTIVE PORTAL DEMO ---
     const demoBtn = document.getElementById("demoBtn");
     const demoPkgs = document.querySelectorAll(".demo-pkg");
     const demoPayBtn = document.getElementById("demoPayBtn");
@@ -190,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- 9. ENTERPRISE QUOTE MODAL -> SAVE TO SUPPORT INBOX + WHATSAPP ---
+    // --- 8. ENTERPRISE QUOTE MODAL -> SAVE TO SUPPORT INBOX + WHATSAPP ---
     const enterpriseBtn = document.getElementById("enterpriseBtn");
     const enterpriseForm = document.getElementById("enterpriseForm");
 
@@ -228,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- 10. CONTACT FORM SUBMISSION -> SAVE TO SUPPORT INBOX + WHATSAPP ---
+    // --- 9. CONTACT FORM SUBMISSION -> SAVE TO SUPPORT INBOX + WHATSAPP ---
     const contactForm = document.getElementById("contactForm");
     if (contactForm) {
         contactForm.addEventListener("submit", (e) => {

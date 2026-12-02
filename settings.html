@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings | ISPConnect</title>
     <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
-<link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
-<link rel="apple-touch-icon" href="favicon.jpg">
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -40,7 +40,7 @@
 
         .mobile-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 40; display: none; backdrop-filter: blur(2px); }
         .mobile-overlay.active { display: block; }
-        .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; position: relative; }
+        .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; position: relative; -webkit-overflow-scrolling: touch; }
 
         .header { background: var(--bg); padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; gap: 16px; border-bottom: 1px solid rgba(226,232,240,0.6); }
         .mobile-toggle { display: none; background: transparent; border: none; cursor: pointer; color: var(--text-dark); padding: 4px; }
@@ -61,7 +61,7 @@
         .dropdown-item.text-red:hover { background: #FEF2F2; }
 
         /* CONTAINER */
-        .dashboard-container { padding: 24px 28px 40px; display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; width: 100%; gap: 20px; }
+        .dashboard-container { padding: 24px 28px 48px; display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; width: 100%; gap: 20px; }
         .page-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
         .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
         .page-header p { color: var(--text-muted); font-size: 0.85rem; }
@@ -97,10 +97,33 @@
         .color-hex { font-family: monospace; font-size: 0.84rem; font-weight: 600; color: var(--text-dark); }
 
         /* INPUT WITH ACTION BUTTON */
-        .input-action-wrap { display: flex; gap: 8px; }
+        .input-action-wrap { display: flex; gap: 8px; align-items: stretch; }
         .input-action-wrap input { flex: 1; min-width: 0; }
-        .btn-outline { background: #F8FAFC; border: 1px solid var(--border); color: var(--text-dark); padding: 0 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: background 0.2s; text-decoration: none; }
+        .btn-outline { background: #F8FAFC; border: 1px solid var(--border); color: var(--text-dark); padding: 0 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: background 0.2s; text-decoration: none; min-height: 42px; flex-shrink: 0; }
         .btn-outline:hover { background: #E2E8F0; }
+
+        /* BACKUP & RECOVERY */
+        .backup-block { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+        .backup-block:last-child { margin-bottom: 0; }
+        .backup-label { font-size: 0.72rem; font-weight: 700; color: var(--text-dark); text-transform: uppercase; letter-spacing: 0.05em; }
+        .backup-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
+        .backup-dropzone { border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 24px 18px; background: #F8FAFC; text-align: center; cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .backup-dropzone:hover, .backup-dropzone.dragover { border-color: var(--blue); background: #F0F7FF; }
+        .backup-dropzone-icon { width: 42px; height: 42px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--border); color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+        .backup-dropzone-text { font-size: 0.84rem; color: var(--text-dark); font-weight: 500; line-height: 1.4; }
+        .backup-file-pill { display: none; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--blue-light); color: var(--blue); font-size: 0.76rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .backup-file-pill.visible { display: inline-flex; }
+        .backup-note { font-size: 0.74rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+        /* CONFIRM MODAL */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.active { display: flex; }
+        .modal-card { width: 100%; max-width: 420px; background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(15,23,42,0.18); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+        .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .modal-body { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+        .btn-cancel { background: #F1F5F9; color: var(--text-dark); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+        .btn-cancel:hover { background: #E2E8F0; }
 
         /* VISUAL TEMPLATE PICKER */
         .template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -181,6 +204,7 @@
             .settings-layout { grid-template-columns: 1fr; gap: 16px; }
             .tabs-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .tab-btn { justify-content: center; text-align: center; padding: 12px 10px; font-size: 0.8rem; }
+            .tab-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
             .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
@@ -189,12 +213,16 @@
             .sidebar.open { left: 0; }
             .mobile-toggle { display: block; }
             .header { padding: 12px 16px; }
-            .dashboard-container { padding: 16px 14px 32px; gap: 16px; }
+            .dashboard-container { padding: 16px 14px 84px; gap: 16px; }
             .page-header h1 { font-size: 1.3rem; }
-            .tab-content-container { padding: 18px 16px; }
-            .form-grid { grid-template-columns: 1fr; gap: 14px; }
+            .tab-content-container { padding: 18px 16px 22px; }
+            .form-grid { grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+            .input-action-wrap { gap: 6px; }
+            .btn-outline { padding: 0 12px; font-size: 0.78rem; }
             .branding-actions { flex-direction: column; align-items: stretch; }
             .btn-primary, .btn-preview { width: 100%; }
+            .modal-actions { flex-direction: column-reverse; }
+            .modal-actions button { width: 100%; }
             .toast-container { left: 14px; right: 14px; bottom: 14px; max-width: none; }
         }
 
@@ -253,7 +281,7 @@
             <div class="page-header">
                 <div class="page-eyebrow">Configuration</div>
                 <h1>Platform Settings</h1>
-                <p>Manage your portal branding, PayHero M-Pesa credentials, business profile, and security.</p>
+                <p>Manage your portal branding, PayHero M-Pesa credentials, business profile, security, and backups.</p>
             </div>
 
             <div class="settings-layout">
@@ -262,6 +290,7 @@
                     <button class="tab-btn" data-target="tab-payhero"><i data-lucide="credit-card" width="16"></i> PayHero (M-Pesa)</button>
                     <button class="tab-btn" data-target="tab-business"><i data-lucide="building" width="16"></i> Business Profile</button>
                     <button class="tab-btn" data-target="tab-security"><i data-lucide="shield" width="16"></i> Security</button>
+                    <button class="tab-btn" data-target="tab-backup"><i data-lucide="cloud" width="16"></i> Backup & Recovery</button>
                 </div>
 
                 <div class="tab-content-container">
@@ -462,10 +491,62 @@
                             <button type="submit" class="btn-primary" id="btnSecurity"><i data-lucide="shield-check" width="16"></i> Update Credentials</button>
                         </form>
                     </div>
+
+                    <!-- BACKUP & RECOVERY TAB -->
+                    <div class="tab-pane" id="tab-backup">
+                        <div class="pane-header">
+                            <div>
+                                <h2>Backup & Recovery</h2>
+                                <p>Securely export your ISP data or restore an existing backup snapshot.</p>
+                            </div>
+                        </div>
+
+                        <div class="backup-block">
+                            <div class="backup-label">Download Backup</div>
+                            <div class="backup-desc">Export your packages, customer records, active subscriptions, routers, and system settings to a signed, tamper-proof file.</div>
+                            <button type="button" class="btn-primary" id="btnDownloadBackup" style="width: 100%;">
+                                <i data-lucide="download" width="16"></i> Download Backup (.json)
+                            </button>
+                        </div>
+
+                        <div class="backup-block">
+                            <div class="backup-label">Restore Data</div>
+                            <div class="backup-dropzone" id="backupDropzone">
+                                <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
+                                <div class="backup-dropzone-icon"><i data-lucide="file-text" width="20"></i></div>
+                                <div class="backup-dropzone-text">Choose backup file or drag &amp; drop here (.json)</div>
+                                <div class="backup-file-pill" id="backupFilePill">
+                                    <i data-lucide="file-check" width="14"></i>
+                                    <span id="backupFileName"></span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-primary" id="btnRestoreBackup" style="width: 100%;" disabled>
+                                <i data-lucide="upload" width="16"></i> Upload &amp; Restore
+                            </button>
+                            <div class="backup-note">
+                                <i data-lucide="shield-check" width="14"></i>
+                                <span>Verified with HMAC-SHA256. Core billing &amp; wallet history are never overwritten.</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </main>
+
+    <!-- RESTORE CONFIRMATION MODAL -->
+    <div class="modal-backdrop" id="restoreConfirmModal">
+        <div class="modal-card">
+            <div class="modal-title"><i data-lucide="alert-triangle" width="18" color="#F59E0B"></i> Confirm Data Restore</div>
+            <div class="modal-body">
+                Restoring <strong id="modalBackupFileName">this backup</strong> will upsert your packages, settings, routers, customers, and re-sync active subscriptions to FreeRADIUS. Your M-Pesa payment logs and wallet balance will remain untouched.
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="btnCancelRestore">Cancel</button>
+                <button type="button" class="btn-primary" id="btnConfirmRestore"><i data-lucide="upload" width="15"></i> Yes, Restore Now</button>
+            </div>
+        </div>
+    </div>
 
     <div class="toast-container" id="toastContainer"></div>
     <script src="settings.js"></script>

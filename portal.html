@@ -201,7 +201,24 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-bottom: 22px;
+            margin-bottom: 14px;
+        }
+
+        /* CLASSIC VOUCHER TRIGGER ROW */
+        .classic-voucher-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            margin-top: 4px;
+        }
+        .classic-voucher-bar span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
         }
 
         /* CUSTOM BRANDED PACKAGE LOADER */
@@ -376,17 +393,108 @@
             z-index: 3;
         }
 
-        /* M-PESA PAYMENT SECTION */
-        .mpesa-section {
-            padding-top: 2px;
-            border-radius: 12px;
-            transition: background 0.3s ease;
+        /* M-PESA CHECKOUT MODAL */
+        .mpesa-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 900;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+        .mpesa-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
         }
 
-        .mpesa-section.highlight-pulse { animation: focusPulse 0.75s ease; }
-        @keyframes focusPulse {
-            0% { background: rgba(0, 179, 126, 0.12); }
-            100% { background: transparent; }
+        .mpesa-modal-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+            overflow: hidden;
+            transform: translateY(14px) scale(0.98);
+            transition: transform 0.22s ease;
+        }
+        .mpesa-modal-overlay.active .mpesa-modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .mpesa-modal-body {
+            padding: 18px 18px 20px;
+        }
+
+        .mpesa-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .mpesa-modal-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.01em;
+        }
+        .mpesa-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: #F8FAFC;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .mpesa-modal-close:hover { background: #E2E8F0; color: var(--text-dark); }
+
+        .modal-pkg-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            border: 1px solid rgba(0, 179, 126, 0.25);
+            margin-bottom: 16px;
+        }
+        .modal-pkg-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary-dark);
+            margin-bottom: 2px;
+        }
+        .modal-pkg-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .modal-pkg-price {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            white-space: nowrap;
+        }
+
+        /* M-PESA PAYMENT SECTION */
+        .mpesa-section {
+            padding-top: 0;
+            border-radius: 12px;
         }
 
         .label-row {
@@ -522,12 +630,12 @@
         }
         body[data-theme="modern_grid"] .mode-tabs { display: grid; }
         body[data-theme="modern_grid"] .secure-pill { display: inline-flex; }
-        body[data-theme="modern_grid"] .voucher-toggle-link { display: none; }
+        body[data-theme="modern_grid"] .classic-voucher-bar { display: none; }
         body[data-theme="modern_grid"] .package-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 11px;
-            margin-bottom: 18px;
+            margin-bottom: 6px;
         }
         body[data-theme="modern_grid"] .pkg-btn {
             flex-direction: column;
@@ -573,12 +681,12 @@
         body[data-theme="dark_cyber"] .mode-tab.active { background: var(--primary); color: #FFFFFF; }
         body[data-theme="dark_cyber"] .section-heading { color: #F8FAFC; }
         body[data-theme="dark_cyber"] .secure-pill { display: inline-flex; }
-        body[data-theme="dark_cyber"] .voucher-toggle-link { display: none; }
+        body[data-theme="dark_cyber"] .classic-voucher-bar { display: none; }
         body[data-theme="dark_cyber"] .package-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 11px;
-            margin-bottom: 18px;
+            margin-bottom: 6px;
         }
         body[data-theme="dark_cyber"] .pkg-btn {
             flex-direction: column;
@@ -607,6 +715,24 @@
             box-shadow: 0 0 0 2px rgba(0, 179, 126, 0.35);
         }
         body[data-theme="dark_cyber"] .pkg-btn.selected::after { background: var(--primary); border-color: #111827; }
+        body[data-theme="dark_cyber"] .mpesa-modal-card {
+            background: #111827;
+            border-color: #1F2937;
+        }
+        body[data-theme="dark_cyber"] .mpesa-modal-title { color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .mpesa-modal-close {
+            background: #1E293B;
+            border-color: #334155;
+            color: #94A3B8;
+        }
+        body[data-theme="dark_cyber"] .mpesa-modal-close:hover { background: #334155; color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .modal-pkg-summary {
+            background: rgba(0, 179, 126, 0.12);
+            border-color: rgba(0, 179, 126, 0.32);
+        }
+        body[data-theme="dark_cyber"] .modal-pkg-label { color: #6EE7B7; }
+        body[data-theme="dark_cyber"] .modal-pkg-name { color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .modal-pkg-price { color: #34D399; }
         body[data-theme="dark_cyber"] .field-label { color: #94A3B8; }
         body[data-theme="dark_cyber"] .input-group input {
             background: #1E293B;
@@ -722,24 +848,10 @@
                         </div>
                     </div>
 
-                    <!-- M-PESA PAYMENT -->
-                    <div class="mpesa-section" id="mpesaSection">
-                        <div class="section-heading" style="margin-bottom: 6px;">M-Pesa Payment</div>
-                        <div class="label-row">
-                            <label for="phoneInput" class="field-label">Enter your Safaricom number</label>
-                            <button type="button" class="voucher-toggle-link" id="toggleVoucherBtn">Voucher &rarr;</button>
-                        </div>
-
-                        <div class="input-group">
-                            <span class="input-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                                </svg>
-                            </span>
-                            <input type="tel" id="phoneInput" placeholder="07XXXXXXXX" inputmode="tel" autocomplete="tel">
-                        </div>
-
-                        <button class="btn btn-primary" id="btnPay">Pay with M-Pesa</button>
+                    <!-- CLASSIC VOUCHER TOGGLE ROW -->
+                    <div class="classic-voucher-bar">
+                        <span>Already have a voucher code?</span>
+                        <button type="button" class="voucher-toggle-link" id="toggleVoucherBtn">Voucher &rarr;</button>
                     </div>
                 </div>
 
@@ -781,6 +893,48 @@
         </footer>
     </main>
 
+    <!-- M-PESA CHECKOUT MODAL -->
+    <div class="mpesa-modal-overlay" id="mpesaModalOverlay" role="dialog" aria-modal="true" aria-labelledby="mpesaModalTitle">
+        <div class="mpesa-modal-card">
+            <div class="portal-accent-bar"></div>
+            <div class="mpesa-modal-body">
+                <div class="mpesa-modal-header">
+                    <h2 class="mpesa-modal-title" id="mpesaModalTitle">M-Pesa Checkout</h2>
+                    <button type="button" class="mpesa-modal-close" id="closeMpesaModal" aria-label="Close checkout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="modal-pkg-summary">
+                    <div>
+                        <div class="modal-pkg-label">Selected Plan</div>
+                        <div class="modal-pkg-name" id="modalPkgName">Wi-Fi Plan</div>
+                    </div>
+                    <div class="modal-pkg-price" id="modalPkgPrice">KES 0</div>
+                </div>
+
+                <div class="mpesa-section" id="mpesaSection">
+                    <div class="label-row">
+                        <label for="phoneInput" class="field-label">Enter your Safaricom M-Pesa number</label>
+                    </div>
+
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                        </span>
+                        <input type="tel" id="phoneInput" placeholder="07XXXXXXXX" inputmode="tel" autocomplete="tel">
+                    </div>
+
+                    <button class="btn btn-primary" id="btnPay">Pay with M-Pesa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MIKROTIK HIDDEN FORM -->
     <form id="mtik-login-form" action="$(link-login-only)" method="post">
         <input type="hidden" name="dst" value="$(link-orig)" />
@@ -798,15 +952,41 @@
             lucide.createIcons();
         }
 
-        // Handle segmented tabs (modern_grid / dark_cyber) + classic voucher toggle + phone focus
+        // Handle segmented tabs (modern_grid / dark_cyber) + classic voucher toggle + M-Pesa Checkout Modal
         (function () {
             const pkgContainer = document.getElementById('packagesContainer');
             const phoneInput = document.getElementById('phoneInput');
-            const mpesaSection = document.getElementById('mpesaSection');
             const buyPlanView = document.getElementById('buyPlanView');
             const voucherSection = document.getElementById('voucherSection');
             const toggleVoucherBtn = document.getElementById('toggleVoucherBtn');
             const modeTabs = document.querySelectorAll('#modeTabs .mode-tab');
+
+            const mpesaModalOverlay = document.getElementById('mpesaModalOverlay');
+            const closeMpesaModal = document.getElementById('closeMpesaModal');
+            const modalPkgName = document.getElementById('modalPkgName');
+            const modalPkgPrice = document.getElementById('modalPkgPrice');
+
+            function openCheckoutModal(name, price) {
+                if (modalPkgName) modalPkgName.textContent = name || 'Wi-Fi Plan';
+                if (modalPkgPrice) modalPkgPrice.textContent = price || '';
+                if (mpesaModalOverlay) mpesaModalOverlay.classList.add('active');
+                if (phoneInput) {
+                    setTimeout(() => phoneInput.focus({ preventScroll: true }), 120);
+                }
+            }
+
+            function hideCheckoutModal() {
+                if (mpesaModalOverlay) mpesaModalOverlay.classList.remove('active');
+            }
+
+            if (closeMpesaModal) {
+                closeMpesaModal.addEventListener('click', hideCheckoutModal);
+            }
+            if (mpesaModalOverlay) {
+                mpesaModalOverlay.addEventListener('click', (e) => {
+                    if (e.target === mpesaModalOverlay) hideCheckoutModal();
+                });
+            }
 
             modeTabs.forEach(tab => {
                 tab.addEventListener('click', () => {
@@ -834,7 +1014,7 @@
                 });
             }
 
-            if (pkgContainer && phoneInput) {
+            if (pkgContainer) {
                 pkgContainer.addEventListener('click', (e) => {
                     const pkgBtn = e.target.closest('.pkg-btn');
                     if (!pkgBtn) return;
@@ -844,14 +1024,12 @@
                         if (toggleVoucherBtn) toggleVoucherBtn.innerHTML = 'Voucher &rarr;';
                     }
 
-                    if (mpesaSection) {
-                        mpesaSection.classList.remove('highlight-pulse');
-                        void mpesaSection.offsetWidth;
-                        mpesaSection.classList.add('highlight-pulse');
-                        mpesaSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-
-                    phoneInput.focus({ preventScroll: true });
+                    const nameEl = pkgBtn.querySelector('.pkg-name');
+                    const priceEl = pkgBtn.querySelector('.pkg-price');
+                    openCheckoutModal(
+                        nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan',
+                        priceEl ? priceEl.textContent.trim() : ''
+                    );
                 });
             }
         })();

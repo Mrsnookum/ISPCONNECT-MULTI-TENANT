@@ -162,8 +162,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const toggle = document.getElementById('toggleRemoteWinbox');
         const addrBox = document.getElementById('winboxAddrBox');
         const addrText = document.getElementById('winboxAddrText');
+        const pppoeBox = document.getElementById('pppoeScriptBox');
         const delBtn = document.getElementById('btnDeleteRouter');
         if (delBtn) delBtn.innerHTML = `<i data-lucide="trash-2" width="14"></i> Unlink Router`;
+        if (pppoeBox) pppoeBox.style.display = 'none';
 
         toggle.checked = !!activeRouter.remote_access_enabled;
         if (activeRouter.remote_access_enabled && activeRouter.remote_port) {
@@ -211,6 +213,37 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('btnCopyWinbox')?.addEventListener('click', () => {
         const addr = document.getElementById('winboxAddrText').textContent;
         navigator.clipboard.writeText(addr).then(() => showToast(`Copied ${addr}`));
+    });
+
+    document.getElementById('btnGeneratePppoeScript')?.addEventListener('click', async () => {
+        if (!activeRouter) return;
+        const btn = document.getElementById('btnGeneratePppoeScript');
+        const iface = (document.getElementById('m-pppoe-iface')?.value || 'ispconnect-bridge').trim();
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+            const res = await fetch(`${API_BASE}/api/provision/routers/${activeRouter.id}/pppoe-script?interface=${encodeURIComponent(iface)}`, {
+                headers: { 'Authorization': `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Failed to generate PPPoE script');
+            document.getElementById('pppoeScriptText').textContent = data.script;
+            document.getElementById('pppoeScriptBox').style.display = 'flex';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            showToast('PPPoE WinBox script ready to copy');
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Get Script';
+        }
+    });
+
+    document.getElementById('btnCopyPppoeScript')?.addEventListener('click', () => {
+        const script = document.getElementById('pppoeScriptText').textContent;
+        if (!script) return;
+        navigator.clipboard.writeText(script).then(() => showToast('PPPoE script copied to clipboard!'));
     });
 
     document.getElementById('formManageRouter')?.addEventListener('submit', async (e) => {
@@ -471,6 +504,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- UNIVERSAL COPY BUTTON LOGIC ---
     document.querySelectorAll('.btn-copy').forEach(btn => {
+        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript') return;
         btn.removeAttribute('onclick');
         btn.addEventListener('click', () => {
             let textToCopy = "";

@@ -109,6 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // --- 4. PACKAGES PAGE LOGIC ---
     const API_BASE = 'https://api.ispconnect.co.ke/api/admin';
     let currentPackages = [];
+    let activeTypeFilter = 'ALL';
 
     // Formatters
     function formatDuration(seconds) {
@@ -164,6 +165,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const fupDownloadInput = document.getElementById('pkgFupDownload');
     const fupUploadInput = document.getElementById('pkgFupUpload');
     const popularCheckbox = document.getElementById('pkgPopular');
+    const popularToggleWrap = document.getElementById('popularToggleWrap');
+    const pkgTypeSelect = document.getElementById('pkgType');
+
+    function syncTypeModalUI() {
+        const isPppoe = (pkgTypeSelect.value || 'HOTSPOT').toUpperCase() === 'PPPOE';
+        if (popularToggleWrap) popularToggleWrap.style.display = isPppoe ? 'none' : 'block';
+        if (isPppoe && popularCheckbox) popularCheckbox.checked = false;
+
+        // Smart default: 30 days (43200 mins) for new PPPoE packages
+        const durationInput = document.getElementById('pkgDuration');
+        const pkgIdInput = document.getElementById('pkgId');
+        if (isPppoe && !pkgIdInput.value && !durationInput.value) {
+            durationInput.value = 43200;
+        }
+    }
+
+    if (pkgTypeSelect) {
+        pkgTypeSelect.addEventListener('change', syncTypeModalUI);
+    }
 
     function toggleFupFields(enabled, autoFill = false) {
         fupContainer.style.display = enabled ? 'grid' : 'none';
@@ -207,7 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('modalTitle').textContent = 'Edit Package';
             document.getElementById('pkgId').value = pkg.id;
             document.getElementById('pkgName').value = pkg.name;
-            document.getElementById('pkgType').value = pkg.type;
+            document.getElementById('pkgType').value = (pkg.type || 'HOTSPOT').toUpperCase();
             document.getElementById('pkgStatus').value = pkg.is_active;
             document.getElementById('pkgPrice').value = pkg.price;
             document.getElementById('pkgDuration').value = pkg.duration_seconds / 60; 
@@ -231,10 +251,12 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             document.getElementById('modalTitle').textContent = 'Create a package';
             document.getElementById('pkgId').value = '';
+            document.getElementById('pkgType').value = activeTypeFilter === 'PPPOE' ? 'PPPOE' : 'HOTSPOT';
             if (popularCheckbox) popularCheckbox.checked = false;
             fupCheckbox.checked = false;
             toggleFupFields(false, false);
         }
+        syncTypeModalUI();
         packageModal.classList.add('active');
     }
 
@@ -245,6 +267,36 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('btnNewPackage').addEventListener('click', () => openModal());
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
     document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+    // Filter + Search Pipeline
+    function applyFiltersAndRender() {
+        const term = (document.getElementById('searchPackages')?.value || '').trim().toLowerCase();
+        const filtered = currentPackages.filter(p => {
+            const pType = (p.type || 'HOTSPOT').toUpperCase();
+            if (activeTypeFilter !== 'ALL' && pType !== activeTypeFilter) return false;
+            if (term) {
+                const speedStr = `${formatSpeed(p.speed_upload_kbps)}/${formatSpeed(p.speed_download_kbps)}`.toLowerCase();
+                return (
+                    (p.name || '').toLowerCase().includes(term) ||
+                    String(p.price || '').includes(term) ||
+                    speedStr.includes(term)
+                );
+            }
+            return true;
+        });
+        renderPackages(filtered);
+    }
+
+    // Wire up All / Hotspot / PPPoE filter tabs
+    const filterButtons = document.querySelectorAll('#packageFilterTabs .filter-btn');
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeTypeFilter = (btn.dataset.filter || 'ALL').toUpperCase();
+            applyFiltersAndRender();
+        });
+    });
 
     // Fetch and Render
     async function loadPackages() {
@@ -257,7 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!res.ok) throw new Error("Failed to load packages");
             
             currentPackages = await res.json();
-            renderPackages(currentPackages);
+            applyFiltersAndRender();
         } catch (err) {
             console.error(err);
             showToast("Failed to fetch packages from database.", "error");
@@ -268,57 +320,70 @@ document.addEventListener("DOMContentLoaded", () => {
         const tbody = document.getElementById('packages-tbody');
         let activeCount = 0;
 
-        tbody.innerHTML = data.map(p => {
-            if (p.is_active) activeCount++;
-            
-            const statusClass = p.is_active ? 'status-success' : 'status-failed';
-            const statusText = p.is_active ? 'LIVE' : 'HIDDEN';
-            // The backend automatically calculates p.rate_limit, but we can still format the display gracefully
-            const speedString = `${formatSpeed(p.speed_upload_kbps)}/${formatSpeed(p.speed_download_kbps)}`;
-            const durationString = formatDuration(p.duration_seconds);
-            const serialized = encodeURIComponent(JSON.stringify(p));
-            const isPopular = Boolean(p.is_popular);
-            const popularBadgeHtml = isPopular ? `<span class="popular-pill">★ Most Popular</span>` : '';
+        if (!data || data.length === 0) {
+            const label = activeTypeFilter === 'PPPOE' ? 'PPPoE' : activeTypeFilter === 'HOTSPOT' ? 'Hotspot' : '';
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 32px; color: var(--text-muted);">No ${label} packages found. Click <strong>+ New package</strong> to create one.</td></tr>`;
+        } else {
+            tbody.innerHTML = data.map(p => {
+                if (p.is_active) activeCount++;
+                
+                const pType = (p.type || 'HOTSPOT').toUpperCase();
+                const isPppoe = pType === 'PPPOE';
+                const typeBadgeStyle = isPppoe
+                    ? 'background: #F3E8FF; color: #7C3AED;'
+                    : 'background: #E2E8F0; color: var(--text-muted);';
 
-            let fupBadgeHtml = '';
-            if (p.fup_enabled && p.fup_limit_mb && p.fup_rate_limit) {
-                const capGb = parseFloat((p.fup_limit_mb / 1024).toFixed(1));
-                const fupSpeed = formatRateLimitDisplay(p.fup_rate_limit);
-                const policyLabel = p.fup_reset_policy === 'session' ? 'plan' : 'day';
-                fupBadgeHtml = `<div><span class="fup-pill">FUP: ${capGb}GB/${policyLabel} → ${fupSpeed}</span></div>`;
-            }
+                const statusClass = p.is_active ? 'status-success' : 'status-failed';
+                const statusText = p.is_active ? 'LIVE' : 'HIDDEN';
+                const speedString = `${formatSpeed(p.speed_upload_kbps)}/${formatSpeed(p.speed_download_kbps)}`;
+                const durationString = formatDuration(p.duration_seconds);
+                const serialized = encodeURIComponent(JSON.stringify(p));
+                const isPopular = !isPppoe && Boolean(p.is_popular);
+                const popularBadgeHtml = isPopular ? `<span class="popular-pill">★ Most Popular</span>` : '';
+                const popularBtnHtml = isPppoe ? '' : `
+                    <button class="action-btn popular ${isPopular ? 'active' : ''}" onclick="togglePackagePopular('${p.id}', ${isPopular})" title="${isPopular ? 'Remove Most Popular' : 'Set as Most Popular'}">
+                        <i data-lucide="star" width="16"></i>
+                    </button>
+                `;
 
-            return `
-                <tr>
-                    <td>
-                        <div style="font-weight: 600; color: var(--text-dark);">${p.name}${popularBadgeHtml}</div>
-                        <div style="font-size: 0.7rem; color: var(--text-muted);">${durationString}</div>
-                    </td>
-                    <td><span style="background: #E2E8F0; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; color: var(--text-muted);">${p.type}</span></td>
-                    <td style="font-weight: 500;">KSh ${p.price.toLocaleString()}</td>
-                    <td style="color: var(--text-muted); font-size: 0.75rem;">
-                        <div>${speedString}</div>
-                        ${fupBadgeHtml}
-                    </td>
-                    <td><span class="status-pill ${statusClass}"><div class="dot"></div> ${statusText}</span></td>
-                    <td style="text-align: right;">
-                        <button class="action-btn popular ${isPopular ? 'active' : ''}" onclick="togglePackagePopular('${p.id}', ${isPopular})" title="${isPopular ? 'Remove Most Popular' : 'Set as Most Popular'}">
-                            <i data-lucide="star" width="16"></i>
-                        </button>
-                        <button class="action-btn" onclick="editPackage('${serialized}')" title="Edit"><i data-lucide="edit-2" width="16"></i></button>
-                        <button class="action-btn" onclick="togglePackageStatus('${p.id}', ${p.is_active})" title="${p.is_active ? 'Hide' : 'Publish'}">
-                            <i data-lucide="${p.is_active ? 'eye-off' : 'eye'}" width="16"></i>
-                        </button>
-                        <button class="action-btn delete" onclick="deletePackage('${p.id}')" title="Delete"><i data-lucide="trash-2" width="16"></i></button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
+                let fupBadgeHtml = '';
+                if (p.fup_enabled && p.fup_limit_mb && p.fup_rate_limit) {
+                    const capGb = parseFloat((p.fup_limit_mb / 1024).toFixed(1));
+                    const fupSpeed = formatRateLimitDisplay(p.fup_rate_limit);
+                    const policyLabel = p.fup_reset_policy === 'session' ? 'plan' : 'day';
+                    fupBadgeHtml = `<div><span class="fup-pill">FUP: ${capGb}GB/${policyLabel} → ${fupSpeed}</span></div>`;
+                }
+
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600; color: var(--text-dark);">${p.name}${popularBadgeHtml}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">${durationString}</div>
+                        </td>
+                        <td><span style="${typeBadgeStyle} padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;">${pType}</span></td>
+                        <td style="font-weight: 500;">KSh ${p.price.toLocaleString()}</td>
+                        <td style="color: var(--text-muted); font-size: 0.75rem;">
+                            <div>${speedString}</div>
+                            ${fupBadgeHtml}
+                        </td>
+                        <td><span class="status-pill ${statusClass}"><div class="dot"></div> ${statusText}</span></td>
+                        <td style="text-align: right;">
+                            ${popularBtnHtml}
+                            <button class="action-btn" onclick="editPackage('${serialized}')" title="Edit"><i data-lucide="edit-2" width="16"></i></button>
+                            <button class="action-btn" onclick="togglePackageStatus('${p.id}', ${p.is_active})" title="${p.is_active ? 'Hide' : 'Publish'}">
+                                <i data-lucide="${p.is_active ? 'eye-off' : 'eye'}" width="16"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deletePackage('${p.id}')" title="Delete"><i data-lucide="trash-2" width="16"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
 
         document.getElementById('kpi-all').textContent = data.length;
         document.getElementById('kpi-active').textContent = activeCount;
         document.getElementById('kpi-hidden').textContent = data.length - activeCount;
-        document.getElementById('kpi-subs').textContent = "0"; // Hardcoded to 0 for now!
+        document.getElementById('kpi-subs').textContent = "0";
 
         lucide.createIcons();
     }
@@ -418,17 +483,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const fupEnabled = fupCheckbox.checked;
+        const pkgType = (document.getElementById('pkgType').value || 'HOTSPOT').toUpperCase();
         const payload = {
             id: document.getElementById('pkgId').value || null,
             name: document.getElementById('pkgName').value,
-            type: document.getElementById('pkgType').value,
+            type: pkgType,
             price: parseFloat(document.getElementById('pkgPrice').value),
             duration_seconds: parseInt(document.getElementById('pkgDuration').value) * 60,
             speed_download_kbps: Math.round(parseFloat(document.getElementById('pkgDownload').value) * 1024),
             speed_upload_kbps: Math.round(parseFloat(document.getElementById('pkgUpload').value) * 1024),
             devices: parseInt(document.getElementById('pkgDevices').value),
             is_active: document.getElementById('pkgStatus').value === 'true',
-            is_popular: popularCheckbox ? popularCheckbox.checked : false,
+            is_popular: pkgType === 'HOTSPOT' && popularCheckbox ? popularCheckbox.checked : false,
             fup_enabled: fupEnabled,
             fup_limit_mb: fupEnabled ? Math.round(parseFloat(fupLimitInput.value) * 1024) : null,
             fup_speed_download_kbps: fupEnabled ? Math.round(parseFloat(fupDownloadInput.value) * 1024) : null,
@@ -468,14 +534,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Real-time Search
-    document.getElementById('searchPackages').addEventListener('input', (e) => {
-        const term = e.target.value.toLowerCase();
-        const filtered = currentPackages.filter(p => 
-            p.name.toLowerCase().includes(term) || 
-            p.price.toString().includes(term)
-        );
-        renderPackages(filtered);
-    });
+    document.getElementById('searchPackages').addEventListener('input', applyFiltersAndRender);
 
     // Load initial data
     loadPackages();

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Packages | ISPConnect</title>
     <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
-<link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
-<link rel="apple-touch-icon" href="favicon.jpg">
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -282,9 +282,10 @@
             <!-- MAIN TABLE CARD -->
             <div class="card" style="padding: 0;">
                 <div class="toolbar">
-                    <div class="filter-tabs">
-                        <button class="filter-btn active">All</button>
-                        <button class="filter-btn">Hotspot</button>
+                    <div class="filter-tabs" id="packageFilterTabs">
+                        <button type="button" class="filter-btn active" data-filter="ALL">All</button>
+                        <button type="button" class="filter-btn" data-filter="HOTSPOT">Hotspot</button>
+                        <button type="button" class="filter-btn" data-filter="PPPOE">PPPoE</button>
                     </div>
                     <div class="search-container" style="max-width: 250px; padding: 8px 12px; display: flex;">
                         <i data-lucide="search" width="14" color="#94A3B8"></i>
@@ -334,6 +335,7 @@
                                 <label>TYPE</label>
                                 <select id="pkgType">
                                     <option value="HOTSPOT">HOTSPOT</option>
+                                    <option value="PPPOE">PPPOE (Home / Fiber)</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -343,7 +345,7 @@
                                     <option value="false">Hidden (Not available)</option>
                                 </select>
                             </div>
-                            <div class="form-group full" style="margin-top: 4px; padding-top: 12px; border-top: 1px solid #E2E8F0;">
+                            <div class="form-group full" id="popularToggleWrap" style="margin-top: 4px; padding-top: 12px; border-top: 1px solid #E2E8F0;">
                                 <div class="fup-toggle-row">
                                     <div>
                                         <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-dark); display: flex; align-items: center; gap: 6px;">

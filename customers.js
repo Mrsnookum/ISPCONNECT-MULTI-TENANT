@@ -6,16 +6,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const ispToken = localStorage.getItem("isp_token");
     const companyName = localStorage.getItem("companyName");
 
-    // Block access if the JWT token is missing
     if (!adminName || !ispToken) {
-        window.location.href = 'register.html?view=login';
+        window.location.href = '/register.html?view=login';
         return;
     }
     
     document.getElementById("navName").textContent = adminName;
     document.getElementById("navAvatar").textContent = adminName.substring(0, 2).toUpperCase();
 
-    // Inject Dynamic ISP Branding
     if (companyName) {
         const sidebarLogo = document.getElementById("sidebar-logo-text");
         const navCompany = document.getElementById("navCompany");
@@ -39,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.removeItem("adminName");
         localStorage.removeItem("isp_token");
         localStorage.removeItem("companyName");
-        window.location.href = 'register.html?view=login';
+        window.location.href = '/register.html?view=login';
     });
 
     const sidebar = document.getElementById("sidebar");
@@ -101,10 +99,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (pendingConfirmCallback) pendingConfirmCallback();
     });
 
-    // --- CUSTOMERS LOGIC ---
+    // --- SHARED HELPERS ---
     const API_BASE = 'https://api.ispconnect.co.ke/api/admin';
-    let allCustomers = [];
-    let currentFilter = 'all';
 
     function formatDate(dateString) {
         if (!dateString) return "N/A";
@@ -115,11 +111,47 @@ document.addEventListener("DOMContentLoaded", () => {
         if (res.status === 401 || res.status === 403) {
             localStorage.removeItem("adminName");
             localStorage.removeItem("isp_token");
-            window.location.href = 'register.html?view=login';
+            window.location.href = '/register.html?view=login';
             return true;
         }
         return false;
     }
+
+    // --- MODE SWITCHER (HOTSPOT vs PPPOE) ---
+    const hotspotSection = document.getElementById('hotspotSection');
+    const pppoeSection = document.getElementById('pppoeSection');
+    const btnAddPppoe = document.getElementById('btnAddPppoe');
+    const modeButtons = document.querySelectorAll('#customerModeSwitcher .mode-btn');
+    let pppoeLoaded = false;
+
+    modeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            modeButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const mode = btn.dataset.mode;
+
+            if (mode === 'pppoe') {
+                hotspotSection.style.display = 'none';
+                pppoeSection.style.display = 'block';
+                btnAddPppoe.style.display = 'inline-flex';
+                if (!pppoeLoaded) {
+                    pppoeLoaded = true;
+                    loadPppoePackages();
+                    loadPppoeUsers();
+                }
+            } else {
+                pppoeSection.style.display = 'none';
+                hotspotSection.style.display = 'block';
+                btnAddPppoe.style.display = 'none';
+            }
+        });
+    });
+
+    // ==========================================
+    // 1. HOTSPOT CUSTOMERS LOGIC
+    // ==========================================
+    let allCustomers = [];
+    let currentFilter = 'all';
 
     async function loadCustomers() {
         try {
@@ -196,7 +228,6 @@ document.addEventListener("DOMContentLoaded", () => {
         lucide.createIcons();
     }
 
-    // Modal Control
     const customerModal = document.getElementById('customerModal');
     const form = document.getElementById('customerForm');
     
@@ -207,20 +238,17 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById('custName').value = cust.name || '';
         document.getElementById('custMac').value = cust.mac_address || '';
         document.getElementById('custStatus').value = (cust.status || 'inactive').toLowerCase();
-        
         customerModal.classList.add('active');
     };
 
     document.getElementById('closeModalBtn').addEventListener('click', () => customerModal.classList.remove('active'));
     document.getElementById('cancelModalBtn').addEventListener('click', () => customerModal.classList.remove('active'));
 
-    // Clear MAC Button
     document.getElementById('btnClearMac').addEventListener('click', () => {
         document.getElementById('custMac').value = '';
         showToast("MAC cleared locally. Click 'Save Profile' to apply.", "success");
     });
 
-    // Form Submit
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const saveBtn = document.getElementById('saveCustomerBtn');
@@ -259,7 +287,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Delete Customer
     window.deleteCustomer = function(id) {
         showCustomConfirm(
             "Delete Customer", 
@@ -275,10 +302,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         method: 'DELETE',
                         headers: { "Authorization": `Bearer ${ispToken}` }
                     });
-                    
                     if (checkAuthError(res)) return;
                     if (!res.ok) throw new Error("Failed to delete");
-                    
                     showToast("Customer deleted successfully.", "success");
                     loadCustomers(); 
                 } catch(err) {
@@ -288,17 +313,290 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     };
 
-    // Filters and Search
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    filterBtns.forEach(btn => {
+    const hotspotFilterBtns = document.querySelectorAll('#hotspotFilterTabs .filter-btn');
+    hotspotFilterBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
-            filterBtns.forEach(b => b.classList.remove('active'));
+            hotspotFilterBtns.forEach(b => b.classList.remove('active'));
             e.target.classList.add('active');
             currentFilter = e.target.getAttribute('data-filter');
             renderCustomers();
         });
     });
     document.getElementById('searchCustomers').addEventListener('input', renderCustomers);
+
+    // ==========================================
+    // 2. PPPOE SUBSCRIBERS LOGIC
+    // ==========================================
+    let allPppoeUsers = [];
+    let pppoeFilter = 'all';
+
+    async function loadPppoePackages() {
+        try {
+            const res = await fetch(`${API_BASE}/packages?type=PPPOE`, {
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            if (!res.ok) return;
+            const pkgs = await res.json();
+            const select = document.getElementById('pppoePackage');
+            if (!pkgs.length) {
+                select.innerHTML = `<option value="">No PPPoE packages yet — create one in Packages</option>`;
+                return;
+            }
+            select.innerHTML = `<option value="">Select PPPoE package...</option>` + pkgs.map(p =>
+                `<option value="${p.id}">${p.name} — KSh ${Number(p.price).toLocaleString()} (${p.rate_limit || ''})</option>`
+            ).join('');
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function loadPppoeUsers() {
+        try {
+            const res = await fetch(`${API_BASE}/pppoe`, {
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            if (!res.ok) throw new Error("Failed to load PPPoE users");
+            allPppoeUsers = await res.json();
+            updatePppoeKPIs(allPppoeUsers);
+            renderPppoeUsers();
+        } catch (err) {
+            console.error(err);
+            showToast("Failed to fetch PPPoE subscribers.", "error");
+        }
+    }
+
+    function updatePppoeKPIs(data) {
+        const now = Date.now();
+        const threeDays = 3 * 24 * 60 * 60 * 1000;
+        let online = 0, expiring = 0, expired = 0;
+
+        data.forEach(u => {
+            if (u.is_online) online++;
+            const stat = (u.status || '').toLowerCase();
+            if (stat === 'expired' || stat === 'suspended') {
+                expired++;
+            } else if (u.expires_at) {
+                const diff = new Date(u.expires_at).getTime() - now;
+                if (diff > 0 && diff <= threeDays) expiring++;
+            }
+        });
+
+        document.getElementById('pppoe-kpi-total').textContent = data.length;
+        document.getElementById('pppoe-kpi-online').textContent = online;
+        document.getElementById('pppoe-kpi-expiring').textContent = expiring;
+        document.getElementById('pppoe-kpi-expired').textContent = expired;
+    }
+
+    function renderPppoeUsers() {
+        const tbody = document.getElementById('pppoe-tbody');
+        const term = (document.getElementById('searchPppoe')?.value || '').trim().toLowerCase();
+
+        const filtered = allPppoeUsers.filter(u => {
+            const stat = (u.status || 'active').toLowerCase();
+            if (pppoeFilter === 'online' && !u.is_online) return false;
+            if (pppoeFilter === 'active' && stat !== 'active') return false;
+            if (pppoeFilter === 'expired' && stat !== 'expired') return false;
+            if (pppoeFilter === 'suspended' && stat !== 'suspended') return false;
+            if (term) {
+                return (
+                    (u.username || '').toLowerCase().includes(term) ||
+                    (u.full_name || '').toLowerCase().includes(term) ||
+                    (u.phone || '').toLowerCase().includes(term) ||
+                    (u.location || '').toLowerCase().includes(term)
+                );
+            }
+            return true;
+        });
+
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 36px; color: var(--text-muted);">No PPPoE subscribers found. Click <strong>+ Add PPPoE User</strong> to create one.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(u => {
+            const stat = (u.status || 'active').toLowerCase();
+            const serialized = encodeURIComponent(JSON.stringify(u));
+            let badgeClass = 'status-active', badgeLabel = 'ACTIVE';
+            if (u.is_online) { badgeClass = 'status-active'; badgeLabel = 'ONLINE'; }
+            else if (stat === 'suspended') { badgeClass = 'status-blocked'; badgeLabel = 'SUSPENDED'; }
+            else if (stat === 'expired') { badgeClass = 'status-warning'; badgeLabel = 'EXPIRED'; }
+            else { badgeClass = 'status-inactive'; badgeLabel = 'OFFLINE'; }
+
+            return `
+                <tr>
+                    <td>
+                        <span class="code-pill">${u.username}</span>
+                        ${u.active_ip ? `<div style="font-size:0.7rem;color:var(--primary);margin-top:4px;">IP: ${u.active_ip}</div>` : (u.static_ip ? `<div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">Static: ${u.static_ip}</div>` : '')}
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;">${u.full_name}</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);">${u.phone || 'No phone'}${u.location ? ` • ${u.location}` : ''}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;">${u.package_name}</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);">${u.rate_limit || '--'}</div>
+                    </td>
+                    <td>${formatDate(u.expires_at)}</td>
+                    <td><span class="status-pill ${badgeClass}"><div class="dot"></div> ${badgeLabel}</span></td>
+                    <td style="text-align: right;">
+                        <button class="action-btn renew" onclick="renewPppoeUser('${u.id}', '${u.username}')" title="Renew Plan">
+                            <i data-lucide="refresh-cw" width="16"></i>
+                        </button>
+                        <button class="action-btn" onclick="openPppoeModal('${serialized}')" title="Edit Subscriber">
+                            <i data-lucide="edit-2" width="16"></i>
+                        </button>
+                        <button class="action-btn delete" onclick="deletePppoeUser('${u.id}', '${u.username}')" title="Delete Subscriber">
+                            <i data-lucide="trash-2" width="16"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        lucide.createIcons();
+    }
+
+    const pppoeModal = document.getElementById('pppoeModal');
+    const pppoeForm = document.getElementById('pppoeForm');
+
+    window.openPppoeModal = function(encodedData = null) {
+        pppoeForm.reset();
+        const usernameInput = document.getElementById('pppoeUsername');
+        const statusWrap = document.getElementById('pppoeStatusWrap');
+
+        if (encodedData) {
+            const u = JSON.parse(decodeURIComponent(encodedData));
+            document.getElementById('pppoeModalTitle').textContent = `Edit PPPoE: ${u.username}`;
+            document.getElementById('pppoeId').value = u.id;
+            document.getElementById('pppoeName').value = u.full_name || '';
+            document.getElementById('pppoePhone').value = u.phone || '';
+            document.getElementById('pppoeLocation').value = u.location || '';
+            usernameInput.value = u.username || '';
+            usernameInput.readOnly = true;
+            document.getElementById('pppoePassword').value = u.password || '';
+            document.getElementById('pppoePackage').value = u.package_id || '';
+            document.getElementById('pppoeStaticIp').value = u.static_ip || '';
+            document.getElementById('pppoeStatus').value = u.status === 'suspended' ? 'suspended' : 'active';
+            statusWrap.style.display = 'flex';
+        } else {
+            document.getElementById('pppoeModalTitle').textContent = 'Add PPPoE Subscriber';
+            document.getElementById('pppoeId').value = '';
+            usernameInput.readOnly = false;
+            statusWrap.style.display = 'none';
+        }
+        pppoeModal.classList.add('active');
+    };
+
+    btnAddPppoe.addEventListener('click', () => openPppoeModal());
+    document.getElementById('closePppoeModalBtn').addEventListener('click', () => pppoeModal.classList.remove('active'));
+    document.getElementById('cancelPppoeModalBtn').addEventListener('click', () => pppoeModal.classList.remove('active'));
+
+    pppoeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById('savePppoeBtn');
+        saveBtn.textContent = "Saving...";
+        saveBtn.disabled = true;
+
+        const id = document.getElementById('pppoeId').value;
+        const payload = {
+            full_name: document.getElementById('pppoeName').value.trim(),
+            phone: document.getElementById('pppoePhone').value.trim(),
+            location: document.getElementById('pppoeLocation').value.trim(),
+            username: document.getElementById('pppoeUsername').value.trim(),
+            password: document.getElementById('pppoePassword').value.trim(),
+            package_id: document.getElementById('pppoePackage').value,
+            static_ip: document.getElementById('pppoeStaticIp').value.trim() || null,
+            status: id ? document.getElementById('pppoeStatus').value : 'active'
+        };
+
+        try {
+            const url = id ? `${API_BASE}/pppoe/${id}` : `${API_BASE}/pppoe`;
+            const method = id ? 'PATCH' : 'POST';
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ispToken}` },
+                body: JSON.stringify(payload)
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Failed to save PPPoE subscriber");
+
+            pppoeModal.classList.remove('active');
+            showToast(id ? "PPPoE subscriber updated & synced to RADIUS!" : "PPPoE subscriber created & live on MikroTik!", "success");
+            loadPppoeUsers();
+        } catch (err) {
+            showToast(err.message, "error");
+        } finally {
+            saveBtn.textContent = "Save Subscriber";
+            saveBtn.disabled = false;
+        }
+    });
+
+    window.renewPppoeUser = function(id, username) {
+        showCustomConfirm(
+            "Renew PPPoE Plan",
+            `Extend ${username}'s subscription by their assigned package duration and re-activate internet access?`,
+            "Yes, Renew",
+            "#00B37E",
+            "refresh-cw",
+            "#00B37E",
+            "#E6F7F2",
+            async () => {
+                try {
+                    const res = await fetch(`${API_BASE}/pppoe/${id}/renew`, {
+                        method: 'POST',
+                        headers: { "Authorization": `Bearer ${ispToken}` }
+                    });
+                    if (checkAuthError(res)) return;
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.detail || "Failed to renew");
+                    showToast(`${username} renewed until ${formatDate(data.expires_at)}!`, "success");
+                    loadPppoeUsers();
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            }
+        );
+    };
+
+    window.deletePppoeUser = function(id, username) {
+        showCustomConfirm(
+            "Delete PPPoE Subscriber",
+            `Remove ${username} from FreeRADIUS and disconnect their home router immediately?`,
+            "Yes, Delete",
+            "#EF4444",
+            "trash-2",
+            "#EF4444",
+            "#FEF2F2",
+            async () => {
+                try {
+                    const res = await fetch(`${API_BASE}/pppoe/${id}`, {
+                        method: 'DELETE',
+                        headers: { "Authorization": `Bearer ${ispToken}` }
+                    });
+                    if (checkAuthError(res)) return;
+                    if (!res.ok) throw new Error("Failed to delete PPPoE user");
+                    showToast(`${username} removed and disconnected.`, "success");
+                    loadPppoeUsers();
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            }
+        );
+    };
+
+    const pppoeFilterBtns = document.querySelectorAll('#pppoeFilterTabs .filter-btn');
+    pppoeFilterBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            pppoeFilterBtns.forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            pppoeFilter = e.target.getAttribute('data-filter');
+            renderPppoeUsers();
+        });
+    });
+    document.getElementById('searchPppoe')?.addEventListener('input', renderPppoeUsers);
 
     // Init
     loadCustomers();

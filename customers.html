@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customers | ISPConnect</title>
     <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
-<link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
-<link rel="apple-touch-icon" href="favicon.jpg">
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -73,9 +73,14 @@
         .card { background: var(--card-bg); border-radius: 12px; border: 1px solid #E2E8F0; box-shadow: var(--shadow-sm); overflow: hidden; min-width: 0; }
 
         /* --- CUSTOMERS SPECIFIC STYLES --- */
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
         .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
         .page-header p { color: var(--text-muted); font-size: 0.85rem; }
+
+        /* SEGMENTED MODE SWITCHER */
+        .mode-switcher { display: inline-flex; background: #E2E8F0; padding: 4px; border-radius: 10px; gap: 4px; margin-bottom: 22px; align-self: flex-start; }
+        .mode-btn { padding: 8px 16px; border: none; border-radius: 8px; background: transparent; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s; }
+        .mode-btn.active { background: #fff; color: var(--text-dark); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
         
         .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
         .kpi-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
@@ -99,11 +104,15 @@
         .status-inactive .dot { background: var(--text-muted); }
         .status-blocked { background: #FEE2E2; color: #EF4444; }
         .status-blocked .dot { background: #EF4444; }
+        .status-warning { background: #FEF3C7; color: #B45309; }
+        .status-warning .dot { background: #F59E0B; }
 
         .code-pill { background: #F1F5F9; padding: 4px 8px; border-radius: 6px; font-family: monospace; font-weight: 600; color: var(--text-dark); font-size: 0.75rem; border: 1px solid #E2E8F0; }
         
         .action-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 4px; transition: all 0.2s; }
         .action-btn:hover { background: #F1F5F9; color: var(--blue); }
+        .action-btn.renew:hover { background: var(--primary-light); color: var(--primary); }
+        .action-btn.delete:hover { background: #FEF2F2; color: #EF4444; }
 
         /* MODAL STYLES */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 100; display: none; backdrop-filter: blur(2px); justify-content: center; align-items: center; padding: 14px; }
@@ -115,22 +124,22 @@
         .modal-header h2 { font-size: 1.1rem; font-weight: 600; }
         .close-btn { background: transparent; border: none; cursor: pointer; color: var(--text-muted); }
         
-        .modal-body { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; }
+        .modal-body { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
         .form-section { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; }
-        .form-section h3 { font-size: 0.85rem; font-weight: 600; margin-bottom: 16px; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .form-section h3 { font-size: 0.85rem; font-weight: 600; margin-bottom: 14px; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
         
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .form-group { display: flex; flex-direction: column; gap: 6px; }
         .form-group.full { grid-column: 1 / -1; }
-        .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
-        .form-group input, .form-group select { padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 0.85rem; outline: none; transition: border 0.2s; }
+        .form-group label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+        .form-group input, .form-group select { padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 0.85rem; outline: none; background: #fff; transition: border 0.2s; }
         .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
         .form-group input[readonly] { background: #F1F5F9; color: var(--text-muted); cursor: not-allowed; }
         
         .modal-footer { padding: 16px 24px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 12px; background: #F8FAFC; }
         .btn-secondary { background: #fff; border: 1px solid #E2E8F0; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; color: var(--text-dark); transition: background 0.2s; }
         .btn-secondary:hover { background: #F8FAFC; }
-        .btn-primary { background: var(--blue); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; transition: background 0.2s; }
+        .btn-primary { background: var(--blue); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; transition: background 0.2s; }
         .btn-primary:hover { background: #0056b3; }
 
         /* TOAST NOTIFICATION */
@@ -146,7 +155,7 @@
             .header { padding: 12px 14px; }
             .mobile-toggle { display: block; }
             .dashboard-container { padding: 14px 12px 32px; }
-            .page-header { margin-bottom: 16px; }
+            .page-header { margin-bottom: 14px; }
             .page-header h1 { font-size: 1.3rem; }
             .profile-info, .header .search-container { display: none; }
 
@@ -246,65 +255,130 @@
             <div class="page-header">
                 <div>
                     <h1>Customers.</h1>
-                    <p>Manage your user base, MAC bindings, and network access.</p>
+                    <p>Manage your Hotspot users, MAC bindings, and PPPoE home subscribers.</p>
+                </div>
+                <button class="btn-primary" id="btnAddPppoe" style="display: none;">
+                    <i data-lucide="plus" width="16"></i> Add PPPoE User
+                </button>
+            </div>
+
+            <!-- MODE SWITCHER -->
+            <div class="mode-switcher" id="customerModeSwitcher">
+                <button type="button" class="mode-btn active" data-mode="hotspot">
+                    <i data-lucide="wifi" width="15"></i> Hotspot Users
+                </button>
+                <button type="button" class="mode-btn" data-mode="pppoe">
+                    <i data-lucide="router" width="15"></i> PPPoE Subscribers
+                </button>
+            </div>
+
+            <!-- VIEW 1: HOTSPOT USERS -->
+            <div id="hotspotSection">
+                <div class="kpi-grid">
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Total Customers</div>
+                        <div class="kpi-val" id="kpi-total">0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Active Now</div>
+                        <div class="kpi-val" id="kpi-active" style="color: var(--primary);">0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Inactive</div>
+                        <div class="kpi-val" id="kpi-inactive">0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Blocked</div>
+                        <div class="kpi-val" id="kpi-blocked" style="color: #EF4444;">0</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 0;">
+                    <div class="toolbar">
+                        <div class="filter-tabs" id="hotspotFilterTabs">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="active">Active</button>
+                            <button class="filter-btn" data-filter="blocked">Blocked</button>
+                        </div>
+                        <div class="search-container" style="max-width: 250px; padding: 8px 12px; display: flex;">
+                            <i data-lucide="search" width="14" color="#94A3B8"></i>
+                            <input type="text" id="searchCustomers" placeholder="Filter by phone or name..." style="font-size: 0.75rem;">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table style="margin-bottom: 12px;">
+                            <thead>
+                                <tr>
+                                    <th>Joined</th>
+                                    <th>Phone Number</th>
+                                    <th>Name</th>
+                                    <th>MAC Address</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-tbody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
-            <!-- KPIs -->
-            <div class="kpi-grid">
-                <div class="card" style="padding: 16px 20px;">
-                    <div class="kpi-label">Total Customers</div>
-                    <div class="kpi-val" id="kpi-total">0</div>
+            <!-- VIEW 2: PPPOE SUBSCRIBERS -->
+            <div id="pppoeSection" style="display: none;">
+                <div class="kpi-grid">
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Total PPPoE</div>
+                        <div class="kpi-val" id="pppoe-kpi-total">0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Online Now</div>
+                        <div class="kpi-val" id="pppoe-kpi-online" style="color: var(--primary);">0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Expiring (3d)</div>
+                        <div class="kpi-val" id="pppoe-kpi-expiring" style="color: #F59E0B;">0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px;">
+                        <div class="kpi-label">Expired / Off</div>
+                        <div class="kpi-val" id="pppoe-kpi-expired" style="color: #EF4444;">0</div>
+                    </div>
                 </div>
-                <div class="card" style="padding: 16px 20px;">
-                    <div class="kpi-label">Active Now</div>
-                    <div class="kpi-val" id="kpi-active" style="color: var(--primary);">0</div>
-                </div>
-                <div class="card" style="padding: 16px 20px;">
-                    <div class="kpi-label">Inactive</div>
-                    <div class="kpi-val" id="kpi-inactive">0</div>
-                </div>
-                <div class="card" style="padding: 16px 20px;">
-                    <div class="kpi-label">Blocked</div>
-                    <div class="kpi-val" id="kpi-blocked" style="color: #EF4444;">0</div>
-                </div>
-            </div>
 
-            <!-- MAIN TABLE CARD -->
-            <div class="card" style="padding: 0;">
-                <div class="toolbar">
-                    <div class="filter-tabs">
-                        <button class="filter-btn active" data-filter="all">All</button>
-                        <button class="filter-btn" data-filter="active">Active</button>
-                        <button class="filter-btn" data-filter="blocked">Blocked</button>
+                <div class="card" style="padding: 0;">
+                    <div class="toolbar">
+                        <div class="filter-tabs" id="pppoeFilterTabs">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="online">Online</button>
+                            <button class="filter-btn" data-filter="active">Active</button>
+                            <button class="filter-btn" data-filter="expired">Expired</button>
+                            <button class="filter-btn" data-filter="suspended">Suspended</button>
+                        </div>
+                        <div class="search-container" style="max-width: 260px; padding: 8px 12px; display: flex;">
+                            <i data-lucide="search" width="14" color="#94A3B8"></i>
+                            <input type="text" id="searchPppoe" placeholder="Filter by username, name, phone..." style="font-size: 0.75rem;">
+                        </div>
                     </div>
-                    <div class="search-container" style="max-width: 250px; padding: 8px 12px; display: flex;">
-                        <i data-lucide="search" width="14" color="#94A3B8"></i>
-                        <input type="text" id="searchCustomers" placeholder="Filter by phone or name..." style="font-size: 0.75rem;">
+                    <div class="table-responsive">
+                        <table style="margin-bottom: 12px;">
+                            <thead>
+                                <tr>
+                                    <th>PPPoE Account</th>
+                                    <th>Customer & Location</th>
+                                    <th>Plan & Speed</th>
+                                    <th>Expires On</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pppoe-tbody"></tbody>
+                        </table>
                     </div>
-                </div>
-                <div class="table-responsive">
-                    <table style="margin-bottom: 12px;">
-                        <thead>
-                            <tr>
-                                <th>Joined</th>
-                                <th>Phone Number</th>
-                                <th>Name</th>
-                                <th>MAC Address</th>
-                                <th>Status</th>
-                                <th style="text-align: right;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="customers-tbody">
-                            <!-- JS Injects Here -->
-                        </tbody>
-                    </table>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- CUSTOMER 360 MODAL -->
+    <!-- CUSTOMER 360 MODAL (HOTSPOT) -->
     <div class="modal-overlay" id="customerModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -363,6 +437,74 @@
             <div class="modal-footer">
                 <button class="btn-secondary" id="cancelModalBtn">Cancel</button>
                 <button class="btn-primary" id="saveCustomerBtn" onclick="document.getElementById('customerForm').requestSubmit()">Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT PPPOE SUBSCRIBER MODAL -->
+    <div class="modal-overlay" id="pppoeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="pppoeModalTitle">Add PPPoE Subscriber</h2>
+                <button class="close-btn" id="closePppoeModalBtn"><i data-lucide="x" width="20"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="pppoeForm">
+                    <input type="hidden" id="pppoeId">
+
+                    <div class="form-section">
+                        <h3><i data-lucide="user" width="16" color="var(--blue)"></i> Subscriber Details</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>FULL NAME *</label>
+                                <input type="text" id="pppoeName" placeholder="e.g. John Kamau" required>
+                            </div>
+                            <div class="form-group">
+                                <label>PHONE NUMBER</label>
+                                <input type="text" id="pppoePhone" placeholder="e.g. 0712345678">
+                            </div>
+                            <div class="form-group full">
+                                <label>HOUSE / LOCATION</label>
+                                <input type="text" id="pppoeLocation" placeholder="e.g. Milimani Estate, House B4">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i data-lucide="key-round" width="16" color="var(--purple)"></i> PPPoE Router Credentials</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>PPPOE USERNAME *</label>
+                                <input type="text" id="pppoeUsername" placeholder="e.g. john_b4" required>
+                            </div>
+                            <div class="form-group">
+                                <label>PPPOE PASSWORD *</label>
+                                <input type="text" id="pppoePassword" placeholder="e.g. pass1234" required>
+                            </div>
+                            <div class="form-group">
+                                <label>PPPOE PACKAGE *</label>
+                                <select id="pppoePackage" required>
+                                    <option value="">Select PPPoE package...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>STATIC IP (OPTIONAL)</label>
+                                <input type="text" id="pppoeStaticIp" placeholder="Auto from pppoe-pool">
+                            </div>
+                            <div class="form-group full" id="pppoeStatusWrap" style="display: none;">
+                                <label>ACCOUNT STATUS</label>
+                                <select id="pppoeStatus">
+                                    <option value="active">Active (Internet Allowed)</option>
+                                    <option value="suspended">Suspended (Disconnect)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelPppoeModalBtn">Cancel</button>
+                <button class="btn-primary" id="savePppoeBtn" onclick="document.getElementById('pppoeForm').requestSubmit()">Save Subscriber</button>
             </div>
         </div>
     </div>

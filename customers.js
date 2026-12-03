@@ -329,23 +329,80 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
     let allPppoeUsers = [];
     let pppoeFilter = 'all';
+    let pppoePackagesList = [];
+
+    function setPppoePackageSelection(pkgId) {
+        const hiddenInput = document.getElementById('pppoePackage');
+        const labelEl = document.getElementById('pppoePackageLabel');
+        const menuEl = document.getElementById('pppoePackageMenu');
+        const pkg = pppoePackagesList.find(p => String(p.id) === String(pkgId));
+
+        if (pkg) {
+            hiddenInput.value = pkg.id;
+            labelEl.textContent = `${pkg.name} — KSh ${Number(pkg.price).toLocaleString()} (${pkg.rate_limit || 'Unlimited'})`;
+            labelEl.classList.remove('placeholder');
+        } else {
+            hiddenInput.value = '';
+            labelEl.textContent = 'Select PPPoE package...';
+            labelEl.classList.add('placeholder');
+        }
+
+        if (menuEl) {
+            menuEl.querySelectorAll('.custom-select-option').forEach(opt => {
+                opt.classList.toggle('selected', opt.dataset.id === String(pkgId));
+            });
+        }
+    }
+
+    const pppoeDropdown = document.getElementById('pppoePackageDropdown');
+    const pppoeTrigger = document.getElementById('pppoePackageTrigger');
+    if (pppoeTrigger && pppoeDropdown) {
+        pppoeTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pppoeDropdown.classList.toggle('open');
+        });
+        document.addEventListener('click', (e) => {
+            if (!pppoeDropdown.contains(e.target)) {
+                pppoeDropdown.classList.remove('open');
+            }
+        });
+    }
 
     async function loadPppoePackages() {
+        const menuEl = document.getElementById('pppoePackageMenu');
         try {
             const res = await fetch(`${API_BASE}/packages?type=PPPOE`, {
                 headers: { "Authorization": `Bearer ${ispToken}` }
             });
             if (checkAuthError(res)) return;
             if (!res.ok) return;
-            const pkgs = await res.json();
-            const select = document.getElementById('pppoePackage');
-            if (!pkgs.length) {
-                select.innerHTML = `<option value="">No PPPoE packages yet — create one in Packages</option>`;
+            pppoePackagesList = await res.json();
+
+            if (!pppoePackagesList.length) {
+                menuEl.innerHTML = `
+                    <div class="custom-select-empty">
+                        No PPPoE packages created yet.<br>
+                        <a href="packages.html">Create a PPPoE Package &rarr;</a>
+                    </div>`;
                 return;
             }
-            select.innerHTML = `<option value="">Select PPPoE package...</option>` + pkgs.map(p =>
-                `<option value="${p.id}">${p.name} — KSh ${Number(p.price).toLocaleString()} (${p.rate_limit || ''})</option>`
-            ).join('');
+
+            menuEl.innerHTML = pppoePackagesList.map(p => `
+                <button type="button" class="custom-select-option" data-id="${p.id}">
+                    <div>
+                        <div class="custom-select-opt-name">${p.name}</div>
+                        <div class="custom-select-opt-meta">Speed: ${p.rate_limit || 'Unlimited'}</div>
+                    </div>
+                    <div class="custom-select-opt-price">KSh ${Number(p.price).toLocaleString()}</div>
+                </button>
+            `).join('');
+
+            menuEl.querySelectorAll('.custom-select-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    setPppoePackageSelection(opt.dataset.id);
+                    pppoeDropdown.classList.remove('open');
+                });
+            });
         } catch (err) {
             console.error(err);
         }
@@ -463,6 +520,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.openPppoeModal = function(encodedData = null) {
         pppoeForm.reset();
+        if (pppoeDropdown) pppoeDropdown.classList.remove('open');
         const usernameInput = document.getElementById('pppoeUsername');
         const statusWrap = document.getElementById('pppoeStatusWrap');
 
@@ -476,7 +534,7 @@ document.addEventListener("DOMContentLoaded", () => {
             usernameInput.value = u.username || '';
             usernameInput.readOnly = true;
             document.getElementById('pppoePassword').value = u.password || '';
-            document.getElementById('pppoePackage').value = u.package_id || '';
+            setPppoePackageSelection(u.package_id || '');
             document.getElementById('pppoeStaticIp').value = u.static_ip || '';
             document.getElementById('pppoeStatus').value = u.status === 'suspended' ? 'suspended' : 'active';
             statusWrap.style.display = 'flex';
@@ -484,6 +542,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('pppoeModalTitle').textContent = 'Add PPPoE Subscriber';
             document.getElementById('pppoeId').value = '';
             usernameInput.readOnly = false;
+            setPppoePackageSelection('');
             statusWrap.style.display = 'none';
         }
         pppoeModal.classList.add('active');
@@ -495,6 +554,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     pppoeForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!document.getElementById('pppoePackage').value) {
+            showToast("Please select a PPPoE package.", "error");
+            return;
+        }
+
         const saveBtn = document.getElementById('savePppoeBtn');
         saveBtn.textContent = "Saving...";
         saveBtn.disabled = true;

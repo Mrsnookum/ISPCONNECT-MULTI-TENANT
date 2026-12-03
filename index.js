@@ -233,4 +233,121 @@ document.addEventListener("DOMContentLoaded", () => {
             openModal("Message Sent", "Your message has been logged to our Support Desk and loaded into WhatsApp.");
         });
     }
+
+    // --- 10. INTERACTIVE STEP-BY-STEP GUIDE MODAL ---
+    const stepGuideModal = document.getElementById("stepGuideModal");
+    const stepGuideBadge = document.getElementById("stepGuideBadge");
+    const stepGuideTitle = document.getElementById("stepGuideTitle");
+    const stepGuideImg = document.getElementById("stepGuideImg");
+    const stepGuideImgFallback = document.getElementById("stepGuideImgFallback");
+    const stepGuideList = document.getElementById("stepGuideList");
+    const stepGuidePrev = document.getElementById("stepGuidePrev");
+    const stepGuideNext = document.getElementById("stepGuideNext");
+
+    const GUIDE_STEPS = [
+        {
+            badge: "STEP 1 OF 4",
+            title: "Add Your MikroTik Router",
+            image: "step-1.png",
+            bullets: [
+                "Log in to ISPConnect and open the MikroTik page.",
+                "Click Add Router and give your site a simple name (e.g. Kisii_Main).",
+                "Click Copy Script — your WireGuard, Hotspot & PPPoE config is generated automatically."
+            ],
+            nextLabel: "Next Step: Paste in WinBox →"
+        },
+        {
+            badge: "STEP 2 OF 4",
+            title: "Paste Your Script in WinBox",
+            image: "step-2.png",
+            bullets: [
+                "Open WinBox on your PC and click New Terminal on the left menu.",
+                "Right-click inside the terminal window and select Paste.",
+                "Press Enter — Hotspot, PPPoE, walled garden, and RADIUS configure automatically."
+            ],
+            nextLabel: "Next Step: Customers Pay →"
+        },
+        {
+            badge: "STEP 3 OF 4",
+            title: "Customers Pay & Connect Instantly",
+            image: "step-3.png",
+            bullets: [
+                "Customers connect to your Wi-Fi and your branded captive portal pops up.",
+                "They tap a package, enter their M-Pesa number, and approve the STK Push PIN.",
+                "Internet unlocks automatically within seconds — money settles straight to your Till/Paybill."
+            ],
+            nextLabel: "Next Step: Monitor & Scale →"
+        },
+        {
+            badge: "STEP 4 OF 4",
+            title: "Monitor & Scale from Any Phone",
+            image: "step-4.png",
+            bullets: [
+                "Track daily M-Pesa revenue, live active sessions, and router health in real time.",
+                "Manage Hotspot vouchers and monthly PPPoE home subscribers from one dashboard.",
+                "Receive automatic SMS alerts for router outages or low wallet balances."
+            ],
+            nextLabel: "Start 14-Day Free Trial →"
+        }
+    ];
+
+    let currentGuideStep = 0;
+
+    function renderGuideStep(index) {
+        const step = GUIDE_STEPS[index];
+        if (!step) return;
+        currentGuideStep = index;
+
+        if (stepGuideBadge) stepGuideBadge.textContent = step.badge;
+        if (stepGuideTitle) stepGuideTitle.textContent = step.title;
+
+        if (stepGuideImg && stepGuideImgFallback) {
+            stepGuideImg.style.display = "block";
+            stepGuideImgFallback.style.display = "none";
+            stepGuideImg.alt = step.title;
+            stepGuideImg.src = step.image;
+            stepGuideImg.onerror = () => {
+                stepGuideImg.style.display = "none";
+                stepGuideImgFallback.style.display = "flex";
+                stepGuideImgFallback.textContent = `Preview image (${step.image}) coming soon.`;
+            };
+        }
+
+        if (stepGuideList) {
+            stepGuideList.innerHTML = step.bullets
+                .map((text, i) => `<li><span class="guide-num">${i + 1}</span><span>${text}</span></li>`)
+                .join("");
+        }
+
+        if (stepGuidePrev) {
+            stepGuidePrev.style.visibility = index === 0 ? "hidden" : "visible";
+        }
+        if (stepGuideNext) {
+            stepGuideNext.textContent = step.nextLabel;
+        }
+    }
+
+    document.querySelectorAll("[data-step-guide]").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+            const idx = Math.max(0, Math.min(GUIDE_STEPS.length - 1, Number(trigger.getAttribute("data-step-guide")) - 1));
+            renderGuideStep(idx);
+            openOverlay(stepGuideModal);
+        });
+    });
+
+    if (stepGuidePrev) {
+        stepGuidePrev.addEventListener("click", () => {
+            if (currentGuideStep > 0) renderGuideStep(currentGuideStep - 1);
+        });
+    }
+
+    if (stepGuideNext) {
+        stepGuideNext.addEventListener("click", () => {
+            if (currentGuideStep < GUIDE_STEPS.length - 1) {
+                renderGuideStep(currentGuideStep + 1);
+            } else {
+                window.location.href = "register.html";
+            }
+        });
+    }
 });

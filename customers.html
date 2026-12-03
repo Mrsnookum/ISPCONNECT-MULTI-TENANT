@@ -77,6 +77,14 @@
         .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
         .page-header p { color: var(--text-muted); font-size: 0.85rem; }
 
+        .pppoe-header-actions { display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .pppoe-wallet-pill { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 6px 8px 6px 12px; box-shadow: var(--shadow-sm); }
+        .pppoe-wallet-info { display: flex; flex-direction: column; line-height: 1.2; }
+        .pppoe-wallet-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+        .pppoe-wallet-bal { font-size: 0.88rem; font-weight: 700; color: var(--primary); }
+        .btn-topup-sm { background: var(--primary-light); color: var(--primary); border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s; }
+        .btn-topup-sm:hover { background: var(--primary); color: #fff; }
+
         /* SEGMENTED MODE SWITCHER */
         .mode-switcher { display: inline-flex; background: #E2E8F0; padding: 4px; border-radius: 10px; gap: 4px; margin-bottom: 22px; align-self: flex-start; }
         .mode-btn { padding: 8px 16px; border: none; border-radius: 8px; background: transparent; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s; }
@@ -113,6 +121,8 @@
         .action-btn:hover { background: #F1F5F9; color: var(--blue); }
         .action-btn.renew:hover { background: var(--primary-light); color: var(--primary); }
         .action-btn.delete:hover { background: #FEF2F2; color: #EF4444; }
+        .btn-pay-inline { background: var(--primary); color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; }
+        .btn-pay-inline:hover { background: #00996B; }
 
         /* MODAL STYLES */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 100; display: none; backdrop-filter: blur(2px); justify-content: center; align-items: center; padding: 14px; }
@@ -135,6 +145,19 @@
         .form-group input, .form-group select { width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 0.85rem; outline: none; background: #fff; transition: border 0.2s; }
         .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
         .form-group input[readonly] { background: #F1F5F9; color: var(--text-muted); cursor: not-allowed; }
+
+        /* PAYMENT METHOD RADIO CARDS */
+        .pay-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .pay-choice-card { border: 1.5px solid #E2E8F0; border-radius: 8px; padding: 12px; background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: all 0.2s; text-align: left; }
+        .pay-choice-card:hover { border-color: #CBD5E1; }
+        .pay-choice-card.active { border-color: var(--primary); background: var(--primary-light); }
+        .pay-choice-title { font-size: 0.82rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 6px; }
+        .pay-choice-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+        .stk-wait-box { display: none; align-items: center; gap: 10px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; padding: 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; margin-top: 10px; }
+        .stk-wait-box.active { display: flex; }
+        .mini-spinner { width: 16px; height: 16px; border: 2px solid #93C5FD; border-top-color: #1D4ED8; border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* CUSTOM PPPOE PACKAGE DROPDOWN */
         .custom-select { position: relative; width: 100%; }
@@ -195,7 +218,7 @@
             th { padding: 10px 12px; }
             td { padding: 12px; font-size: 0.8rem; }
 
-            .form-grid { grid-template-columns: 1fr; }
+            .form-grid, .pay-choice-grid { grid-template-columns: 1fr; }
             .modal-body { padding: 16px; gap: 16px; }
             .toast-container { left: 14px; right: 14px; bottom: 14px; }
         }
@@ -279,9 +302,20 @@
                     <h1>Customers.</h1>
                     <p>Manage your Hotspot users, MAC bindings, and PPPoE home subscribers.</p>
                 </div>
-                <button class="btn-primary" id="btnAddPppoe" style="display: none;">
-                    <i data-lucide="plus" width="16"></i> Add PPPoE User
-                </button>
+                <div class="pppoe-header-actions" id="pppoeHeaderActions">
+                    <div class="pppoe-wallet-pill">
+                        <div class="pppoe-wallet-info">
+                            <span class="pppoe-wallet-label">PPPoE Wallet</span>
+                            <span class="pppoe-wallet-bal" id="pppoeWalletBalanceText">KES 0.00</span>
+                        </div>
+                        <button type="button" class="btn-topup-sm" id="btnOpenPppoeTopup">
+                            <i data-lucide="plus-circle" width="13"></i> Top Up
+                        </button>
+                    </div>
+                    <button class="btn-primary" id="btnAddPppoe">
+                        <i data-lucide="plus" width="16"></i> Add PPPoE User
+                    </button>
+                </div>
             </div>
 
             <!-- MODE SWITCHER -->
@@ -372,6 +406,7 @@
                             <button class="filter-btn active" data-filter="all">All</button>
                             <button class="filter-btn" data-filter="online">Online</button>
                             <button class="filter-btn" data-filter="active">Active</button>
+                            <button class="filter-btn" data-filter="pending_payment">Unpaid</button>
                             <button class="filter-btn" data-filter="expired">Expired</button>
                             <button class="filter-btn" data-filter="suspended">Suspended</button>
                         </div>
@@ -473,6 +508,7 @@
             <div class="modal-body">
                 <form id="pppoeForm">
                     <input type="hidden" id="pppoeId">
+                    <input type="hidden" id="pppoePayMethod" value="wallet">
 
                     <div class="form-section">
                         <h3><i data-lucide="user" width="16" color="var(--blue)"></i> Subscriber Details</h3>
@@ -529,11 +565,107 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- ACTIVATION FEE PAYMENT METHOD (SHOWN ON CREATE) -->
+                    <div class="form-section" id="pppoeActivationPaySection">
+                        <h3><i data-lucide="credit-card" width="16" color="var(--primary)"></i> Activation Fee — KES 30</h3>
+                        <div class="pay-choice-grid" id="createPayChoices">
+                            <button type="button" class="pay-choice-card active" data-method="wallet">
+                                <span class="pay-choice-title"><i data-lucide="wallet" width="14" color="var(--primary)"></i> PPPoE Wallet</span>
+                                <span class="pay-choice-sub" id="createWalletBalHint">Balance: KES 0.00</span>
+                            </button>
+                            <button type="button" class="pay-choice-card" data-method="mpesa">
+                                <span class="pay-choice-title"><i data-lucide="smartphone" width="14" color="var(--blue)"></i> Pay via M-Pesa</span>
+                                <span class="pay-choice-sub">Instant KES 30 STK Push</span>
+                            </button>
+                        </div>
+                        <div class="form-group full" id="createMpesaPhoneWrap" style="display: none; margin-top: 12px;">
+                            <label>YOUR M-PESA NUMBER (FOR KES 30 STK PUSH)</label>
+                            <input type="text" id="createMpesaPhone" placeholder="e.g. 0712345678">
+                        </div>
+                        <div class="stk-wait-box" id="createStkWaitBox">
+                            <div class="mini-spinner"></div>
+                            <span id="createStkWaitText">Waiting for M-Pesa PIN confirmation...</span>
+                        </div>
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button class="btn-secondary" id="cancelPppoeModalBtn">Cancel</button>
-                <button class="btn-primary" id="savePppoeBtn" onclick="document.getElementById('pppoeForm').requestSubmit()">Save Subscriber</button>
+                <button class="btn-primary" id="savePppoeBtn" onclick="document.getElementById('pppoeForm').requestSubmit()">Pay & Activate (KES 30)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PPPOE WALLET TOP-UP MODAL -->
+    <div class="modal-overlay" id="pppoeTopupModal">
+        <div class="modal-content" style="max-width: 440px;">
+            <div class="modal-header">
+                <h2>Top Up PPPoE Wallet</h2>
+                <button class="close-btn" id="closePppoeTopupBtn"><i data-lucide="x" width="20"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="pppoeTopupForm" style="display:flex; flex-direction:column; gap:14px;">
+                    <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">
+                        Deposit funds to activate and renew PPPoE subscribers in 1 click (<strong>KES 30</strong> per user/month).
+                    </p>
+                    <div class="form-group">
+                        <label>DEPOSIT AMOUNT (KES) — MIN 30</label>
+                        <input type="number" id="pppoeTopupAmount" min="30" step="10" value="300" required>
+                    </div>
+                    <div class="form-group">
+                        <label>M-PESA PHONE NUMBER</label>
+                        <input type="text" id="pppoeTopupPhone" placeholder="e.g. 0712345678" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelPppoeTopupBtn">Cancel</button>
+                <button class="btn-primary" id="submitPppoeTopupBtn" onclick="document.getElementById('pppoeTopupForm').requestSubmit()">Send M-Pesa Prompt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PPPOE ACTIVATE / RENEW PAYMENT MODAL (WALLET OR M-PESA) -->
+    <div class="modal-overlay" id="pppoeActionPayModal">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header">
+                <h2 id="actionPayTitle">Activate / Renew PPPoE</h2>
+                <button class="close-btn" id="closeActionPayBtn"><i data-lucide="x" width="20"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="actionPayUserId">
+                <input type="hidden" id="actionPayUsername">
+                <input type="hidden" id="actionPayMethod" value="wallet">
+
+                <p id="actionPayDesc" style="font-size:0.83rem; color:var(--text-muted); line-height:1.5;">
+                    Pay KES 30 to activate or renew this PPPoE subscriber.
+                </p>
+
+                <div class="pay-choice-grid" id="actionPayChoices">
+                    <button type="button" class="pay-choice-card active" data-method="wallet">
+                        <span class="pay-choice-title"><i data-lucide="wallet" width="14" color="var(--primary)"></i> PPPoE Wallet</span>
+                        <span class="pay-choice-sub" id="actionWalletBalHint">Balance: KES 0.00</span>
+                    </button>
+                    <button type="button" class="pay-choice-card" data-method="mpesa">
+                        <span class="pay-choice-title"><i data-lucide="smartphone" width="14" color="var(--blue)"></i> Pay via M-Pesa</span>
+                        <span class="pay-choice-sub">Instant KES 30 STK Push</span>
+                    </button>
+                </div>
+
+                <div class="form-group" id="actionMpesaPhoneWrap" style="display:none;">
+                    <label>YOUR M-PESA NUMBER (KES 30 STK PUSH)</label>
+                    <input type="text" id="actionMpesaPhone" placeholder="e.g. 0712345678">
+                </div>
+
+                <div class="stk-wait-box" id="actionStkWaitBox">
+                    <div class="mini-spinner"></div>
+                    <span id="actionStkWaitText">Waiting for M-Pesa PIN confirmation...</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelActionPayBtn">Cancel</button>
+                <button class="btn-primary" id="confirmActionPayBtn">Pay KES 30 & Activate</button>
             </div>
         </div>
     </div>

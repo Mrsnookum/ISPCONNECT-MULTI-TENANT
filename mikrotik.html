@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MikroTik | ISPConnect</title>
     <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
-<link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
-<link rel="apple-touch-icon" href="favicon.jpg">
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -497,6 +497,24 @@
                     <div class="winbox-addr-row" id="winboxAddrBox" style="display:none;">
                         <span id="winboxAddrText">212.95.56.131:10003</span>
                         <button type="button" class="btn-copy" id="btnCopyWinbox" style="padding:6px;" title="Copy WinBox Address">
+                            <i data-lucide="copy" width="15"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PPPoE Server Setup (Existing Routers) -->
+                <div class="winbox-card">
+                    <div>
+                        <div style="font-size:0.88rem;font-weight:700;">Enable PPPoE Server (Home / Fiber)</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Generate a WinBox command to link PPPoE dial-ins to FreeRADIUS on this router.</div>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input type="text" id="m-pppoe-iface" class="manage-input" value="ispconnect-bridge" placeholder="Interface (e.g. ispconnect-bridge or ether3)" style="flex:1;">
+                        <button type="button" class="btn-secondary" id="btnGeneratePppoeScript" style="white-space:nowrap;padding:10px 14px;">Get Script</button>
+                    </div>
+                    <div class="winbox-addr-row" id="pppoeScriptBox" style="display:none;align-items:flex-start;">
+                        <span id="pppoeScriptText" style="word-break:break-all;font-size:0.75rem;line-height:1.45;"></span>
+                        <button type="button" class="btn-copy" id="btnCopyPppoeScript" style="padding:6px;" title="Copy PPPoE Script">
                             <i data-lucide="copy" width="15"></i>
                         </button>
                     </div>

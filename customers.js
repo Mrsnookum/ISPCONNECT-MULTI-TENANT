@@ -101,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- SHARED HELPERS ---
     const API_BASE = 'https://api.ispconnect.co.ke/api/admin';
+    const BILLING_BASE = 'https://api.ispconnect.co.ke/api/billing';
 
     function formatDate(dateString) {
         if (!dateString) return "N/A";
@@ -120,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // --- MODE SWITCHER (HOTSPOT vs PPPOE) ---
     const hotspotSection = document.getElementById('hotspotSection');
     const pppoeSection = document.getElementById('pppoeSection');
+    const pppoeHeaderActions = document.getElementById('pppoeHeaderActions');
     const btnAddPppoe = document.getElementById('btnAddPppoe');
     const modeButtons = document.querySelectorAll('#customerModeSwitcher .mode-btn');
     let pppoeLoaded = false;
@@ -133,16 +135,19 @@ document.addEventListener("DOMContentLoaded", () => {
             if (mode === 'pppoe') {
                 hotspotSection.style.display = 'none';
                 pppoeSection.style.display = 'block';
-                btnAddPppoe.style.display = 'inline-flex';
+                if (pppoeHeaderActions) pppoeHeaderActions.style.display = 'flex';
                 if (!pppoeLoaded) {
                     pppoeLoaded = true;
+                    loadPppoeWallet();
                     loadPppoePackages();
                     loadPppoeUsers();
+                } else {
+                    loadPppoeWallet();
                 }
             } else {
                 pppoeSection.style.display = 'none';
                 hotspotSection.style.display = 'block';
-                btnAddPppoe.style.display = 'none';
+                if (pppoeHeaderActions) pppoeHeaderActions.style.display = 'none';
             }
         });
     });
@@ -325,7 +330,122 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('searchCustomers').addEventListener('input', renderCustomers);
 
     // ==========================================
-    // 2. PPPOE SUBSCRIBERS LOGIC
+    // 2. PPPOE WALLET & BILLING HELPERS
+    // ==========================================
+    let pppoeWalletBalance = 0;
+    let ispSupportPhone = '';
+    let activePollTimer = null;
+
+    function stopActivePoll() {
+        if (activePollTimer) {
+            clearInterval(activePollTimer);
+            activePollTimer = null;
+        }
+    }
+
+    function updateWalletDisplays() {
+        const formatted = `KES ${Number(pppoeWalletBalance || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const headerEl = document.getElementById('pppoeWalletBalanceText');
+        const createHint = document.getElementById('createWalletBalHint');
+        const actionHint = document.getElementById('actionWalletBalHint');
+        if (headerEl) headerEl.textContent = formatted;
+        if (createHint) createHint.textContent = `Balance: ${formatted}`;
+        if (actionHint) actionHint.textContent = `Balance: ${formatted}`;
+    }
+
+    async function loadPppoeWallet() {
+        try {
+            const res = await fetch(`${BILLING_BASE}/wallet-status`, {
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            if (!res.ok) return;
+            const data = await res.json();
+            pppoeWalletBalance = Number(data.pppoe_wallet_balance || 0);
+            ispSupportPhone = data.support_phone || '';
+            updateWalletDisplays();
+        } catch (err) {
+            console.error("PPPoE Wallet fetch error:", err);
+        }
+    }
+
+    function pollPppoeActivation(userId, previousExpiry, onActivated, onTimeout) {
+        stopActivePoll();
+        let attempts = 0;
+        activePollTimer = setInterval(async () => {
+            attempts++;
+            try {
+                const res = await fetch(`${API_BASE}/pppoe/${userId}/status`, {
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const isActivated = data.status === 'active' && (!previousExpiry || data.expires_at !== previousExpiry);
+                    if (isActivated) {
+                        stopActivePoll();
+                        onActivated(data);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            if (attempts >= 20) {
+                stopActivePoll();
+                onTimeout();
+            }
+        }, 3000);
+    }
+
+    // Top Up PPPoE Wallet Modal
+    const pppoeTopupModal = document.getElementById('pppoeTopupModal');
+    const pppoeTopupForm = document.getElementById('pppoeTopupForm');
+
+    document.getElementById('btnOpenPppoeTopup')?.addEventListener('click', () => {
+        document.getElementById('pppoeTopupPhone').value = ispSupportPhone || '';
+        pppoeTopupModal.classList.add('active');
+    });
+    document.getElementById('closePppoeTopupBtn')?.addEventListener('click', () => pppoeTopupModal.classList.remove('active'));
+    document.getElementById('cancelPppoeTopupBtn')?.addEventListener('click', () => pppoeTopupModal.classList.remove('active'));
+
+    pppoeTopupForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitPppoeTopupBtn');
+        const amount = Number(document.getElementById('pppoeTopupAmount').value || 0);
+        const phone = document.getElementById('pppoeTopupPhone').value.trim();
+
+        if (amount < 30) {
+            showToast("Minimum PPPoE Wallet deposit is KES 30.", "error");
+            return;
+        }
+
+        btn.textContent = "Sending Prompt...";
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`${BILLING_BASE}/pppoe-wallet/topup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ispToken}` },
+                body: JSON.stringify({ amount, phone })
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Failed to send M-Pesa prompt");
+
+            pppoeTopupModal.classList.remove('active');
+            showToast(data.message || "M-Pesa prompt sent! Balance updates automatically after PIN.", "success");
+            setTimeout(loadPppoeWallet, 8000);
+            setTimeout(loadPppoeWallet, 18000);
+        } catch (err) {
+            showToast(err.message, "error");
+        } finally {
+            btn.textContent = "Send M-Pesa Prompt";
+            btn.disabled = false;
+        }
+    });
+
+    // ==========================================
+    // 3. PPPOE SUBSCRIBERS LOGIC
     // ==========================================
     let allPppoeUsers = [];
     let pppoeFilter = 'all';
@@ -432,7 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
         data.forEach(u => {
             if (u.is_online) online++;
             const stat = (u.status || '').toLowerCase();
-            if (stat === 'expired' || stat === 'suspended') {
+            if (stat === 'expired' || stat === 'suspended' || stat === 'pending_payment') {
                 expired++;
             } else if (u.expires_at) {
                 const diff = new Date(u.expires_at).getTime() - now;
@@ -454,6 +574,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const stat = (u.status || 'active').toLowerCase();
             if (pppoeFilter === 'online' && !u.is_online) return false;
             if (pppoeFilter === 'active' && stat !== 'active') return false;
+            if (pppoeFilter === 'pending_payment' && stat !== 'pending_payment') return false;
             if (pppoeFilter === 'expired' && stat !== 'expired') return false;
             if (pppoeFilter === 'suspended' && stat !== 'suspended') return false;
             if (term) {
@@ -477,9 +598,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const serialized = encodeURIComponent(JSON.stringify(u));
             let badgeClass = 'status-active', badgeLabel = 'ACTIVE';
             if (u.is_online) { badgeClass = 'status-active'; badgeLabel = 'ONLINE'; }
+            else if (stat === 'pending_payment') { badgeClass = 'status-warning'; badgeLabel = 'UNPAID'; }
             else if (stat === 'suspended') { badgeClass = 'status-blocked'; badgeLabel = 'SUSPENDED'; }
             else if (stat === 'expired') { badgeClass = 'status-warning'; badgeLabel = 'EXPIRED'; }
             else { badgeClass = 'status-inactive'; badgeLabel = 'OFFLINE'; }
+
+            const primaryAction = stat === 'pending_payment'
+                ? `<button class="btn-pay-inline" onclick="openPppoePayModal('${u.id}', '${u.username}', 'activate', '')"><i data-lucide="zap" width="13"></i> Pay & Activate</button>`
+                : `<button class="action-btn renew" onclick="openPppoePayModal('${u.id}', '${u.username}', 'renew', '${u.expires_at || ''}')" title="Renew Plan (KES 30)"><i data-lucide="refresh-cw" width="16"></i></button>`;
 
             return `
                 <tr>
@@ -495,12 +621,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div style="font-weight: 600;">${u.package_name}</div>
                         <div style="font-size: 0.72rem; color: var(--text-muted);">${u.rate_limit || '--'}</div>
                     </td>
-                    <td>${formatDate(u.expires_at)}</td>
+                    <td>${stat === 'pending_payment' ? '<span style="color:#B45309;font-size:0.75rem;font-weight:600;">Awaiting KES 30</span>' : formatDate(u.expires_at)}</td>
                     <td><span class="status-pill ${badgeClass}"><div class="dot"></div> ${badgeLabel}</span></td>
                     <td style="text-align: right;">
-                        <button class="action-btn renew" onclick="renewPppoeUser('${u.id}', '${u.username}')" title="Renew Plan">
-                            <i data-lucide="refresh-cw" width="16"></i>
-                        </button>
+                        ${primaryAction}
                         <button class="action-btn" onclick="openPppoeModal('${serialized}')" title="Edit Subscriber">
                             <i data-lucide="edit-2" width="16"></i>
                         </button>
@@ -515,14 +639,37 @@ document.addEventListener("DOMContentLoaded", () => {
         lucide.createIcons();
     }
 
+    // Create / Edit PPPoE Modal
     const pppoeModal = document.getElementById('pppoeModal');
     const pppoeForm = document.getElementById('pppoeForm');
+    const createPayChoices = document.querySelectorAll('#createPayChoices .pay-choice-card');
+    const createMpesaPhoneWrap = document.getElementById('createMpesaPhoneWrap');
+    const createStkWaitBox = document.getElementById('createStkWaitBox');
+
+    function setCreatePayMethod(method) {
+        document.getElementById('pppoePayMethod').value = method;
+        createPayChoices.forEach(c => c.classList.toggle('active', c.dataset.method === method));
+        if (createMpesaPhoneWrap) createMpesaPhoneWrap.style.display = method === 'mpesa' ? 'flex' : 'none';
+        const saveBtn = document.getElementById('savePppoeBtn');
+        if (!document.getElementById('pppoeId').value && saveBtn) {
+            saveBtn.textContent = method === 'mpesa' ? 'Pay KES 30 via M-Pesa' : 'Pay & Activate (KES 30)';
+        }
+    }
+
+    createPayChoices.forEach(card => {
+        card.addEventListener('click', () => setCreatePayMethod(card.dataset.method));
+    });
 
     window.openPppoeModal = function(encodedData = null) {
+        stopActivePoll();
         pppoeForm.reset();
         if (pppoeDropdown) pppoeDropdown.classList.remove('open');
+        if (createStkWaitBox) createStkWaitBox.classList.remove('active');
         const usernameInput = document.getElementById('pppoeUsername');
         const statusWrap = document.getElementById('pppoeStatusWrap');
+        const paySection = document.getElementById('pppoeActivationPaySection');
+        const saveBtn = document.getElementById('savePppoeBtn');
+        saveBtn.disabled = false;
 
         if (encodedData) {
             const u = JSON.parse(decodeURIComponent(encodedData));
@@ -537,20 +684,25 @@ document.addEventListener("DOMContentLoaded", () => {
             setPppoePackageSelection(u.package_id || '');
             document.getElementById('pppoeStaticIp').value = u.static_ip || '';
             document.getElementById('pppoeStatus').value = u.status === 'suspended' ? 'suspended' : 'active';
-            statusWrap.style.display = 'flex';
+            statusWrap.style.display = u.status === 'pending_payment' ? 'none' : 'flex';
+            if (paySection) paySection.style.display = 'none';
+            saveBtn.textContent = 'Save Changes';
         } else {
             document.getElementById('pppoeModalTitle').textContent = 'Add PPPoE Subscriber';
             document.getElementById('pppoeId').value = '';
             usernameInput.readOnly = false;
             setPppoePackageSelection('');
             statusWrap.style.display = 'none';
+            if (paySection) paySection.style.display = 'block';
+            document.getElementById('createMpesaPhone').value = ispSupportPhone || '';
+            setCreatePayMethod(pppoeWalletBalance >= 30 ? 'wallet' : 'mpesa');
         }
         pppoeModal.classList.add('active');
     };
 
     btnAddPppoe.addEventListener('click', () => openPppoeModal());
-    document.getElementById('closePppoeModalBtn').addEventListener('click', () => pppoeModal.classList.remove('active'));
-    document.getElementById('cancelPppoeModalBtn').addEventListener('click', () => pppoeModal.classList.remove('active'));
+    document.getElementById('closePppoeModalBtn').addEventListener('click', () => { stopActivePoll(); pppoeModal.classList.remove('active'); });
+    document.getElementById('cancelPppoeModalBtn').addEventListener('click', () => { stopActivePoll(); pppoeModal.classList.remove('active'); });
 
     pppoeForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -559,11 +711,19 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        const id = document.getElementById('pppoeId').value;
+        const payMethod = document.getElementById('pppoePayMethod').value || 'wallet';
+        const mpesaPhone = (document.getElementById('createMpesaPhone')?.value || '').trim();
+
+        if (!id && payMethod === 'mpesa' && !mpesaPhone) {
+            showToast("Enter your M-Pesa phone number for the KES 30 prompt.", "error");
+            return;
+        }
+
         const saveBtn = document.getElementById('savePppoeBtn');
-        saveBtn.textContent = "Saving...";
+        saveBtn.textContent = id ? "Saving..." : (payMethod === 'mpesa' ? "Sending M-Pesa Prompt..." : "Activating...");
         saveBtn.disabled = true;
 
-        const id = document.getElementById('pppoeId').value;
         const payload = {
             full_name: document.getElementById('pppoeName').value.trim(),
             phone: document.getElementById('pppoePhone').value.trim(),
@@ -572,7 +732,8 @@ document.addEventListener("DOMContentLoaded", () => {
             password: document.getElementById('pppoePassword').value.trim(),
             package_id: document.getElementById('pppoePackage').value,
             static_ip: document.getElementById('pppoeStaticIp').value.trim() || null,
-            status: id ? document.getElementById('pppoeStatus').value : 'active'
+            status: id ? document.getElementById('pppoeStatus').value : 'active',
+            payment_method: payMethod
         };
 
         try {
@@ -587,43 +748,168 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.detail || "Failed to save PPPoE subscriber");
 
+            if (!id && payMethod === 'mpesa') {
+                const stkRes = await fetch(`${BILLING_BASE}/pppoe-activate/pay`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ispToken}` },
+                    body: JSON.stringify({ pppoe_user_id: data.id, phone: mpesaPhone })
+                });
+                const stkData = await stkRes.json().catch(() => ({}));
+                if (!stkRes.ok) {
+                    loadPppoeUsers();
+                    throw new Error(stkData.detail || "Saved as Unpaid, but M-Pesa prompt failed. Click Pay & Activate in the table to retry.");
+                }
+
+                if (createStkWaitBox) {
+                    createStkWaitBox.classList.add('active');
+                    document.getElementById('createStkWaitText').textContent = `STK Push sent to ${mpesaPhone}. Enter your M-Pesa PIN...`;
+                }
+                showToast("M-Pesa prompt sent! Enter your PIN to activate.", "success");
+
+                pollPppoeActivation(
+                    data.id,
+                    null,
+                    () => {
+                        if (createStkWaitBox) createStkWaitBox.classList.remove('active');
+                        pppoeModal.classList.remove('active');
+                        saveBtn.disabled = false;
+                        showToast(`${data.username} paid & activated on MikroTik!`, "success");
+                        loadPppoeUsers();
+                        loadPppoeWallet();
+                    },
+                    () => {
+                        if (createStkWaitBox) createStkWaitBox.classList.remove('active');
+                        pppoeModal.classList.remove('active');
+                        saveBtn.disabled = false;
+                        showToast("Still waiting for M-Pesa. Once paid, refresh or click Pay & Activate.", "error");
+                        loadPppoeUsers();
+                    }
+                );
+                return;
+            }
+
             pppoeModal.classList.remove('active');
-            showToast(id ? "PPPoE subscriber updated & synced to RADIUS!" : "PPPoE subscriber created & live on MikroTik!", "success");
+            showToast(id ? "PPPoE subscriber updated & synced to RADIUS!" : "KES 30 deducted — PPPoE subscriber is now live!", "success");
             loadPppoeUsers();
+            loadPppoeWallet();
         } catch (err) {
             showToast(err.message, "error");
-        } finally {
-            saveBtn.textContent = "Save Subscriber";
             saveBtn.disabled = false;
+            saveBtn.textContent = id ? "Save Changes" : (payMethod === 'mpesa' ? 'Pay KES 30 via M-Pesa' : 'Pay & Activate (KES 30)');
         }
     });
 
-    window.renewPppoeUser = function(id, username) {
-        showCustomConfirm(
-            "Renew PPPoE Plan",
-            `Extend ${username}'s subscription by their assigned package duration and re-activate internet access?`,
-            "Yes, Renew",
-            "#00B37E",
-            "refresh-cw",
-            "#00B37E",
-            "#E6F7F2",
-            async () => {
-                try {
-                    const res = await fetch(`${API_BASE}/pppoe/${id}/renew`, {
-                        method: 'POST',
-                        headers: { "Authorization": `Bearer ${ispToken}` }
-                    });
-                    if (checkAuthError(res)) return;
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) throw new Error(data.detail || "Failed to renew");
-                    showToast(`${username} renewed until ${formatDate(data.expires_at)}!`, "success");
-                    loadPppoeUsers();
-                } catch (err) {
-                    showToast(err.message, "error");
-                }
-            }
-        );
+    // Activate / Renew Payment Modal (Wallet OR M-Pesa)
+    const actionPayModal = document.getElementById('pppoeActionPayModal');
+    const actionPayChoices = document.querySelectorAll('#actionPayChoices .pay-choice-card');
+    const actionMpesaPhoneWrap = document.getElementById('actionMpesaPhoneWrap');
+    const actionStkWaitBox = document.getElementById('actionStkWaitBox');
+    let actionPayPrevExpiry = '';
+
+    function setActionPayMethod(method) {
+        document.getElementById('actionPayMethod').value = method;
+        actionPayChoices.forEach(c => c.classList.toggle('active', c.dataset.method === method));
+        if (actionMpesaPhoneWrap) actionMpesaPhoneWrap.style.display = method === 'mpesa' ? 'flex' : 'none';
+        const btn = document.getElementById('confirmActionPayBtn');
+        if (btn) btn.textContent = method === 'mpesa' ? 'Send KES 30 M-Pesa Prompt' : 'Deduct KES 30 & Activate';
+    }
+
+    actionPayChoices.forEach(card => {
+        card.addEventListener('click', () => setActionPayMethod(card.dataset.method));
+    });
+
+    window.openPppoePayModal = function(userId, username, mode = 'renew', prevExpiry = '') {
+        stopActivePoll();
+        actionPayPrevExpiry = mode === 'renew' ? prevExpiry : '';
+        document.getElementById('actionPayUserId').value = userId;
+        document.getElementById('actionPayUsername').value = username;
+        document.getElementById('actionPayTitle').textContent = mode === 'activate' ? `Activate ${username}` : `Renew ${username}`;
+        document.getElementById('actionPayDesc').textContent = mode === 'activate'
+            ? `Pay the KES 30 activation fee to sync ${username} to FreeRADIUS and enable internet access.`
+            : `Pay KES 30 to extend ${username}'s subscription by one billing cycle and keep them online.`;
+        document.getElementById('actionMpesaPhone').value = ispSupportPhone || '';
+        if (actionStkWaitBox) actionStkWaitBox.classList.remove('active');
+        const btn = document.getElementById('confirmActionPayBtn');
+        btn.disabled = false;
+        setActionPayMethod(pppoeWalletBalance >= 30 ? 'wallet' : 'mpesa');
+        actionPayModal.classList.add('active');
     };
+
+    document.getElementById('closeActionPayBtn')?.addEventListener('click', () => { stopActivePoll(); actionPayModal.classList.remove('active'); });
+    document.getElementById('cancelActionPayBtn')?.addEventListener('click', () => { stopActivePoll(); actionPayModal.classList.remove('active'); });
+
+    document.getElementById('confirmActionPayBtn')?.addEventListener('click', async () => {
+        const userId = document.getElementById('actionPayUserId').value;
+        const username = document.getElementById('actionPayUsername').value;
+        const method = document.getElementById('actionPayMethod').value;
+        const phone = (document.getElementById('actionMpesaPhone').value || '').trim();
+        const btn = document.getElementById('confirmActionPayBtn');
+
+        if (method === 'mpesa' && !phone) {
+            showToast("Enter your M-Pesa phone number.", "error");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = method === 'mpesa' ? 'Sending M-Pesa Prompt...' : 'Processing...';
+
+        try {
+            if (method === 'wallet') {
+                const res = await fetch(`${API_BASE}/pppoe/${userId}/renew`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.detail || "Failed to process wallet payment");
+
+                actionPayModal.classList.remove('active');
+                showToast(`${username} active until ${formatDate(data.expires_at)}!`, "success");
+                loadPppoeUsers();
+                loadPppoeWallet();
+                return;
+            }
+
+            const stkRes = await fetch(`${BILLING_BASE}/pppoe-activate/pay`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ispToken}` },
+                body: JSON.stringify({ pppoe_user_id: userId, phone })
+            });
+            if (checkAuthError(stkRes)) return;
+            const stkData = await stkRes.json().catch(() => ({}));
+            if (!stkRes.ok) throw new Error(stkData.detail || "Failed to send M-Pesa prompt");
+
+            if (actionStkWaitBox) {
+                actionStkWaitBox.classList.add('active');
+                document.getElementById('actionStkWaitText').textContent = `STK Push sent to ${phone}. Enter your M-Pesa PIN...`;
+            }
+            showToast("M-Pesa prompt sent! Enter your PIN.", "success");
+
+            pollPppoeActivation(
+                userId,
+                actionPayPrevExpiry,
+                (updated) => {
+                    if (actionStkWaitBox) actionStkWaitBox.classList.remove('active');
+                    actionPayModal.classList.remove('active');
+                    btn.disabled = false;
+                    showToast(`${username} activated until ${formatDate(updated.expires_at)}!`, "success");
+                    loadPppoeUsers();
+                    loadPppoeWallet();
+                },
+                () => {
+                    if (actionStkWaitBox) actionStkWaitBox.classList.remove('active');
+                    actionPayModal.classList.remove('active');
+                    btn.disabled = false;
+                    showToast("Payment confirmation timed out. Refresh once M-Pesa completes.", "error");
+                    loadPppoeUsers();
+                }
+            );
+        } catch (err) {
+            showToast(err.message, "error");
+            btn.disabled = false;
+            setActionPayMethod(method);
+        }
+    });
 
     window.deletePppoeUser = function(id, username) {
         showCustomConfirm(

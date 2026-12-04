@@ -98,6 +98,45 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 3000);
     }
 
+    // --- HEALTH TELEMETRY HELPERS ---
+    function getHealthClass(val) {
+        const num = Number(val);
+        if (num >= 85) return 'health-crit';
+        if (num >= 70) return 'health-warn';
+        return 'health-good';
+    }
+
+    function renderHealthCell(r) {
+        const hasCpu = r.cpu_load !== null && r.cpu_load !== undefined;
+        const hasMem = r.memory_used_pct !== null && r.memory_used_pct !== undefined;
+
+        if (!hasCpu && !hasMem) {
+            return `<span style="color: var(--text-muted); font-size: 0.75rem;">Not enabled</span>`;
+        }
+
+        const cpu = hasCpu ? Math.min(100, Math.max(0, Number(r.cpu_load))) : 0;
+        const mem = hasMem ? Math.min(100, Math.max(0, Number(r.memory_used_pct))) : 0;
+        const metaParts = [];
+        if (r.uptime) metaParts.push(`Up: ${r.uptime}`);
+        if (r.board_name) metaParts.push(r.board_name);
+
+        return `
+            <div class="health-cell">
+                <div class="health-bar-row">
+                    <span class="h-lbl">CPU</span>
+                    <div class="health-track"><div class="health-fill ${getHealthClass(cpu)}" style="width: ${cpu}%;"></div></div>
+                    <span class="health-pct">${hasCpu ? cpu + '%' : '--'}</span>
+                </div>
+                <div class="health-bar-row">
+                    <span class="h-lbl">RAM</span>
+                    <div class="health-track"><div class="health-fill ${getHealthClass(mem)}" style="width: ${mem}%;"></div></div>
+                    <span class="health-pct">${hasMem ? mem + '%' : '--'}</span>
+                </div>
+                ${metaParts.length ? `<div class="health-meta">${metaParts.join(' • ')}</div>` : ''}
+            </div>
+        `;
+    }
+
     // --- DASHBOARD DATA & LIVE FILTERING LOGIC ---
     let allRouters = [];
 
@@ -114,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const emptyText = filterType === 'All' ? 'routers' : filterType.toLowerCase() + ' routers';
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="6" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                    <td colspan="7" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
                         <i data-lucide="hard-drive" width="40" style="margin-bottom: 12px; opacity: 0.5;"></i>
                         <p style="margin: 0; font-size: 0.9rem;">No ${emptyText} found.</p>
                     </td>
@@ -126,6 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td><strong>${r.name || r.identity}</strong></td>
                     <td>${r.identity}</td>
                     <td>${r.ip_address || 'Unknown'}</td>
+                    <td>${renderHealthCell(r)}</td>
                     <td><span class="badge" style="padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; background: ${r.status === 'Online' ? 'var(--primary-light)' : '#FEE2E2'}; color: ${r.status === 'Online' ? 'var(--primary)' : '#EF4444'};">${r.status}</span></td>
                     <td style="text-align: right;"><button class="btn btn-sm action-btn btn-manage-router" data-id="${r.id}" style="padding: 4px 10px; border: 1px solid #E2E8F0; background: transparent; border-radius: 6px; cursor: pointer; color: var(--text-dark); font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='transparent'">Manage</button></td>
                 </tr>
@@ -159,6 +199,38 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById('m-input-name').value = activeRouter.name || activeRouter.identity || '';
         document.getElementById('m-input-location').value = activeRouter.location || '';
 
+        // Populate Live Health Telemetry
+        const hasCpu = activeRouter.cpu_load !== null && activeRouter.cpu_load !== undefined;
+        const hasMem = activeRouter.memory_used_pct !== null && activeRouter.memory_used_pct !== undefined;
+        const cpu = hasCpu ? Math.min(100, Math.max(0, Number(activeRouter.cpu_load))) : 0;
+        const mem = hasMem ? Math.min(100, Math.max(0, Number(activeRouter.memory_used_pct))) : 0;
+
+        const healthMeta = document.getElementById('m-health-meta');
+        if (healthMeta) {
+            const model = activeRouter.board_name || 'Unknown';
+            const ver = activeRouter.routeros_version && activeRouter.routeros_version !== 'Unknown' ? ` (v${activeRouter.routeros_version})` : '';
+            const up = activeRouter.uptime || '--';
+            healthMeta.textContent = `Model: ${model}${ver} • Uptime: ${up}`;
+        }
+
+        const cpuBar = document.getElementById('m-cpu-bar');
+        const cpuVal = document.getElementById('m-cpu-val');
+        const memBar = document.getElementById('m-mem-bar');
+        const memVal = document.getElementById('m-mem-val');
+        if (cpuBar && cpuVal) {
+            cpuBar.style.width = `${hasCpu ? cpu : 0}%`;
+            cpuBar.className = `health-fill ${getHealthClass(cpu)}`;
+            cpuVal.textContent = hasCpu ? `${cpu}%` : '--';
+        }
+        if (memBar && memVal) {
+            memBar.style.width = `${hasMem ? mem : 0}%`;
+            memBar.className = `health-fill ${getHealthClass(mem)}`;
+            memVal.textContent = hasMem ? `${mem}%` : '--';
+        }
+
+        const healthScriptBox = document.getElementById('healthScriptBox');
+        if (healthScriptBox) healthScriptBox.style.display = 'none';
+
         const toggle = document.getElementById('toggleRemoteWinbox');
         const addrBox = document.getElementById('winboxAddrBox');
         const addrText = document.getElementById('winboxAddrText');
@@ -181,6 +253,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById('btnCloseManage')?.addEventListener('click', () => {
         document.getElementById('manageModal').classList.remove('active');
+    });
+
+    document.getElementById('btnGenerateHealthScript')?.addEventListener('click', async () => {
+        if (!activeRouter) return;
+        const btn = document.getElementById('btnGenerateHealthScript');
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+            const res = await fetch(`${API_BASE}/api/provision/routers/${activeRouter.id}/health-script`, {
+                headers: { 'Authorization': `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Failed to generate telemetry script');
+            document.getElementById('healthScriptText').textContent = data.script;
+            document.getElementById('healthScriptBox').style.display = 'flex';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            showToast('Health telemetry command ready — paste in WinBox Terminal');
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Enable Telemetry';
+        }
+    });
+
+    document.getElementById('btnCopyHealthScript')?.addEventListener('click', () => {
+        const script = document.getElementById('healthScriptText').textContent;
+        if (!script) return;
+        navigator.clipboard.writeText(script).then(() => showToast('Health telemetry script copied!'));
     });
 
     document.getElementById('toggleRemoteWinbox')?.addEventListener('change', async (e) => {
@@ -504,7 +606,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- UNIVERSAL COPY BUTTON LOGIC ---
     document.querySelectorAll('.btn-copy').forEach(btn => {
-        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript') return;
+        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript' || btn.id === 'btnCopyHealthScript') return;
         btn.removeAttribute('onclick');
         btn.addEventListener('click', () => {
             let textToCopy = "";

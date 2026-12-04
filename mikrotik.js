@@ -107,6 +107,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderHealthCell(r) {
+        if (r.status === 'Offline') {
+            const meta = r.board_name ? `<div class="health-meta">${r.board_name} • Offline</div>` : '';
+            return `<div style="color: var(--text-muted); font-size: 0.75rem;">No live telemetry${meta}</div>`;
+        }
+
         const hasCpu = r.cpu_load !== null && r.cpu_load !== undefined;
         const hasMem = r.memory_used_pct !== null && r.memory_used_pct !== undefined;
 

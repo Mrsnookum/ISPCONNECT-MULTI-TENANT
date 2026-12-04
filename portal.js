@@ -1,9 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
-
-    // This will eventually be https://api.ispconnect.co.ke/api/portal
     const API_BASE = 'https://api.ispconnect.co.ke/api/portal';
     let selectedPackageId = null;
     let selectedPackagePrice = null;
@@ -30,6 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const STORAGE_VOUCHER_KEY = `isp_voucher_${tenantId}`;
     const AUTO_CONNECT_GUARD_KEY = `isp_autoconnect_ts_${tenantId}`;
+    const CACHE_SETTINGS_KEY = `isp_cache_settings_${tenantId}`;
+    const CACHE_PKGS_KEY = `isp_cache_pkgs_${tenantId}_${routerId || routerIdentity || 'default'}`;
 
     function getCleanMac() {
         const raw = urlParams.get('mac') || (window.mTikData ? window.mTikData.mac : "") || "";
@@ -44,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
         routerLoginUrl += '?dst=https://google.com';
     }
-    
+
     const loginForm = document.getElementById('mtik-login-form');
     if (loginForm) {
         loginForm.action = routerLoginUrl;
@@ -77,10 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showToast(msg) {
         const toast = document.getElementById('toastMsg');
-        let iconHtml = typeof lucide !== 'undefined' ? `<i data-lucide="info" width="18"></i> ` : '';
-        toast.innerHTML = `${iconHtml}${msg}`;
-        if (typeof lucide !== 'undefined') lucide.createIcons({root: toast});
-        
+        const infoSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        toast.innerHTML = `${infoSvg}<span>${msg}</span>`;
         toast.classList.add('show');
         setTimeout(() => toast.classList.remove('show'), 4000);
     }
@@ -129,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const pass = encodeURIComponent(data.password || data.username);
                 setTimeout(() => {
                     window.location.href = `${routerLoginUrl}&username=${user}&password=${pass}`;
-                }, 900);
+                }, 300);
                 return true;
             }
         } catch (err) {
@@ -139,97 +134,105 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // --- DYNAMIC BRANDING ENGINE (Tenant Specific) ---
+    function applyPortalBranding(config) {
+        if (!config) return false;
+        const supportPhone = (config.support_phone || config.phone || "").trim();
+
+        // 0. Hard Suspension Check
+        if (config.suspended) {
+            const supportHtml = supportPhone
+                ? `<p style="margin:14px 0 0;font-size:0.86rem;color:#CBD5E1;">Support: <a href="tel:${supportPhone.replace(/[^+\d]/g, '')}" style="color:#38BDF8;font-weight:700;text-decoration:none;">${supportPhone}</a></p>`
+                : '';
+            document.body.innerHTML = `
+                <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F172A;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px;text-align:center;">
+                    <div style="max-width:380px;background:#1E293B;padding:32px 24px;border-radius:16px;border:1px solid #334155;">
+                        <div style="font-size:40px;margin-bottom:12px;">&#9888;&#65039;</div>
+                        <h2 style="margin:0 0 10px;font-size:1.25rem;">Hotspot Temporarily Unavailable</h2>
+                        <p style="margin:0;font-size:0.88rem;color:#94A3B8;line-height:1.5;">
+                            This Wi-Fi service is currently suspended. Please contact your network provider for assistance.
+                        </p>
+                        ${supportHtml}
+                    </div>
+                </div>
+            `;
+            return true;
+        }
+
+        // 0.5 Apply Captive Portal Template (URL preview param overrides saved template)
+        const previewTemplate = isPreview ? urlParams.get('template') : null;
+        applyTemplate(previewTemplate || config.portal_template || 'classic');
+
+        // 1. Theme Colors (URL preview params override saved colors)
+        const primaryColor = (isPreview && urlParams.get('primary')) || config.brand_primary;
+        const secondaryColor = (isPreview && urlParams.get('secondary')) || config.brand_secondary;
+
+        if (primaryColor) {
+            document.documentElement.style.setProperty('--primary', primaryColor);
+            document.documentElement.style.setProperty('--primary-dark', primaryColor);
+        }
+        if (secondaryColor) {
+            document.documentElement.style.setProperty('--secondary', secondaryColor);
+        }
+        const leftPanel = document.getElementById('portalLeftPanel');
+        if (leftPanel && (primaryColor || secondaryColor)) {
+            leftPanel.style.background = `linear-gradient(90deg, ${primaryColor || '#00B37E'} 0%, ${secondaryColor || '#007BFF'} 100%)`;
+        }
+
+        // 2. Custom Background Image
+        if (config.brand_bg) {
+            document.body.style.backgroundImage = `url('${config.brand_bg}')`;
+            document.body.style.backgroundSize = 'cover';
+            document.body.style.backgroundPosition = 'center';
+            document.body.style.backgroundAttachment = 'fixed';
+        }
+
+        // 3. Custom Logo & ISP Name (White-Labeled)
+        const brandLogoEl = document.getElementById('portalBrandLogo');
+        const heroWifiBadge = document.getElementById('heroWifiBadge');
+        if (config.brand_logo && brandLogoEl) {
+            brandLogoEl.src = config.brand_logo;
+            brandLogoEl.style.display = 'block';
+            if (heroWifiBadge) heroWifiBadge.style.display = 'none';
+        }
+
+        if (config.isp_name) {
+            document.title = `Connect | ${config.isp_name} Wi-Fi`;
+            const welcomeTitleEl = document.getElementById('portalWelcomeTitle');
+            if (welcomeTitleEl) {
+                welcomeTitleEl.textContent = `Welcome to ${config.isp_name} Wi-Fi`;
+            }
+        }
+
+        // 4. Custom Welcome Message
+        const welcomeText = (isPreview && urlParams.get('welcome')) || config.brand_welcome;
+        if (welcomeText) {
+            const welcomeMsg = document.getElementById('portalWelcome');
+            if (welcomeMsg) welcomeMsg.textContent = welcomeText;
+        }
+
+        // 5. Saved ISP Support Phone
+        if (supportPhone) {
+            const supportBox = document.getElementById('portalSupportBox');
+            const supportLink = document.getElementById('portalSupportLink');
+            const supportPhoneEl = document.getElementById('portalSupportPhone');
+            if (supportPhoneEl) supportPhoneEl.textContent = supportPhone;
+            if (supportLink) supportLink.href = `tel:${supportPhone.replace(/[^+\d]/g, '')}`;
+            if (supportBox) supportBox.classList.add('visible');
+        }
+
+        return false;
+    }
+
     async function loadPortalBranding() {
         try {
             const res = await fetch(`${API_BASE}/settings?tenant_id=${tenantId}`);
             if (!res.ok) return false;
-            
+
             const config = await res.json();
-            const supportPhone = (config.support_phone || config.phone || "").trim();
-
-            // 0. Hard Suspension Check
-            if (config.suspended) {
-                const supportHtml = supportPhone
-                    ? `<p style="margin:14px 0 0;font-size:0.86rem;color:#CBD5E1;">Support: <a href="tel:${supportPhone.replace(/[^+\d]/g, '')}" style="color:#38BDF8;font-weight:700;text-decoration:none;">${supportPhone}</a></p>`
-                    : '';
-                document.body.innerHTML = `
-                    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F172A;color:#fff;font-family:Inter,sans-serif;padding:24px;text-align:center;">
-                        <div style="max-width:380px;background:#1E293B;padding:32px 24px;border-radius:16px;border:1px solid #334155;">
-                            <div style="font-size:40px;margin-bottom:12px;">&#9888;&#65039;</div>
-                            <h2 style="margin:0 0 10px;font-size:1.25rem;">Hotspot Temporarily Unavailable</h2>
-                            <p style="margin:0;font-size:0.88rem;color:#94A3B8;line-height:1.5;">
-                                This Wi-Fi service is currently suspended. Please contact your network provider for assistance.
-                            </p>
-                            ${supportHtml}
-                        </div>
-                    </div>
-                `;
-                return true;
+            if (!isPreview && !config.suspended) {
+                try { localStorage.setItem(CACHE_SETTINGS_KEY, JSON.stringify(config)); } catch (e) {}
             }
-
-            // 0.5 Apply Captive Portal Template (URL preview param overrides saved template)
-            const previewTemplate = isPreview ? urlParams.get('template') : null;
-            applyTemplate(previewTemplate || config.portal_template || 'classic');
-
-            // 1. Theme Colors (URL preview params override saved colors)
-            const primaryColor = (isPreview && urlParams.get('primary')) || config.brand_primary;
-            const secondaryColor = (isPreview && urlParams.get('secondary')) || config.brand_secondary;
-
-            if (primaryColor) {
-                document.documentElement.style.setProperty('--primary', primaryColor);
-                document.documentElement.style.setProperty('--primary-dark', primaryColor);
-            }
-            if (secondaryColor) {
-                document.documentElement.style.setProperty('--secondary', secondaryColor);
-            }
-            const leftPanel = document.getElementById('portalLeftPanel');
-            if (leftPanel && (primaryColor || secondaryColor)) {
-                leftPanel.style.background = `linear-gradient(90deg, ${primaryColor || '#00B37E'} 0%, ${secondaryColor || '#007BFF'} 100%)`;
-            }
-
-            // 2. Custom Background Image
-            if (config.brand_bg) {
-                document.body.style.backgroundImage = `url('${config.brand_bg}')`;
-                document.body.style.backgroundSize = 'cover';
-                document.body.style.backgroundPosition = 'center';
-                document.body.style.backgroundAttachment = 'fixed';
-            }
-
-            // 3. Custom Logo & ISP Name (White-Labeled)
-            const brandLogoEl = document.getElementById('portalBrandLogo');
-            const heroWifiBadge = document.getElementById('heroWifiBadge');
-            if (config.brand_logo && brandLogoEl) {
-                brandLogoEl.src = config.brand_logo;
-                brandLogoEl.style.display = 'block';
-                if (heroWifiBadge) heroWifiBadge.style.display = 'none';
-            }
-
-            if (config.isp_name) {
-                document.title = `Connect | ${config.isp_name} Wi-Fi`;
-                const welcomeTitleEl = document.getElementById('portalWelcomeTitle');
-                if (welcomeTitleEl) {
-                    welcomeTitleEl.textContent = `Welcome to ${config.isp_name} Wi-Fi`;
-                }
-            }
-
-            // 4. Custom Welcome Message
-            const welcomeText = (isPreview && urlParams.get('welcome')) || config.brand_welcome;
-            if (welcomeText) {
-                const welcomeMsg = document.getElementById('portalWelcome');
-                if (welcomeMsg) welcomeMsg.textContent = welcomeText;
-            }
-
-            // 5. Saved ISP Support Phone
-            if (supportPhone) {
-                const supportBox = document.getElementById('portalSupportBox');
-                const supportLink = document.getElementById('portalSupportLink');
-                const supportPhoneEl = document.getElementById('portalSupportPhone');
-                if (supportPhoneEl) supportPhoneEl.textContent = supportPhone;
-                if (supportLink) supportLink.href = `tel:${supportPhone.replace(/[^+\d]/g, '')}`;
-                if (supportBox) supportBox.classList.add('visible');
-            }
-
-            return false;
+            return applyPortalBranding(config);
         } catch (err) {
             console.error("Failed to load dynamic branding:", err);
             return false;
@@ -244,8 +247,52 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function renderPackages(packages) {
+        if (!packagesContainer) return;
+
+        if (!packages || packages.length === 0) {
+            packagesContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #EF4444; font-size: 0.85rem; padding: 20px;">No active plans available for this network right now.</div>`;
+            return;
+        }
+
+        packagesContainer.innerHTML = packages.map(p => {
+            const isPop = Boolean(p.is_popular);
+            const badgeHtml = isPop ? `<span class="popular-badge">&#9733; Most Popular</span>` : '';
+            return `
+                <div class="pkg-btn ${isPop ? 'popular' : ''}" data-id="${p.id}" data-price="${p.price}">
+                    ${badgeHtml}
+                    <div class="pkg-price">KES ${p.price}</div>
+                    <div class="pkg-name">${p.name}</div>
+                </div>
+            `;
+        }).join('');
+
+        const allBtns = packagesContainer.querySelectorAll('.pkg-btn');
+        allBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                allBtns.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedPackageId = this.getAttribute('data-id');
+                selectedPackagePrice = this.getAttribute('data-price');
+                const nameEl = this.querySelector('.pkg-name');
+                if (modalPkgName) modalPkgName.textContent = nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan';
+                if (modalPkgPrice) modalPkgPrice.textContent = `KES ${selectedPackagePrice}`;
+                updatePayButtonLabel();
+            });
+        });
+
+        // Pre-select the Most Popular package on load if one is set
+        const popularBtn = packagesContainer.querySelector('.pkg-btn.popular');
+        if (popularBtn) {
+            popularBtn.classList.add('selected');
+            selectedPackageId = popularBtn.getAttribute('data-id');
+            selectedPackagePrice = popularBtn.getAttribute('data-price');
+            updatePayButtonLabel();
+        }
+    }
+
     // --- FETCH PACKAGES (Tenant + Optional Router Specific) ---
-    async function loadPackages() {
+    async function loadPackages(hadCachedRender = false) {
         try {
             const pkgParams = new URLSearchParams({ tenant_id: tenantId });
             if (routerId) pkgParams.set('router_id', routerId);
@@ -253,58 +300,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const res = await fetch(`${API_BASE}/packages?${pkgParams.toString()}`);
             if (!res.ok) throw new Error("Failed to load packages");
-            
+
             const packages = await res.json();
-            
-            if (!packages || packages.length === 0) {
-                packagesContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #EF4444; font-size: 0.85rem; padding: 20px;">No active plans available for this network right now.</div>`;
-                return;
+            if (!isPreview) {
+                try { localStorage.setItem(CACHE_PKGS_KEY, JSON.stringify(packages)); } catch (e) {}
             }
-
-            packagesContainer.innerHTML = packages.map(p => {
-                const isPop = Boolean(p.is_popular);
-                const badgeHtml = isPop ? `<span class="popular-badge">&#9733; Most Popular</span>` : '';
-                return `
-                    <div class="pkg-btn ${isPop ? 'popular' : ''}" data-id="${p.id}" data-price="${p.price}">
-                        ${badgeHtml}
-                        <div class="pkg-price">KES ${p.price}</div>
-                        <div class="pkg-name">${p.name}</div>
-                    </div>
-                `;
-            }).join('');
-
-            const allBtns = document.querySelectorAll('.pkg-btn');
-            allBtns.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    allBtns.forEach(b => b.classList.remove('selected'));
-                    this.classList.add('selected');
-                    selectedPackageId = this.getAttribute('data-id');
-                    selectedPackagePrice = this.getAttribute('data-price');
-                    const nameEl = this.querySelector('.pkg-name');
-                    if (modalPkgName) modalPkgName.textContent = nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan';
-                    if (modalPkgPrice) modalPkgPrice.textContent = `KES ${selectedPackagePrice}`;
-                    updatePayButtonLabel();
-                });
-            });
-
-            // Pre-select the Most Popular package on load if one is set
-            const popularBtn = packagesContainer.querySelector('.pkg-btn.popular');
-            if (popularBtn) {
-                popularBtn.classList.add('selected');
-                selectedPackageId = popularBtn.getAttribute('data-id');
-                selectedPackagePrice = popularBtn.getAttribute('data-price');
-                updatePayButtonLabel();
-            }
-
+            renderPackages(packages);
         } catch (err) {
             console.error("Error loading packages:", err);
-            packagesContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #EF4444; font-size: 0.85rem; padding: 20px;">Could not connect to database.</div>`;
+            if (!hadCachedRender) {
+                packagesContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #EF4444; font-size: 0.85rem; padding: 20px;">Could not connect to database.</div>`;
+            }
         }
     }
 
     btnPay.addEventListener('click', async () => {
         const phone = phoneInput.value.trim();
-        
+
         if (!selectedPackageId) return showToast("Please select a package first!");
         if (!phone || phone.length < 10) return showToast("Please enter a valid phone number.");
 
@@ -320,23 +332,23 @@ document.addEventListener("DOMContentLoaded", () => {
             const res = await fetch(`${API_BASE}/pay`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    phone: phone, 
+                body: JSON.stringify({
+                    phone: phone,
                     package_id: selectedPackageId,
                     tenant_id: tenantId,
                     mac: routerMac,
                     ip: routerIp
                 })
             });
-            
+
             const data = await res.json();
-            
+
             if (res.ok) {
                 btnPay.innerHTML = `Verifying Payment...`;
                 showToast("Check your phone! Enter your M-Pesa PIN to complete payment.");
-                
+
                 let attempts = 0;
-                const maxAttempts = 20; 
+                const maxAttempts = 20;
 
                 const pollInterval = setInterval(async () => {
                     attempts++;
@@ -361,7 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             showToast("Payment received! Connecting you to the internet...");
                             setTimeout(() => {
                                 window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
-                            }, 1500);
+                            }, 300);
                         } else if (attempts >= maxAttempts) {
                             clearInterval(pollInterval);
                             btnPay.innerHTML = originalText;
@@ -372,7 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     } catch (err) {
                         console.error("Polling error", err);
                     }
-                }, 3000); 
+                }, 3000);
 
             } else {
                 throw new Error(data.detail || "Payment failed");
@@ -382,7 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btnPay.innerHTML = originalText;
             btnPay.disabled = false;
             setModalCloseLocked(false);
-        } 
+        }
     });
 
     btnConnect.addEventListener('click', async () => {
@@ -419,7 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 showToast("Code accepted! Connecting...");
                 setTimeout(() => {
                     window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
-                }, 1500);
+                }, 300);
             } else {
                 throw new Error(data.detail || "Invalid code or used on another device");
             }
@@ -430,9 +442,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    loadPortalBranding().then(async (isSuspended) => {
-        if (isSuspended) return;
-        const reconnecting = await attemptAutoConnect();
-        if (!reconnecting) loadPackages();
-    });
+    // --- 0ms INSTANT PAINT FROM CACHE (SKIPPED IN PREVIEW MODE) ---
+    let hadCachedPkgs = false;
+    if (!isPreview) {
+        try {
+            const cachedSettings = JSON.parse(localStorage.getItem(CACHE_SETTINGS_KEY) || "null");
+            if (cachedSettings) applyPortalBranding(cachedSettings);
+            const cachedPkgs = JSON.parse(localStorage.getItem(CACHE_PKGS_KEY) || "null");
+            if (Array.isArray(cachedPkgs) && cachedPkgs.length > 0) {
+                renderPackages(cachedPkgs);
+                hadCachedPkgs = true;
+            }
+        } catch (e) {}
+    }
+
+    // --- FIRE ALL 3 IN PARALLEL (NO WATERFALL DELAY) ---
+    loadPortalBranding();
+    loadPackages(hadCachedPkgs);
+    attemptAutoConnect();
 });

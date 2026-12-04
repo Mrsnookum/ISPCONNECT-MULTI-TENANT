@@ -91,6 +91,56 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- WALLET & SUBSCRIPTION STATUS ---
     let isHardLocked = false;
+    let currentMonthlyFee = 1300;
+
+    function renderSubscriptionBreakdown(data) {
+        const form = document.getElementById("formPaySub");
+        if (!form) return;
+
+        const baseFee = Number(data.base_monthly_fee ?? 1300);
+        const included = Number(data.included_routers ?? 5);
+        const routerCount = Number(data.router_count ?? 0);
+        const extraRouters = Number(data.extra_routers ?? 0);
+        const unitFee = Number(data.extra_router_unit_fee ?? 250);
+        const extraFee = Number(data.extra_router_fee ?? 0);
+        const totalFee = Number(data.monthly_fee ?? baseFee);
+
+        let box = document.getElementById("subBillingBreakdown");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "subBillingBreakdown";
+            box.style.cssText = "background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.85rem;color:#334155;";
+            form.parentNode.insertBefore(box, form);
+        }
+
+        const extraRow = extraRouters > 0
+            ? `<div style="display:flex;justify-content:space-between;margin-bottom:6px;color:#B45309;">
+                   <span>Extra Routers (${extraRouters} &times; KES ${unitFee.toLocaleString()})</span>
+                   <strong>+KES ${extraFee.toLocaleString()}</strong>
+               </div>`
+            : `<div style="display:flex;justify-content:space-between;margin-bottom:6px;color:#64748B;">
+                   <span>Routers Connected (${routerCount} / ${included} included)</span>
+                   <span>KES 0</span>
+               </div>`;
+
+        box.innerHTML = `
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span>Base Monthly License (up to ${included} routers)</span>
+                <strong>KES ${baseFee.toLocaleString()}</strong>
+            </div>
+            ${extraRow}
+            <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px dashed #CBD5E1;font-size:0.95rem;color:#0F172A;">
+                <strong>Total Monthly Renewal</strong>
+                <strong style="color:#00B37E;">KES ${totalFee.toLocaleString()}</strong>
+            </div>
+        `;
+
+        const payBtn = document.getElementById("btnPaySub");
+        if (payBtn && !payBtn.disabled) {
+            payBtn.innerHTML = `<i data-lucide="smartphone" width="16"></i> Pay KES ${totalFee.toLocaleString()} via M-Pesa`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: payBtn });
+        }
+    }
 
     async function loadBillingStatus() {
         try {
@@ -101,6 +151,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!res.ok) return;
 
             const data = await res.json();
+            currentMonthlyFee = Number(data.monthly_fee || 1300);
+            const extraRouters = Number(data.extra_routers || 0);
+
             const bal = Number(data.payment_wallet_balance || 0);
             document.getElementById("kpi-wallet").textContent =
                 `KES ${bal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -112,14 +165,17 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.is_suspended) {
                 subStatusEl.textContent = "Suspended";
                 subStatusEl.style.color = "#EF4444";
-                subExpiryEl.textContent = "Pay KES 1,300 to restore";
+                subExpiryEl.textContent = `Pay KES ${currentMonthlyFee.toLocaleString()} to restore`;
             } else {
                 subStatusEl.textContent = "Active";
                 subStatusEl.style.color = "#00B37E";
+                const feeNote = extraRouters > 0 ? ` · KES ${currentMonthlyFee.toLocaleString()}/mo` : "";
                 subExpiryEl.textContent = data.days_left !== null
-                    ? `${data.days_left} day(s) remaining`
-                    : "KES 1,300 / month";
+                    ? `${data.days_left} day(s) remaining${feeNote}`
+                    : `KES ${currentMonthlyFee.toLocaleString()} / month`;
             }
+
+            renderSubscriptionBreakdown(data);
 
             if (data.support_phone && !document.getElementById("subPayPhone").value) {
                 document.getElementById("subPayPhone").value = data.support_phone;
@@ -194,7 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // --- MONTHLY SUBSCRIPTION PAYMENT (KES 1,300) ---
+    // --- MONTHLY SUBSCRIPTION PAYMENT (BASE + EXTRA ROUTERS) ---
     document.getElementById("formPaySub").addEventListener("submit", async (e) => {
         e.preventDefault();
         const phone = document.getElementById("subPayPhone").value.trim();
@@ -218,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const resData = await res.json();
             if (!res.ok) throw new Error(resData.detail || "Subscription payment failed");
 
-            showToast(resData.message || "STK Push sent for KES 1,300!");
+            showToast(resData.message || `STK Push sent for KES ${currentMonthlyFee.toLocaleString()}!`);
             setTimeout(loadBillingStatus, 15000);
             setTimeout(loadBillingStatus, 30000);
         } catch (err) {

@@ -11,8 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // --- MULTI-TENANT ROUTING: Grab the specific ISP identifier ---
     const urlParams = new URLSearchParams(window.location.search);
     const tenantId = urlParams.get('tenant_id');
-    const routerId = (urlParams.get('router_id') || '').trim();
-    const routerIdentity = (urlParams.get('router_identity') || '').trim();
     const isPreview = urlParams.get('preview') === '1';
     const hasRouterLoginUrl = Boolean(urlParams.get('login_url'));
 
@@ -244,14 +242,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // --- FETCH PACKAGES (Tenant + Optional Router Specific) ---
+    // --- FETCH PACKAGES (Tenant Specific) ---
     async function loadPackages() {
         try {
-            const pkgParams = new URLSearchParams({ tenant_id: tenantId });
-            if (routerId) pkgParams.set('router_id', routerId);
-            if (routerIdentity) pkgParams.set('router_identity', routerIdentity);
-
-            const res = await fetch(`${API_BASE}/packages?${pkgParams.toString()}`);
+            const res = await fetch(`${API_BASE}/packages?tenant_id=${tenantId}`);
             if (!res.ok) throw new Error("Failed to load packages");
             
             const packages = await res.json();

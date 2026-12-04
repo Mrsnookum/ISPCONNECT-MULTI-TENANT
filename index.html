@@ -59,7 +59,7 @@
 
         /* NAVBAR */
         nav{position:fixed;top:0;left:0;width:100%;background:rgba(255,255,255,0.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:100;border-bottom:1px solid rgba(226,232,240,0.8);transition:box-shadow 0.25s ease;}
-        .nav-container{display:flex;justify-content:space-between;align-items:center;height:72px;gap:12px;}
+        .nav-container{display:flex;justify-content:space-between;align-items:center;height:72px;gap:12px;width:100%;padding:0 32px;}
         .logo{font-size:1.38rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:9px;letter-spacing:-0.025em;flex-shrink:0;}
         .logo-icon{width:34px;height:34px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
         .nav-actions{display:flex;align-items:center;gap:14px;flex-shrink:0;}
@@ -266,7 +266,7 @@
             .contact-form{padding:24px 20px;}
             .pricing-top,.pricing-body,.pricing-footer{padding-left:20px;padding-right:20px;}
             .modal-box.guide-modal-box{padding:22px 18px;}
-            .nav-container{height:64px;}
+            .nav-container{height:64px;padding:0 16px;}
             .logo{font-size:1.15rem;gap:7px;}
             .logo-icon{width:30px;height:30px;}
             .nav-actions{gap:8px;}
@@ -285,7 +285,7 @@
 
     <!-- NAVIGATION -->
     <nav id="navbar">
-        <div class="container nav-container">
+        <div class="nav-container">
             <a href="#home" class="logo">
                 <span class="logo-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
@@ -570,7 +570,6 @@
                         <p class="pricing-subtitle">For single ISPs who want to own and control their entire billing system independently.</p>
                         <div class="price-display">
                             <span class="price-amount">Custom Pricing</span>
-                            <span class="price-period">&bull; Negotiable</span>
                         </div>
                     </div>
                     <div class="pricing-body">
@@ -776,7 +775,7 @@
                     <label for="entNotes">Custom Needs (Optional)</label>
                     <textarea id="entNotes" rows="2" placeholder="e.g. Need help setting up VPS + custom domain"></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;">Negotiate on WhatsApp &rarr;</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Request Quote on WhatsApp &rarr;</button>
             </form>
         </div>
     </div>

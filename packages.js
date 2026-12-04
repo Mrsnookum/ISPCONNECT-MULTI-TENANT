@@ -108,8 +108,113 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- 4. PACKAGES PAGE LOGIC ---
     const API_BASE = 'https://api.ispconnect.co.ke/api/admin';
+    const PROVISION_API = 'https://api.ispconnect.co.ke/api/provision';
     let currentPackages = [];
+    let availableRouters = [];
     let activeTypeFilter = 'ALL';
+
+    // --- CUSTOM ROUTER DROPDOWN ---
+    const routerCustomSelect = document.getElementById('routerCustomSelect');
+    const routerSelectTrigger = document.getElementById('routerSelectTrigger');
+    const routerSelectLabel = document.getElementById('routerSelectLabel');
+    const routerSelectMenu = document.getElementById('routerSelectMenu');
+    const pkgRouterIdInput = document.getElementById('pkgRouterId');
+
+    function setSelectedRouter(routerId = '') {
+        const cleanId = routerId || '';
+        if (pkgRouterIdInput) pkgRouterIdInput.value = cleanId;
+
+        const matched = availableRouters.find(r => r.id === cleanId);
+        if (routerSelectLabel) {
+            routerSelectLabel.textContent = matched
+                ? (matched.name || matched.identity)
+                : 'All Routers (Global)';
+        }
+
+        if (routerSelectTrigger) {
+            const leftIcon = routerSelectTrigger.querySelector('.trigger-left i, .trigger-left svg');
+            if (leftIcon) {
+                const iconEl = document.createElement('i');
+                iconEl.setAttribute('data-lucide', matched ? 'hard-drive' : 'globe');
+                iconEl.setAttribute('width', '15');
+                iconEl.setAttribute('color', 'var(--blue)');
+                leftIcon.replaceWith(iconEl);
+                lucide.createIcons({ root: routerSelectTrigger });
+            }
+        }
+
+        if (routerSelectMenu) {
+            routerSelectMenu.querySelectorAll('.custom-select-option').forEach(opt => {
+                opt.classList.toggle('selected', (opt.dataset.value || '') === cleanId);
+            });
+        }
+    }
+
+    function renderRouterOptions() {
+        if (!routerSelectMenu) return;
+        const currentVal = pkgRouterIdInput ? pkgRouterIdInput.value : '';
+
+        const items = [
+            `
+            <button type="button" class="custom-select-option ${!currentVal ? 'selected' : ''}" data-value="">
+                <span>All Routers (Global)</span>
+                <span class="opt-sub">Shown everywhere</span>
+            </button>
+            `,
+            ...availableRouters.map(r => {
+                const label = r.name || r.identity || 'Unnamed Router';
+                const sub = r.location && r.location !== 'Unassigned' ? r.location : (r.identity || '');
+                const isSel = currentVal === r.id ? 'selected' : '';
+                return `
+                    <button type="button" class="custom-select-option ${isSel}" data-value="${r.id}">
+                        <span>${label}</span>
+                        <span class="opt-sub">${sub}</span>
+                    </button>
+                `;
+            })
+        ];
+
+        routerSelectMenu.innerHTML = items.join('');
+        routerSelectMenu.querySelectorAll('.custom-select-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                setSelectedRouter(opt.dataset.value || '');
+                if (routerCustomSelect) routerCustomSelect.classList.remove('open');
+                if (routerSelectTrigger) routerSelectTrigger.setAttribute('aria-expanded', 'false');
+            });
+        });
+    }
+
+    if (routerSelectTrigger && routerCustomSelect) {
+        routerSelectTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = routerCustomSelect.classList.toggle('open');
+            routerSelectTrigger.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!routerCustomSelect.contains(e.target)) {
+                routerCustomSelect.classList.remove('open');
+                routerSelectTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    async function loadRouters() {
+        try {
+            const res = await fetch(`${PROVISION_API}/routers`, {
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            if (!res.ok) return;
+            const result = await res.json();
+            if (result.status === 'success' && Array.isArray(result.data)) {
+                availableRouters = result.data;
+                renderRouterOptions();
+            }
+        } catch (err) {
+            console.error("Failed to load routers:", err);
+        }
+    }
 
     // Formatters
     function formatDuration(seconds) {
@@ -223,6 +328,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     window.openModal = function(pkg = null) {
         form.reset();
+        if (routerCustomSelect) routerCustomSelect.classList.remove('open');
         if (pkg) {
             document.getElementById('modalTitle').textContent = 'Edit Package';
             document.getElementById('pkgId').value = pkg.id;
@@ -235,6 +341,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('pkgUpload').value = pkg.speed_upload_kbps ? parseFloat((pkg.speed_upload_kbps / 1024).toFixed(2)) : '';
             document.getElementById('pkgDevices').value = pkg.devices;
             if (popularCheckbox) popularCheckbox.checked = Boolean(pkg.is_popular);
+            setSelectedRouter(pkg.router_id || '');
 
             const hasFup = Boolean(pkg.fup_enabled);
             fupCheckbox.checked = hasFup;
@@ -253,6 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('pkgId').value = '';
             document.getElementById('pkgType').value = activeTypeFilter === 'PPPOE' ? 'PPPOE' : 'HOTSPOT';
             if (popularCheckbox) popularCheckbox.checked = false;
+            setSelectedRouter('');
             fupCheckbox.checked = false;
             toggleFupFields(false, false);
         }
@@ -262,6 +370,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.closeModal = function() {
         packageModal.classList.remove('active');
+        if (routerCustomSelect) routerCustomSelect.classList.remove('open');
     }
 
     document.getElementById('btnNewPackage').addEventListener('click', () => openModal());
@@ -276,10 +385,12 @@ document.addEventListener("DOMContentLoaded", () => {
             if (activeTypeFilter !== 'ALL' && pType !== activeTypeFilter) return false;
             if (term) {
                 const speedStr = `${formatSpeed(p.speed_upload_kbps)}/${formatSpeed(p.speed_download_kbps)}`.toLowerCase();
+                const routerStr = (p.router_name || 'all routers global').toLowerCase();
                 return (
                     (p.name || '').toLowerCase().includes(term) ||
                     String(p.price || '').includes(term) ||
-                    speedStr.includes(term)
+                    speedStr.includes(term) ||
+                    routerStr.includes(term)
                 );
             }
             return true;
@@ -346,6 +457,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     </button>
                 `;
 
+                const matchedRouter = p.router_id ? availableRouters.find(r => r.id === p.router_id) : null;
+                const routerLabel = p.router_name || (matchedRouter ? (matchedRouter.name || matchedRouter.identity) : null);
+                const routerBadgeHtml = routerLabel
+                    ? `<span class="router-pill"><i data-lucide="hard-drive" width="11"></i> ${routerLabel}</span>`
+                    : `<span class="router-pill global"><i data-lucide="globe" width="11"></i> All Routers</span>`;
+
                 let fupBadgeHtml = '';
                 if (p.fup_enabled && p.fup_limit_mb && p.fup_rate_limit) {
                     const capGb = parseFloat((p.fup_limit_mb / 1024).toFixed(1));
@@ -359,6 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <td>
                             <div style="font-weight: 600; color: var(--text-dark);">${p.name}${popularBadgeHtml}</div>
                             <div style="font-size: 0.7rem; color: var(--text-muted);">${durationString}</div>
+                            <div>${routerBadgeHtml}</div>
                         </td>
                         <td><span style="${typeBadgeStyle} padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;">${pType}</span></td>
                         <td style="font-weight: 500;">KSh ${p.price.toLocaleString()}</td>
@@ -484,6 +602,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const fupEnabled = fupCheckbox.checked;
         const pkgType = (document.getElementById('pkgType').value || 'HOTSPOT').toUpperCase();
+        const selectedRouterId = pkgRouterIdInput ? (pkgRouterIdInput.value || null) : null;
         const payload = {
             id: document.getElementById('pkgId').value || null,
             name: document.getElementById('pkgName').value,
@@ -495,6 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
             devices: parseInt(document.getElementById('pkgDevices').value),
             is_active: document.getElementById('pkgStatus').value === 'true',
             is_popular: pkgType === 'HOTSPOT' && popularCheckbox ? popularCheckbox.checked : false,
+            router_id: selectedRouterId,
             fup_enabled: fupEnabled,
             fup_limit_mb: fupEnabled ? Math.round(parseFloat(fupLimitInput.value) * 1024) : null,
             fup_speed_download_kbps: fupEnabled ? Math.round(parseFloat(fupDownloadInput.value) * 1024) : null,
@@ -537,5 +657,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('searchPackages').addEventListener('input', applyFiltersAndRender);
 
     // Load initial data
+    loadRouters();
     loadPackages();
 });

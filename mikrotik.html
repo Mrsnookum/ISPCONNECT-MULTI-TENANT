@@ -92,10 +92,22 @@
         .filter-btn.active { background: var(--text-dark); color: #fff; border-color: var(--text-dark); }
         .filter-btn[data-filter="onboarding"].active { background: #F59E0B; color: #fff; border-color: #F59E0B; }
         
-        table { width: 100%; border-collapse: collapse; min-width: 720px; }
+        table { width: 100%; border-collapse: collapse; min-width: 820px; }
         th { text-align: left; font-size: 0.75rem; font-weight: 500; color: var(--text-muted); padding: 12px 20px; border-bottom: 1px solid #F1F5F9; white-space: nowrap; }
         td { padding: 14px 20px; font-size: 0.85rem; color: var(--text-dark); border-bottom: 1px solid #F8FAFC; vertical-align: middle; white-space: nowrap; }
         .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+
+        /* LIVE ROUTER HEALTH BARS */
+        .health-cell { display: flex; flex-direction: column; gap: 5px; min-width: 145px; }
+        .health-bar-row { display: flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 600; color: var(--text-dark); }
+        .health-bar-row span.h-lbl { width: 28px; color: var(--text-muted); font-size: 0.68rem; }
+        .health-track { flex: 1; height: 6px; background: #E2E8F0; border-radius: 99px; overflow: hidden; min-width: 60px; }
+        .health-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+        .health-good { background: var(--primary); }
+        .health-warn { background: #F59E0B; }
+        .health-crit { background: #EF4444; }
+        .health-pct { width: 32px; text-align: right; font-family: monospace; font-size: 0.72rem; }
+        .health-meta { font-size: 0.7rem; color: var(--text-muted); }
 
         .btn-secondary { background: #fff; border: 1px solid #E2E8F0; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; color: var(--text-dark); transition: background 0.2s; }
         .btn-secondary:hover { background: #F8FAFC; }
@@ -187,7 +199,7 @@
             .filter-tabs .filter-btn { padding: 6px 12px; flex-shrink: 0; }
             .toolbar .search-container { max-width: 100% !important; width: 100%; }
 
-            table { min-width: 600px; }
+            table { min-width: 680px; }
             th { padding: 10px 12px; }
             td { padding: 12px; font-size: 0.8rem; }
 
@@ -279,7 +291,7 @@
                 <div class="page-header">
                     <div>
                         <h1>Routers.</h1>
-                        <p>Manage your MikroTik routers, configurations, and network access.</p>
+                        <p>Manage your MikroTik routers, live health, and network access.</p>
                     </div>
                     <button class="btn-primary" id="btn-link-mikrotik">
                         <i data-lucide="plus" width="16"></i> Link a MikroTik
@@ -328,13 +340,14 @@
                                     <th>Router Name</th>
                                     <th>Identity</th>
                                     <th>IP Address</th>
+                                    <th>Health (CPU / RAM)</th>
                                     <th>Status</th>
                                     <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="routers-tbody">
                                 <tr>
-                                    <td colspan="6" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                                    <td colspan="7" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
                                         <i data-lucide="hard-drive" width="40" style="margin-bottom: 12px; opacity: 0.5;"></i>
                                         <p id="table-empty-text" style="margin: 0; font-size: 0.9rem;">No routers found. Click "Link a MikroTik" to get started.</p>
                                     </td>
@@ -480,6 +493,35 @@
                     <div class="diag-box"><div class="diag-label">Last Seen</div><div class="diag-val" id="m-lastseen">--</div></div>
                     <div class="diag-box"><div class="diag-label">WireGuard IP</div><div class="diag-val" id="m-wgip">--</div></div>
                     <div class="diag-box"><div class="diag-label">WAN IP</div><div class="diag-val" id="m-wanip">--</div></div>
+                </div>
+
+                <!-- Live Health Telemetry -->
+                <div class="winbox-card">
+                    <div class="winbox-top">
+                        <div>
+                            <div style="font-size:0.88rem;font-weight:700;">Live Router Health</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);" id="m-health-meta">Model: -- &bull; Uptime: --</div>
+                        </div>
+                        <button type="button" class="btn-secondary" id="btnGenerateHealthScript" style="padding:7px 12px;font-size:0.75rem;white-space:nowrap;">Enable Telemetry</button>
+                    </div>
+                    <div id="m-health-bars" style="display:flex;flex-direction:column;gap:8px;">
+                        <div class="health-bar-row">
+                            <span class="h-lbl">CPU</span>
+                            <div class="health-track"><div class="health-fill health-good" id="m-cpu-bar" style="width:0%;"></div></div>
+                            <span class="health-pct" id="m-cpu-val">--</span>
+                        </div>
+                        <div class="health-bar-row">
+                            <span class="h-lbl">RAM</span>
+                            <div class="health-track"><div class="health-fill health-good" id="m-mem-bar" style="width:0%;"></div></div>
+                            <span class="health-pct" id="m-mem-val">--</span>
+                        </div>
+                    </div>
+                    <div class="winbox-addr-row" id="healthScriptBox" style="display:none;align-items:flex-start;">
+                        <span id="healthScriptText" style="word-break:break-all;font-size:0.73rem;line-height:1.45;"></span>
+                        <button type="button" class="btn-copy" id="btnCopyHealthScript" style="padding:6px;" title="Copy Health Script">
+                            <i data-lucide="copy" width="15"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Remote WinBox -->

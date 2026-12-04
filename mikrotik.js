@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const API_BASE = "https://api.ispconnect.co.ke";
+    const INCLUDED_ROUTERS = 5;
+    const EXTRA_ROUTER_FEE = 250;
 
     // --- AUTHENTICATION & UI ---
     const adminName = localStorage.getItem("adminName");
@@ -96,6 +98,73 @@ document.addEventListener("DOMContentLoaded", () => {
             toast.classList.remove('show');
             setTimeout(() => toast.remove(), 300);
         }, 3000);
+    }
+
+    // --- ROUTER QUOTA STRIP & EXTRA-ROUTER NOTICE ---
+    function renderRouterQuotaStrip(totalCount) {
+        const anchor = document.querySelector('.filter-tabs') || document.querySelector('#routers-dashboard-view table');
+        if (!anchor || !anchor.parentNode) return;
+
+        let strip = document.getElementById('routerQuotaStrip');
+        if (!strip) {
+            strip = document.createElement('div');
+            strip.id = 'routerQuotaStrip';
+            anchor.parentNode.insertBefore(strip, anchor);
+        }
+
+        const extra = Math.max(0, totalCount - INCLUDED_ROUTERS);
+        const addonFee = extra * EXTRA_ROUTER_FEE;
+
+        if (extra > 0) {
+            strip.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;';
+            strip.innerHTML = `
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <i data-lucide="info" width="16" style="color:#D97706;flex-shrink:0;"></i>
+                    <span><strong>${totalCount} routers connected</strong> (${INCLUDED_ROUTERS} included + <strong>${extra} extra</strong>)</span>
+                </div>
+                <span style="font-weight:600;color:#B45309;">+KES ${addonFee.toLocaleString()}/mo added to next renewal</span>
+            `;
+        } else {
+            const remaining = INCLUDED_ROUTERS - totalCount;
+            strip.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#F8FAFC;border:1px solid #E2E8F0;color:#334155;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;';
+            strip.innerHTML = `
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <i data-lucide="router" width="16" style="color:var(--primary);flex-shrink:0;"></i>
+                    <span><strong>${totalCount} / ${INCLUDED_ROUTERS}</strong> included routers used${remaining > 0 ? ` (${remaining} slot${remaining === 1 ? '' : 's'} left)` : ' (plan limit reached)'}</span>
+                </div>
+                <span style="color:#64748B;">Extra routers: KES ${EXTRA_ROUTER_FEE}/mo each</span>
+            `;
+        }
+
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: strip });
+    }
+
+    function updateWizardExtraRouterNotice() {
+        const s1 = document.getElementById('wizard-step-1');
+        if (!s1 || !s1.parentNode) return;
+
+        let notice = document.getElementById('wizardExtraRouterNotice');
+        if (allRouters.length >= INCLUDED_ROUTERS) {
+            if (!notice) {
+                notice = document.createElement('div');
+                notice.id = 'wizardExtraRouterNotice';
+                notice.style.cssText = 'display:flex;align-items:flex-start;gap:10px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:0.85rem;line-height:1.4;';
+                s1.parentNode.insertBefore(notice, s1);
+            }
+            const nextNum = allRouters.length + 1;
+            const newExtra = nextNum - INCLUDED_ROUTERS;
+            const newAddon = newExtra * EXTRA_ROUTER_FEE;
+            notice.innerHTML = `
+                <i data-lucide="alert-circle" width="18" style="color:#D97706;flex-shrink:0;margin-top:1px;"></i>
+                <div>
+                    <strong>Additional Router Billing (+KES ${EXTRA_ROUTER_FEE}/mo):</strong> You have used all ${INCLUDED_ROUTERS} routers included in your base plan. Connecting router #${nextNum} is allowed immediately and will add <strong>+KES ${newAddon.toLocaleString()}/mo</strong> (${newExtra} extra router${newExtra === 1 ? '' : 's'}) to your next monthly renewal.
+                </div>
+            `;
+            notice.style.display = 'flex';
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: notice });
+        } else if (notice) {
+            notice.style.display = 'none';
+        }
     }
 
     // --- HEALTH TELEMETRY HELPERS ---
@@ -469,6 +538,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 if(tabOffline) tabOffline.innerText = `Offline (${offlineCount})`;
                 if(tabOnboarding) tabOnboarding.innerText = `Onboarding (${onboardingCount})`;
 
+                renderRouterQuotaStrip(totalCount);
+                updateWizardExtraRouterNotice();
+
                 const activeTab = document.querySelector('.filter-tabs .filter-btn.active');
                 renderRouters(activeTab ? activeTab.getAttribute('data-filter') : 'All');
             }
@@ -503,6 +575,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (dashboardView) dashboardView.style.display = 'none';
             if (wizardView) wizardView.style.display = 'block';
             resetWizard();
+            updateWizardExtraRouterNotice();
         });
     }
 

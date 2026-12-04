@@ -293,6 +293,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let currentGuideStep = 0;
 
+    if (stepGuideImg) {
+        stepGuideImg.style.cursor = "zoom-in";
+        stepGuideImg.title = "Click to view full size";
+        stepGuideImg.addEventListener("click", () => {
+            if (stepGuideImg.src) window.open(stepGuideImg.src, "_blank", "noopener");
+        });
+    }
+
     function renderGuideStep(index) {
         const step = GUIDE_STEPS[index];
         if (!step) return;

@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const API_BASE = 'https://api.ispconnect.co.ke/api/portal';
     let selectedPackageId = null;
     let selectedPackagePrice = null;
+    let isFestiveActive = false;
 
     // --- MULTI-TENANT ROUTING: Grab the specific ISP identifier ---
     const urlParams = new URLSearchParams(window.location.search);
@@ -72,12 +73,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function showToast(msg) {
+    function showToast(msg, options = {}) {
         const toast = document.getElementById('toastMsg');
         const infoSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        toast.classList.toggle('festive-celebrate', Boolean(options.celebrate));
         toast.innerHTML = `${infoSvg}<span>${msg}</span>`;
         toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 4000);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            toast.classList.remove('festive-celebrate');
+        }, options.celebrate ? 5500 : 4000);
     }
 
     function applyTemplate(tpl) {
@@ -162,6 +167,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const previewTemplate = isPreview ? urlParams.get('template') : null;
         applyTemplate(previewTemplate || config.portal_template || 'classic');
 
+        // 0.75 Apply Festive Season Layer (if active or previewed)
+        const previewFestive = isPreview && urlParams.get('festive') === '1';
+        isFestiveActive = previewFestive || Boolean(config.festive_active);
+        const festiveBannerBar = document.getElementById('festiveBannerBar');
+
+        if (isFestiveActive) {
+            const fTheme = (isPreview && urlParams.get('festive_theme')) || config.festive_theme || 'christmas';
+            const fBanner = (isPreview && urlParams.get('festive_banner')) || config.festive_banner || '🎄 HOLIDAY SPECIAL: Festive Wi-Fi Deals & Bonus Hours! 🎁';
+            document.body.dataset.festive = fTheme;
+            if (festiveBannerBar) {
+                festiveBannerBar.textContent = fBanner;
+                festiveBannerBar.classList.add('visible');
+            }
+        } else {
+            delete document.body.dataset.festive;
+            if (festiveBannerBar) festiveBannerBar.classList.remove('visible');
+        }
+
         // 1. Theme Colors (URL preview params override saved colors)
         const primaryColor = (isPreview && urlParams.get('primary')) || config.brand_primary;
         const secondaryColor = (isPreview && urlParams.get('secondary')) || config.brand_secondary;
@@ -174,12 +197,12 @@ document.addEventListener("DOMContentLoaded", () => {
             document.documentElement.style.setProperty('--secondary', secondaryColor);
         }
         const leftPanel = document.getElementById('portalLeftPanel');
-        if (leftPanel && (primaryColor || secondaryColor)) {
+        if (leftPanel && (primaryColor || secondaryColor) && !isFestiveActive) {
             leftPanel.style.background = `linear-gradient(90deg, ${primaryColor || '#00B37E'} 0%, ${secondaryColor || '#007BFF'} 100%)`;
         }
 
         // 2. Custom Background Image
-        if (config.brand_bg) {
+        if (config.brand_bg && !isFestiveActive) {
             document.body.style.backgroundImage = `url('${config.brand_bg}')`;
             document.body.style.backgroundSize = 'cover';
             document.body.style.backgroundPosition = 'center';
@@ -199,7 +222,9 @@ document.addEventListener("DOMContentLoaded", () => {
             document.title = `Connect | ${config.isp_name} Wi-Fi`;
             const welcomeTitleEl = document.getElementById('portalWelcomeTitle');
             if (welcomeTitleEl) {
-                welcomeTitleEl.textContent = `Welcome to ${config.isp_name} Wi-Fi`;
+                welcomeTitleEl.textContent = isFestiveActive
+                    ? `Welcome to ${config.isp_name} Festive Wi-Fi`
+                    : `Welcome to ${config.isp_name} Wi-Fi`;
             }
         }
 
@@ -257,11 +282,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         packagesContainer.innerHTML = packages.map(p => {
             const isPop = Boolean(p.is_popular);
-            const badgeHtml = isPop ? `<span class="popular-badge">&#9733; Most Popular</span>` : '';
+            const bonusMins = Number(p.bonus_minutes || 0);
+            const rawPromoBadge = (p.promo_badge || '').replace(/[<>"']/g, '').trim();
+            const promoLabel = rawPromoBadge || (bonusMins > 0 ? `+${bonusMins} Mins Bonus` : '');
+
+            let badgeHtml = '';
+            if (isPop) {
+                badgeHtml = `<span class="popular-badge">&#9733; Most Popular</span>`;
+            } else if (promoLabel) {
+                badgeHtml = `<span class="promo-pill">${promoLabel}</span>`;
+            }
+
+            const hasPromoPrice = Boolean(p.has_promo_price && p.original_price && Number(p.original_price) > Number(p.price));
+            const oldPriceHtml = hasPromoPrice ? `<span class="pkg-old-price">KES ${p.original_price}</span>` : '';
+
             return `
-                <div class="pkg-btn ${isPop ? 'popular' : ''}" data-id="${p.id}" data-price="${p.price}">
+                <div class="pkg-btn ${isPop ? 'popular' : ''} ${badgeHtml ? 'has-badge' : ''}" data-id="${p.id}" data-price="${p.price}" data-display-price="KES ${p.price}">
                     ${badgeHtml}
-                    <div class="pkg-price">KES ${p.price}</div>
+                    <div class="pkg-price-wrap">
+                        <div class="pkg-price">KES ${p.price}</div>
+                        ${oldPriceHtml}
+                    </div>
                     <div class="pkg-name">${p.name}</div>
                 </div>
             `;
@@ -359,6 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (checkData.status === "success") {
                             clearInterval(pollInterval);
                             const autoVoucher = checkData.voucher;
+                            const celebrate = Boolean(checkData.festive || isFestiveActive);
 
                             try { localStorage.setItem(STORAGE_VOUCHER_KEY, autoVoucher); } catch (e) {}
 
@@ -366,14 +408,24 @@ document.addEventListener("DOMContentLoaded", () => {
                                 btnPay.innerHTML = originalText;
                                 btnPay.disabled = false;
                                 setModalCloseLocked(false);
-                                showToast(`Payment received! Voucher: ${autoVoucher} (Preview Mode)`);
+                                showToast(
+                                    celebrate
+                                        ? `Payment Successful! Voucher ${autoVoucher} active — Happy Holidays! (Preview)`
+                                        : `Payment received! Voucher: ${autoVoucher} (Preview Mode)`,
+                                    { celebrate }
+                                );
                                 return;
                             }
 
-                            showToast("Payment received! Connecting you to the internet...");
+                            showToast(
+                                celebrate
+                                    ? `Payment Successful! Voucher ${autoVoucher} active — Happy Holidays! Connecting...`
+                                    : "Payment received! Connecting you to the internet...",
+                                { celebrate }
+                            );
                             setTimeout(() => {
                                 window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
-                            }, 300);
+                            }, celebrate ? 600 : 300);
                         } else if (attempts >= maxAttempts) {
                             clearInterval(pollInterval);
                             btnPay.innerHTML = originalText;
@@ -424,11 +476,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (isPreview && !hasRouterLoginUrl) {
                     btnConnect.innerHTML = originalText;
                     btnConnect.disabled = false;
-                    showToast(`Code ${autoVoucher} is valid! (Preview Mode — no router redirect)`);
+                    showToast(
+                        isFestiveActive
+                            ? `Code ${autoVoucher} active — Enjoy the Holidays! (Preview Mode)`
+                            : `Code ${autoVoucher} is valid! (Preview Mode — no router redirect)`,
+                        { celebrate: isFestiveActive }
+                    );
                     return;
                 }
 
-                showToast("Code accepted! Connecting...");
+                showToast(
+                    isFestiveActive ? "Code accepted — Happy Holidays! Connecting..." : "Code accepted! Connecting...",
+                    { celebrate: isFestiveActive }
+                );
                 setTimeout(() => {
                     window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
                 }, 300);

@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let selectedPackageId = null;
     let selectedPackagePrice = null;
     let isFestiveActive = false;
+    let toastTimer = null;
 
     // --- MULTI-TENANT ROUTING: Grab the specific ISP identifier ---
     const urlParams = new URLSearchParams(window.location.search);
@@ -75,11 +76,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showToast(msg, options = {}) {
         const toast = document.getElementById('toastMsg');
-        const infoSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        const isSuccess = Boolean(options.success || options.celebrate);
+        const iconSvg = isSuccess
+            ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#10B981"/><path d="m8 12.2 2.6 2.6 5.4-5.6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         toast.classList.toggle('festive-celebrate', Boolean(options.celebrate));
-        toast.innerHTML = `${infoSvg}<span>${msg}</span>`;
+        toast.innerHTML = `${iconSvg}<span>${msg}</span>`;
         toast.classList.add('show');
-        setTimeout(() => {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
             toast.classList.remove('show');
             toast.classList.remove('festive-celebrate');
         }, options.celebrate ? 5500 : 4000);
@@ -222,9 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.title = `Connect | ${config.isp_name} Wi-Fi`;
             const welcomeTitleEl = document.getElementById('portalWelcomeTitle');
             if (welcomeTitleEl) {
-                welcomeTitleEl.textContent = isFestiveActive
-                    ? `Welcome to ${config.isp_name} Festive Wi-Fi`
-                    : `Welcome to ${config.isp_name} Wi-Fi`;
+                welcomeTitleEl.textContent = `Welcome to ${config.isp_name} Wi-Fi`;
             }
         }
 
@@ -410,18 +413,18 @@ document.addEventListener("DOMContentLoaded", () => {
                                 setModalCloseLocked(false);
                                 showToast(
                                     celebrate
-                                        ? `Payment Successful! Voucher ${autoVoucher} active — Happy Holidays! (Preview)`
-                                        : `Payment received! Voucher: ${autoVoucher} (Preview Mode)`,
-                                    { celebrate }
+                                        ? `Payment Successful! Voucher ${autoVoucher} — Happy Holidays! 🎄 (Preview)`
+                                        : `Payment received! Voucher ${autoVoucher} (Preview Mode)`,
+                                    { celebrate, success: true }
                                 );
                                 return;
                             }
 
                             showToast(
                                 celebrate
-                                    ? `Payment Successful! Voucher ${autoVoucher} active — Happy Holidays! Connecting...`
-                                    : "Payment received! Connecting you to the internet...",
-                                { celebrate }
+                                    ? `Payment Successful! Voucher ${autoVoucher} — Happy Holidays! 🎄`
+                                    : "Payment received! Connecting you now...",
+                                { celebrate, success: true }
                             );
                             setTimeout(() => {
                                 window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
@@ -478,16 +481,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     btnConnect.disabled = false;
                     showToast(
                         isFestiveActive
-                            ? `Code ${autoVoucher} active — Enjoy the Holidays! (Preview Mode)`
-                            : `Code ${autoVoucher} is valid! (Preview Mode — no router redirect)`,
-                        { celebrate: isFestiveActive }
+                            ? `Code ${autoVoucher} active — Happy Holidays! 🎄 (Preview)`
+                            : `Code ${autoVoucher} is valid! (Preview Mode)`,
+                        { celebrate: isFestiveActive, success: true }
                     );
                     return;
                 }
 
                 showToast(
-                    isFestiveActive ? "Code accepted — Happy Holidays! Connecting..." : "Code accepted! Connecting...",
-                    { celebrate: isFestiveActive }
+                    isFestiveActive ? "Code accepted — Happy Holidays! 🎄 Connecting..." : "Code accepted! Connecting...",
+                    { celebrate: isFestiveActive, success: true }
                 );
                 setTimeout(() => {
                     window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;

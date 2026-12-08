@@ -49,7 +49,30 @@
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
         }
+
+        /* FESTIVE TOP ANNOUNCEMENT BANNER */
+        .festive-banner {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            margin-bottom: 12px;
+            padding: 9px 14px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #991B1B 0%, #DC2626 50%, #991B1B 100%);
+            border: 1px solid rgba(253, 224, 71, 0.55);
+            color: #FEF9C3;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+            position: relative;
+            z-index: 2;
+        }
+        .festive-banner.visible { display: block; }
 
         .portal-shell {
             width: 100%;
@@ -57,6 +80,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            position: relative;
+            z-index: 2;
         }
 
         /* PREVIEW MODE BANNER */
@@ -83,10 +108,23 @@
         }
 
         .hero-wifi-badge {
+            position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             margin-bottom: 10px;
+        }
+
+        .santa-hat-svg {
+            display: none;
+            position: absolute;
+            top: -15px;
+            right: -13px;
+            width: 32px;
+            height: 26px;
+            transform: rotate(14deg);
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
         }
 
         .brand-logo-img {
@@ -127,17 +165,19 @@
 
         /* MAIN CARD */
         .portal-card {
+            position: relative;
             width: 100%;
             background: var(--card-bg);
             border-radius: 20px;
             border: 1px solid rgba(226, 232, 240, 0.9);
             box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
-            overflow: hidden;
+            overflow: visible;
         }
 
         .portal-accent-bar {
             height: 4px;
             width: 100%;
+            border-radius: 20px 20px 0 0;
             background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
         }
 
@@ -329,6 +369,14 @@
             line-height: 1.25;
         }
 
+        .pkg-price-wrap {
+            order: 2;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
         .pkg-price {
             order: 2;
             font-size: 0.94rem;
@@ -337,7 +385,15 @@
             white-space: nowrap;
         }
 
-        /* MOST POPULAR BADGE */
+        .pkg-old-price {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #94A3B8;
+            text-decoration: line-through;
+            white-space: nowrap;
+        }
+
+        /* MOST POPULAR & PROMO BADGES */
         .popular-badge {
             position: absolute;
             top: -10px;
@@ -354,9 +410,28 @@
             z-index: 2;
         }
 
+        .promo-pill {
+            position: absolute;
+            top: -10px;
+            right: 12px;
+            background: linear-gradient(90deg, #F59E0B, #EA580C);
+            color: #FFFFFF;
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 99px;
+            letter-spacing: 0.02em;
+            box-shadow: 0 3px 8px rgba(234, 88, 12, 0.28);
+            white-space: nowrap;
+            z-index: 2;
+        }
+
+        .pkg-btn.popular, .pkg-btn.has-badge {
+            margin-top: 6px;
+        }
+
         .pkg-btn.popular {
             border-color: var(--primary);
-            margin-top: 6px;
         }
 
         .pkg-btn.selected {
@@ -647,8 +722,9 @@
         body[data-theme="modern_grid"] .pkg-btn::before { display: none; }
         body[data-theme="modern_grid"] .pkg-name { font-size: 0.84rem; color: var(--text-body); margin-right: 0; }
         body[data-theme="modern_grid"] .pkg-price { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); }
-        body[data-theme="modern_grid"] .pkg-btn.popular { margin-top: 0; }
+        body[data-theme="modern_grid"] .pkg-btn.popular, body[data-theme="modern_grid"] .pkg-btn.has-badge { margin-top: 4px; }
         body[data-theme="modern_grid"] .popular-badge { left: 50%; transform: translateX(-50%); background: var(--secondary); }
+        body[data-theme="modern_grid"] .promo-pill { left: 50%; right: auto; transform: translateX(-50%); }
         body[data-theme="modern_grid"] .btn-primary {
             background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
         }
@@ -701,12 +777,13 @@
         body[data-theme="dark_cyber"] .pkg-btn::before { display: none; }
         body[data-theme="dark_cyber"] .pkg-name { font-size: 0.84rem; color: #CBD5E1; margin-right: 0; }
         body[data-theme="dark_cyber"] .pkg-price { font-size: 1.05rem; font-weight: 800; color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .pkg-btn.popular, body[data-theme="dark_cyber"] .pkg-btn.has-badge { margin-top: 4px; }
         body[data-theme="dark_cyber"] .pkg-btn.popular {
-            margin-top: 0;
             border-color: var(--primary);
             box-shadow: 0 0 14px rgba(0, 179, 126, 0.25);
         }
         body[data-theme="dark_cyber"] .popular-badge { left: 50%; transform: translateX(-50%); background: var(--primary); }
+        body[data-theme="dark_cyber"] .promo-pill { left: 50%; right: auto; transform: translateX(-50%); }
         body[data-theme="dark_cyber"] .pkg-btn.selected {
             background: rgba(0, 179, 126, 0.14);
             border-color: var(--primary);
@@ -747,7 +824,157 @@
         body[data-theme="dark_cyber"] .pkg-skeleton-card { background: #1E293B; border-color: #334155; }
         body[data-theme="dark_cyber"] .pkg-skel-pill, body[data-theme="dark_cyber"] .pkg-skel-line { background: #334155; }
 
-        /* TOAST */
+        /* =========================================================
+           FESTIVE SEASON LAYER (PURE CSS + INLINE SVG, ZERO IMAGES)
+           ========================================================= */
+        body[data-festive] {
+            background: radial-gradient(circle at 12% 8%, rgba(220, 38, 38, 0.28), transparent 40%),
+                        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.22), transparent 42%),
+                        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.16), transparent 50%),
+                        #080D1A !important;
+            color: #F8FAFC;
+        }
+
+        /* Hardware-accelerated pure-CSS falling snow */
+        body[data-festive="christmas"]::before {
+            content: '';
+            position: fixed;
+            inset: -120px 0 0 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.55;
+            background-image:
+                radial-gradient(2px 2px at 18% 12%, #FFFFFF 90%, transparent),
+                radial-gradient(2.5px 2.5px at 74% 24%, #FEF08A 90%, transparent),
+                radial-gradient(2px 2px at 42% 48%, #FFFFFF 90%, transparent),
+                radial-gradient(3px 3px at 86% 64%, #FFFFFF 90%, transparent),
+                radial-gradient(2px 2px at 26% 78%, #FDE68A 90%, transparent),
+                radial-gradient(2.5px 2.5px at 62% 88%, #FFFFFF 90%, transparent);
+            background-size: 260px 260px;
+            animation: festiveSnow 11s linear infinite;
+        }
+        @keyframes festiveSnow {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(260px); }
+        }
+
+        body[data-festive="christmas"] .santa-hat-svg { display: block; }
+        body[data-festive] .portal-hero h1 { color: #FFFFFF; text-shadow: 0 2px 14px rgba(220, 38, 38, 0.35); }
+        body[data-festive] .portal-hero p { color: #FDE68A; }
+
+        body[data-festive] .portal-card {
+            background: rgba(15, 23, 42, 0.94);
+            border: 1.5px solid rgba(248, 113, 113, 0.55);
+            box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25),
+                        0 18px 42px rgba(220, 38, 38, 0.22),
+                        0 12px 30px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Frosted snow caps on top corners of card */
+        body[data-festive="christmas"] .portal-card::before,
+        body[data-festive="christmas"] .portal-card::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            width: 58px;
+            height: 11px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+            border-radius: 99px;
+            box-shadow: 0 3px 8px rgba(255, 255, 255, 0.35);
+            z-index: 4;
+            pointer-events: none;
+        }
+        body[data-festive="christmas"] .portal-card::before { left: 12px; }
+        body[data-festive="christmas"] .portal-card::after { right: 12px; }
+
+        body[data-festive] .portal-accent-bar {
+            background: linear-gradient(90deg, #DC2626 0%, #F59E0B 50%, #10B981 100%) !important;
+        }
+
+        body[data-festive] .mode-tabs { display: grid; background: #1E293B; border: 1px solid #334155; }
+        body[data-festive] .mode-tab { color: #CBD5E1; }
+        body[data-festive] .mode-tab.active {
+            background: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+        }
+
+        body[data-festive] .section-heading { color: #FFFFFF; }
+        body[data-festive] .secure-pill { display: inline-flex; color: #34D399; }
+        body[data-festive] .classic-voucher-bar { display: none; }
+
+        body[data-festive] .package-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px 11px;
+            margin-bottom: 6px;
+        }
+        body[data-festive] .pkg-btn {
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 4px;
+            padding: 17px 13px 14px;
+            border-radius: 14px;
+            min-height: 88px;
+            background: linear-gradient(180deg, #1E293B 0%, #172033 100%);
+            border-color: #334155;
+            margin-top: 6px;
+        }
+        body[data-festive] .pkg-btn::before { display: none; }
+        body[data-festive] .pkg-name { font-size: 0.84rem; color: #E2E8F0; margin-right: 0; }
+        body[data-festive] .pkg-price { font-size: 1.06rem; font-weight: 800; color: #FFFFFF; }
+        body[data-festive] .pkg-old-price { color: #FCA5A5; }
+
+        body[data-festive] .pkg-btn.popular {
+            background: linear-gradient(180deg, rgba(153, 27, 27, 0.45) 0%, rgba(30, 41, 59, 0.95) 100%);
+            border-color: #F59E0B;
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.32);
+        }
+        body[data-festive] .popular-badge {
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #DC2626, #D97706);
+            color: #FFFBEB;
+            border: 1px solid rgba(253, 224, 71, 0.5);
+        }
+        body[data-festive] .promo-pill {
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #F59E0B, #B45309);
+            color: #FFFBEB;
+        }
+        body[data-festive] .pkg-btn.selected {
+            border-color: #FACC15;
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
+        }
+        body[data-festive] .pkg-btn.selected::after {
+            background: #DC2626;
+            border-color: #FACC15;
+        }
+
+        body[data-festive] .mpesa-modal-card { background: #111827; border-color: rgba(248, 113, 113, 0.45); }
+        body[data-festive] .mpesa-modal-title { color: #FFFFFF; }
+        body[data-festive] .mpesa-modal-close { background: #1E293B; border-color: #334155; color: #CBD5E1; }
+        body[data-festive] .modal-pkg-summary { background: rgba(220, 38, 38, 0.14); border-color: rgba(245, 158, 11, 0.4); }
+        body[data-festive] .modal-pkg-label { color: #FDE68A; }
+        body[data-festive] .modal-pkg-name { color: #FFFFFF; }
+        body[data-festive] .modal-pkg-price { color: #FACC15; }
+        body[data-festive] .field-label { color: #CBD5E1; }
+        body[data-festive] .input-group input { background: #1E293B; border-color: #334155; color: #FFFFFF; }
+        body[data-festive] .btn-primary {
+            background: linear-gradient(90deg, #DC2626 0%, #059669 100%);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+        }
+        body[data-festive] .btn-dark { background: #059669; color: #FFFFFF; }
+        body[data-festive] .voucher-section { margin-top: 0; padding-top: 4px; border-top: none; }
+        body[data-festive] .support-strip { background: #1E293B; border-color: #334155; color: #CBD5E1; }
+        body[data-festive] .support-call-link { color: #34D399; }
+        body[data-festive] .platform-footer { color: #94A3B8; }
+        body[data-festive] .platform-footer strong { color: #34D399; }
+
+        /* TOAST & CELEBRATORY FESTIVE TOAST */
         .toast {
             position: fixed;
             top: 20px;
@@ -769,6 +996,17 @@
             box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
         }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.festive-celebrate {
+            background: linear-gradient(135deg, #064E3B 0%, #991B1B 100%);
+            border: 1.5px solid #FACC15;
+            box-shadow: 0 14px 32px rgba(250, 204, 21, 0.3);
+            font-weight: 700;
+        }
+        .toast.festive-celebrate::after {
+            content: '✨🎉🎄';
+            font-size: 1rem;
+            margin-left: 2px;
+        }
 
         #mtik-login-form { display: none; }
 
@@ -780,6 +1018,9 @@
 </head>
 <body data-theme="classic">
 
+    <!-- FESTIVE TOP ANNOUNCEMENT BANNER -->
+    <div class="festive-banner" id="festiveBannerBar">🎄 HOLIDAY SPECIAL: Festive Wi-Fi Deals &amp; Bonus Hours! 🎁</div>
+
     <main class="portal-shell">
         <div class="preview-banner" id="previewBanner">Live Preview Mode — Displaying your real branding &amp; packages</div>
 
@@ -787,6 +1028,11 @@
         <section class="portal-hero">
             <img id="portalBrandLogo" class="brand-logo-img" alt="ISP Logo">
             <div class="hero-wifi-badge" id="heroWifiBadge">
+                <svg class="santa-hat-svg" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+                    <path d="M10 38C12 18 28 8 48 12C52 13 55 17 53 21C45 19 36 25 35 38H10Z" fill="#DC2626"/>
+                    <rect x="6" y="35" width="34" height="10" rx="5" fill="#FFFFFF"/>
+                    <circle cx="55" cy="18" r="6" fill="#FFFFFF"/>
+                </svg>
                 <svg width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true">
                     <defs>
                         <linearGradient id="wifiGradLg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1013,16 +1259,17 @@
                     const pkgBtn = e.target.closest('.pkg-btn');
                     if (!pkgBtn) return;
 
-                    if (document.body.dataset.theme === 'classic' && voucherSection && voucherSection.classList.contains('open')) {
+                    if (document.body.dataset.theme === 'classic' && !document.body.dataset.festive && voucherSection && voucherSection.classList.contains('open')) {
                         voucherSection.classList.remove('open');
                         if (toggleVoucherBtn) toggleVoucherBtn.innerHTML = 'Voucher &rarr;';
                     }
 
                     const nameEl = pkgBtn.querySelector('.pkg-name');
                     const priceEl = pkgBtn.querySelector('.pkg-price');
+                    const displayPrice = pkgBtn.getAttribute('data-display-price') || (priceEl ? priceEl.textContent.trim() : '');
                     openCheckoutModal(
                         nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan',
-                        priceEl ? priceEl.textContent.trim() : ''
+                        displayPrice
                     );
                 });
             }

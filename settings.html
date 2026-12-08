@@ -61,18 +61,21 @@
         .dropdown-item.text-red:hover { background: #FEF2F2; }
 
         /* CONTAINER */
-        .dashboard-container { padding: 24px 28px 48px; display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; width: 100%; gap: 20px; }
+        .dashboard-container { padding: 24px 28px 48px; display: flex; flex-direction: column; max-width: 1120px; margin: 0 auto; width: 100%; gap: 20px; }
         .page-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
         .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
         .page-header p { color: var(--text-muted); font-size: 0.85rem; }
 
         /* SETTINGS LAYOUT */
-        .settings-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
+        .settings-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
 
         .tabs-sidebar { display: flex; flex-direction: column; gap: 8px; }
         .tab-btn { background: var(--card-bg); border: 1px solid var(--border); text-align: left; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm); }
         .tab-btn:hover { border-color: #CBD5E1; color: var(--text-dark); }
         .tab-btn.active { background: var(--blue-light); color: var(--blue); border-color: rgba(0,123,255,0.3); }
+
+        .tab-pill { margin-left: auto; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: #F1F5F9; color: var(--text-muted); text-transform: uppercase; }
+        .tab-pill.on { background: #FEE2E2; color: #DC2626; }
 
         .tab-content-container { width: 100%; min-width: 0; background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 24px; }
         .tab-pane { display: none; animation: fadeIn 0.2s ease; }
@@ -87,9 +90,117 @@
         .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .form-group.full { grid-column: 1 / -1; }
         .form-group label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-        .form-group input { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; outline: none; transition: border 0.2s; color: var(--text-dark); background: var(--card-bg); }
-        .form-group input:focus { border-color: var(--blue); }
+        .form-group input, .form-group select { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; outline: none; transition: border 0.2s; color: var(--text-dark); background: var(--card-bg); }
+        .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
         .form-group input[readonly] { background: #F8FAFC; color: var(--text-muted); font-family: monospace; font-size: 0.78rem; }
+
+        /* FESTIVE MASTER SWITCH CARD */
+        .festive-master-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #FFF1F2 0%, #FFFBEB 55%, #ECFDF5 100%);
+            border: 1.5px solid #FECDD3;
+            margin-bottom: 20px;
+        }
+        .festive-master-info h3 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #881337;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .festive-master-info p {
+            font-size: 0.78rem;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .switch-toggle { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; }
+        .switch-toggle input { opacity: 0; width: 0; height: 0; }
+        .switch-slider { position: absolute; cursor: pointer; inset: 0; background: #CBD5E1; border-radius: 99px; transition: 0.25s; }
+        .switch-slider::before { content: ""; position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .switch-toggle input:checked + .switch-slider { background: linear-gradient(90deg, #DC2626, #D97706); }
+        .switch-toggle input:checked + .switch-slider::before { transform: translateX(24px); }
+
+        .festive-controls-panel { transition: opacity 0.2s ease; }
+        .festive-controls-panel.dimmed { opacity: 0.55; }
+
+        /* INLINE OFFERS TABLE */
+        .offers-section {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            background: #FFFFFF;
+        }
+        .offers-header {
+            padding: 12px 16px;
+            background: #F8FAFC;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .offers-header h4 { font-size: 0.84rem; font-weight: 700; color: var(--text-dark); }
+        .offers-header span { font-size: 0.74rem; color: var(--text-muted); }
+        .offers-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .offers-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+        .offers-table th {
+            text-align: left;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            background: #FAFAF9;
+        }
+        .offers-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 0.82rem;
+            vertical-align: middle;
+        }
+        .offers-table tr:last-child td { border-bottom: none; }
+        .offer-pkg-name { font-weight: 700; color: var(--text-dark); }
+        .offer-pkg-base { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+        .offer-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: var(--text-dark);
+            background: #fff;
+            outline: none;
+        }
+        .offer-input:focus { border-color: #DC2626; }
+        .offer-input.num { max-width: 105px; font-weight: 600; }
+
+        .btn-festive-preview {
+            background: #FFF1F2;
+            color: #BE123C;
+            border: 1px solid #FECDD3;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-festive-preview:hover { background: #FFE4E6; border-color: #FDA4AF; }
 
         /* COLOR PICKER ROW */
         .color-picker-wrap { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px; background: var(--card-bg); }
@@ -150,14 +261,12 @@
         .mini-badge { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); font-size: 0.44rem; font-weight: 800; padding: 1px 5px; border-radius: 99px; white-space: nowrap; }
         .mini-cta { text-align: center; padding: 6px; border-radius: 7px; font-size: 0.58rem; font-weight: 700; color: #fff; margin-top: 2px; }
 
-        /* Classic Mockup */
         .mini-portal.classic { background: #F8FAFC; color: #0F172A; }
         .mini-portal.classic .mini-wifi { background: #E6F7F2; color: #00B37E; }
         .mini-portal.classic .mini-row { background: #fff; border: 1px solid #E2E8F0; }
         .mini-portal.classic .mini-row.pop { border-color: #00B37E; background: #F0FDF9; }
         .mini-portal.classic .mini-cta { background: #00B37E; }
 
-        /* Modern Grid Mockup */
         .mini-portal.modern { background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%); color: #0F172A; }
         .mini-portal.modern .mini-wifi { background: #DBEAFE; color: #007BFF; }
         .mini-portal.modern .mini-tabs { background: #E2E8F0; }
@@ -167,7 +276,6 @@
         .mini-portal.modern .mini-badge { background: #007BFF; color: #fff; }
         .mini-portal.modern .mini-cta { background: linear-gradient(90deg, #00B37E, #007BFF); }
 
-        /* Dark Cyber Mockup */
         .mini-portal.dark { background: linear-gradient(180deg, #0B1120 0%, #0F172A 100%); color: #F8FAFC; border-color: #1E293B; }
         .mini-portal.dark .mini-wifi { background: rgba(0,179,126,0.18); color: #00E5A0; }
         .mini-portal.dark .mini-tabs { background: #1E293B; color: #94A3B8; }
@@ -220,7 +328,7 @@
             .input-action-wrap { gap: 6px; }
             .btn-outline { padding: 0 12px; font-size: 0.78rem; }
             .branding-actions { flex-direction: column; align-items: stretch; }
-            .btn-primary, .btn-preview { width: 100%; }
+            .btn-primary, .btn-preview, .btn-festive-preview { width: 100%; }
             .modal-actions { flex-direction: column-reverse; }
             .modal-actions button { width: 100%; }
             .toast-container { left: 14px; right: 14px; bottom: 14px; max-width: none; }
@@ -281,16 +389,17 @@
             <div class="page-header">
                 <div class="page-eyebrow">Configuration</div>
                 <h1>Platform Settings</h1>
-                <p>Manage your portal branding, PayHero M-Pesa credentials, business profile, security, and backups.</p>
+                <p>Manage your portal branding, festive season offers, PayHero M-Pesa credentials, business profile, and backups.</p>
             </div>
 
             <div class="settings-layout">
                 <div class="tabs-sidebar">
                     <button class="tab-btn active" data-target="tab-branding"><i data-lucide="palette" width="16"></i> Portal Branding</button>
+                    <button class="tab-btn" data-target="tab-festive"><i data-lucide="sparkles" width="16"></i> Festive &amp; Offers <span class="tab-pill" id="festiveNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-payhero"><i data-lucide="credit-card" width="16"></i> PayHero (M-Pesa)</button>
                     <button class="tab-btn" data-target="tab-business"><i data-lucide="building" width="16"></i> Business Profile</button>
                     <button class="tab-btn" data-target="tab-security"><i data-lucide="shield" width="16"></i> Security</button>
-                    <button class="tab-btn" data-target="tab-backup"><i data-lucide="cloud" width="16"></i> Backup & Recovery</button>
+                    <button class="tab-btn" data-target="tab-backup"><i data-lucide="cloud" width="16"></i> Backup &amp; Recovery</button>
                 </div>
 
                 <div class="tab-content-container">
@@ -413,6 +522,84 @@
                         </form>
                     </div>
 
+                    <!-- FESTIVE & OFFERS TAB -->
+                    <div class="tab-pane" id="tab-festive">
+                        <div class="pane-header">
+                            <div>
+                                <h2>Festive Season Mode &amp; Offers</h2>
+                                <p>Flip one switch to dress your captive portal for the holidays, show celebratory payment toasts, and apply temporary promo discounts or bonus time.</p>
+                            </div>
+                        </div>
+
+                        <form id="formFestive">
+                            <div class="festive-master-card">
+                                <div class="festive-master-info">
+                                    <h3><i data-lucide="gift" width="18" color="#DC2626"></i> Enable Festive Season Mode</h3>
+                                    <p>When ON, your captive portal switches to your selected holiday theme, activates discounted promo prices, and awards bonus minutes automatically. Turn OFF anytime to revert to normal.</p>
+                                </div>
+                                <label class="switch-toggle" aria-label="Toggle Festive Season Mode">
+                                    <input type="checkbox" id="festiveEnabled">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="festive-controls-panel" id="festiveControlsPanel">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Holiday Theme Preset</label>
+                                        <select id="festiveTheme">
+                                            <option value="christmas">🎄 Christmas &amp; Holidays (Santa Hat, Snow &amp; Crimson/Gold)</option>
+                                            <option value="newyear">🎆 New Year Celebration (Gold Sparkle &amp; Midnight)</option>
+                                            <option value="eid">🌙 Eid Mubarak (Emerald &amp; Warm Gold)</option>
+                                            <option value="valentines">❤️ Valentine's Special (Ruby &amp; Rose Glow)</option>
+                                            <option value="custom">✨ Custom Holiday Promotion</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Auto-Disable Date &amp; Time (Optional)</label>
+                                        <input type="datetime-local" id="festiveExpiresAt">
+                                    </div>
+                                    <div class="form-group full">
+                                        <label>Top Announcement Banner</label>
+                                        <input type="text" id="festiveBanner" maxlength="150" placeholder="🎄 HOLIDAY SPECIAL: Festive Wi-Fi Deals & Bonus Hours! 🎁">
+                                    </div>
+                                </div>
+
+                                <div class="offers-section">
+                                    <div class="offers-header">
+                                        <div>
+                                            <h4>Hotspot Package Offers (Active Only When Festive Mode is ON)</h4>
+                                            <span>Leave Festive Price blank to keep normal price. Badges &amp; bonus minutes apply automatically.</span>
+                                        </div>
+                                        <button type="button" class="btn-outline" id="btnClearOffers" style="min-height: 32px; font-size: 0.74rem; padding: 0 10px;">Clear All Offers</button>
+                                    </div>
+                                    <div class="offers-table-wrap">
+                                        <table class="offers-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Package</th>
+                                                    <th>Festive Price (KES)</th>
+                                                    <th>Promo Badge</th>
+                                                    <th>Bonus Mins</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="festiveOffersBody">
+                                                <tr>
+                                                    <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 18px;">Loading your Hotspot packages...</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="branding-actions">
+                                <button type="submit" class="btn-primary" id="btnFestive"><i data-lucide="save" width="16"></i> Save Festive Settings</button>
+                                <button type="button" class="btn-festive-preview" id="btnPreviewFestive"><i data-lucide="sparkles" width="16"></i> Preview Festive Portal</button>
+                            </div>
+                        </form>
+                    </div>
+
                     <!-- PAYHERO TAB -->
                     <div class="tab-pane" id="tab-payhero">
                         <div class="pane-header">
@@ -437,7 +624,7 @@
                                 <div class="form-group full">
                                     <label>Webhook URL (Paste in PayHero Dashboard)</label>
                                     <div class="input-action-wrap">
-                                        <input type="text" id="webhookUrl" readonly value="https://api.ispconnect.co.ke/api/public/payhero/callback">
+                                        <input type="text" id="webhookUrl" readonly value="https://api.ispconnect.co.ke/api/portal/callback">
                                         <button type="button" class="btn-outline" id="copyWebhookBtn"><i data-lucide="copy" width="15"></i> Copy</button>
                                     </div>
                                 </div>
@@ -461,7 +648,7 @@
                                     <input type="text" id="bizName" placeholder="e.g. ISPConnect Networks" required>
                                 </div>
                                 <div class="form-group full">
-                                    <label>Support Phone (Used for Outage Alerts & Default M-Pesa)</label>
+                                    <label>Support Phone (Used for Outage Alerts &amp; Default M-Pesa)</label>
                                     <input type="text" id="bizContact" placeholder="e.g. 0712345678" required>
                                 </div>
                             </div>
@@ -496,7 +683,7 @@
                     <div class="tab-pane" id="tab-backup">
                         <div class="pane-header">
                             <div>
-                                <h2>Backup & Recovery</h2>
+                                <h2>Backup &amp; Recovery</h2>
                                 <p>Securely export your ISP data or restore an existing backup snapshot.</p>
                             </div>
                         </div>
@@ -551,5 +738,6 @@
     <div class="toast-container" id="toastContainer"></div>
     <script src="settings.js"></script>
     <script src="guard.js"></script>
+    <script src="license-badge.js"></script>
 </body>
 </html>

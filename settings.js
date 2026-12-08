@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const companyName = localStorage.getItem("companyName");
 
     if (!adminName || !ispToken) {
-        window.location.href = '/register.html?view=login';
+        window.location.href = 'register.html?view=login';
         return;
     }
 
@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.removeItem("adminName");
         localStorage.removeItem("isp_token");
         localStorage.removeItem("companyName");
-        window.location.href = '/register.html?view=login';
+        window.location.href = 'register.html?view=login';
     });
 
     const sidebar = document.getElementById("sidebar");
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (res.status === 401 || res.status === 403) {
             localStorage.removeItem("adminName");
             localStorage.removeItem("isp_token");
-            window.location.href = '/register.html?view=login';
+            window.location.href = 'register.html?view=login';
             return true;
         }
         return false;
@@ -96,7 +96,106 @@ document.addEventListener("DOMContentLoaded", () => {
     const templateCards = document.querySelectorAll('#templateGrid .template-card');
     const btnLivePreview = document.getElementById('btnLivePreview');
 
+    // --- FESTIVE MODE CONTROLS ---
+    const festiveEnabledInput = document.getElementById('festiveEnabled');
+    const festiveThemeSelect = document.getElementById('festiveTheme');
+    const festiveBannerInput = document.getElementById('festiveBanner');
+    const festiveExpiresInput = document.getElementById('festiveExpiresAt');
+    const festiveControlsPanel = document.getElementById('festiveControlsPanel');
+    const festiveNavPill = document.getElementById('festiveNavPill');
+    const festiveOffersBody = document.getElementById('festiveOffersBody');
+    const btnClearOffers = document.getElementById('btnClearOffers');
+    const btnPreviewFestive = document.getElementById('btnPreviewFestive');
+
+    const DEFAULT_BANNERS = {
+        christmas: "🎄 HOLIDAY SPECIAL: Festive Wi-Fi Deals & Bonus Hours! 🎁",
+        newyear: "🎆 HAPPY NEW YEAR: Kick Off the Year with Bonus Wi-Fi Hours! ✨",
+        eid: "🌙 EID MUBARAK: Special Holiday Wi-Fi Bundles & Free Bonus Time! ✨",
+        valentines: "❤️ VALENTINE'S SPECIAL: Share the Love with Discounted Wi-Fi! 💝",
+        custom: "🎉 SPECIAL OFFER: Discounted Wi-Fi Bundles & Bonus Time! ⚡"
+    };
+
     let currentTenantId = null;
+
+    function syncFestiveUiState() {
+        const isOn = Boolean(festiveEnabledInput && festiveEnabledInput.checked);
+        if (festiveNavPill) {
+            festiveNavPill.textContent = isOn ? "ON" : "OFF";
+            festiveNavPill.classList.toggle("on", isOn);
+        }
+        if (festiveControlsPanel) {
+            festiveControlsPanel.classList.toggle("dimmed", !isOn);
+        }
+    }
+
+    if (festiveEnabledInput) {
+        festiveEnabledInput.addEventListener('change', syncFestiveUiState);
+    }
+
+    if (festiveThemeSelect) {
+        festiveThemeSelect.addEventListener('change', () => {
+            const currentVal = festiveBannerInput.value.trim();
+            const isKnownDefault = !currentVal || Object.values(DEFAULT_BANNERS).includes(currentVal);
+            if (isKnownDefault) {
+                festiveBannerInput.value = DEFAULT_BANNERS[festiveThemeSelect.value] || DEFAULT_BANNERS.christmas;
+            }
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderFestiveOffers(packages) {
+        if (!festiveOffersBody) return;
+        if (!Array.isArray(packages) || packages.length === 0) {
+            festiveOffersBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">No active Hotspot packages found. Create Hotspot plans on the Packages page first.</td></tr>`;
+            return;
+        }
+
+        festiveOffersBody.innerHTML = packages.map(pkg => {
+            const promoPriceVal = (pkg.promo_price !== null && pkg.promo_price !== undefined) ? pkg.promo_price : '';
+            const promoBadgeVal = pkg.promo_badge || '';
+            const bonusMinsVal = pkg.bonus_minutes && Number(pkg.bonus_minutes) > 0 ? pkg.bonus_minutes : '';
+
+            return `
+                <tr data-pkg-id="${escapeHtml(pkg.id)}">
+                    <td>
+                        <div class="offer-pkg-name">${escapeHtml(pkg.name)}</div>
+                        <div class="offer-pkg-base">Normal: KES ${Number(pkg.price || 0)}</div>
+                    </td>
+                    <td>
+                        <input type="number" step="1" min="1" class="offer-input num offer-promo-price" value="${escapeHtml(promoPriceVal)}" placeholder="${escapeHtml(pkg.price)}">
+                    </td>
+                    <td>
+                        <input type="text" maxlength="32" class="offer-input offer-promo-badge" value="${escapeHtml(promoBadgeVal)}" placeholder="e.g. Festive Deal">
+                    </td>
+                    <td>
+                        <input type="number" step="1" min="0" class="offer-input num offer-bonus-mins" value="${escapeHtml(bonusMinsVal)}" placeholder="0">
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    if (btnClearOffers && festiveOffersBody) {
+        btnClearOffers.addEventListener('click', () => {
+            festiveOffersBody.querySelectorAll('input').forEach(inp => { inp.value = ''; });
+            showToast("Cleared offer fields. Click Save Festive Settings to apply.", "success");
+        });
+    }
+
+    function toDatetimeLocalValue(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
 
     function selectTemplateCard(tpl) {
         const valid = ['classic', 'modern_grid', 'dark_cyber'].includes(tpl) ? tpl : 'classic';
@@ -141,6 +240,24 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    if (btnPreviewFestive) {
+        btnPreviewFestive.addEventListener('click', () => {
+            if (!currentTenantId) {
+                showToast("Still loading your tenant profile. Please wait a second.", "error");
+                return;
+            }
+            const params = new URLSearchParams({
+                tenant_id: currentTenantId,
+                preview: '1',
+                template: templateInput.value || 'dark_cyber',
+                festive: '1',
+                festive_theme: festiveThemeSelect.value || 'christmas',
+                festive_banner: festiveBannerInput.value.trim() || DEFAULT_BANNERS.christmas
+            });
+            window.open(`portal.html?${params.toString()}`, '_blank', 'noopener');
+        });
+    }
+
     // --- PAYHERO HELPERS ---
     document.getElementById('togglePhKey').addEventListener('click', (e) => {
         const input = document.getElementById('phApiKey');
@@ -178,6 +295,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.brand_welcome) welcomeInput.value = data.brand_welcome;
             selectTemplateCard(data.portal_template || 'classic');
             updateColorHex();
+
+            // Festive Mode & Offers
+            if (festiveEnabledInput) festiveEnabledInput.checked = Boolean(data.festive_enabled);
+            if (festiveThemeSelect && data.festive_theme) festiveThemeSelect.value = data.festive_theme;
+            if (festiveBannerInput) festiveBannerInput.value = data.festive_banner || DEFAULT_BANNERS.christmas;
+            if (festiveExpiresInput) festiveExpiresInput.value = toDatetimeLocalValue(data.festive_expires_at);
+            syncFestiveUiState();
+            renderFestiveOffers(data.hotspot_packages || []);
 
             if (data.payhero_api_key) document.getElementById('phApiKey').value = data.payhero_api_key;
             if (data.payhero_channel_id) document.getElementById('phChannel').value = data.payhero_channel_id;
@@ -231,6 +356,38 @@ document.addEventListener("DOMContentLoaded", () => {
             brand_welcome: welcomeInput.value.trim(),
             portal_template: templateInput.value || 'classic'
         }, 'btnBranding', '<i data-lucide="save" width="16"></i> Save Branding');
+    });
+
+    document.getElementById('formFestive').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const offers = [];
+        if (festiveOffersBody) {
+            festiveOffersBody.querySelectorAll('tr[data-pkg-id]').forEach(row => {
+                const pkgId = row.getAttribute('data-pkg-id');
+                const promoPrice = row.querySelector('.offer-promo-price')?.value ?? '';
+                const promoBadge = row.querySelector('.offer-promo-badge')?.value ?? '';
+                const bonusMins = row.querySelector('.offer-bonus-mins')?.value ?? '';
+                offers.push({
+                    id: pkgId,
+                    promo_price: promoPrice === '' ? null : Number(promoPrice),
+                    promo_badge: promoBadge.trim(),
+                    bonus_minutes: bonusMins === '' ? 0 : Number(bonusMins)
+                });
+            });
+        }
+
+        const rawExp = festiveExpiresInput.value.trim();
+        const expiresIso = rawExp ? new Date(rawExp).toISOString() : '';
+
+        saveSettings('festive', {
+            festive_enabled: Boolean(festiveEnabledInput.checked),
+            festive_theme: festiveThemeSelect.value || 'christmas',
+            festive_banner: festiveBannerInput.value.trim(),
+            festive_expires_at: expiresIso,
+            offers
+        }, 'btnFestive', '<i data-lucide="save" width="16"></i> Save Festive Settings', () => {
+            syncFestiveUiState();
+        });
     });
 
     document.getElementById('formPayhero').addEventListener('submit', (e) => {

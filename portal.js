@@ -5,6 +5,46 @@ document.addEventListener("DOMContentLoaded", () => {
     let isFestiveActive = false;
     let toastTimer = null;
 
+    // --- CRISP INLINE SVG ICONS (ZERO EMOJIS, ZERO EXTERNAL ASSETS) ---
+    const ICONS = {
+        sparkles: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+        gift: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>`,
+        flame: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+        tag: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>`,
+        star: `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+        checkCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#10B981"/><path d="m8 12.2 2.6 2.6 5.4-5.6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        info: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+        alert: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 12px;display:block;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+    };
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    function stripEmojis(str) {
+        return String(str || '')
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0E}\u{FE0F}\u{200D}]/gu, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    function getPromoIconSvg(rawLabel, bonusMins) {
+        const raw = String(rawLabel || '');
+        const lower = raw.toLowerCase();
+        if (bonusMins > 0 || lower.includes('bonus') || lower.includes('gift') || lower.includes('free') || raw.includes('🎁')) {
+            return ICONS.gift;
+        }
+        if (lower.includes('save') || lower.includes('hot') || lower.includes('off') || raw.includes('🔥')) {
+            return ICONS.flame;
+        }
+        if (lower.includes('holiday') || lower.includes('festive') || lower.includes('special') || lower.includes('deal')) {
+            return ICONS.sparkles;
+        }
+        return ICONS.tag;
+    }
+
     // --- MULTI-TENANT ROUTING: Grab the specific ISP identifier ---
     const urlParams = new URLSearchParams(window.location.search);
     const tenantId = urlParams.get('tenant_id');
@@ -77,11 +117,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function showToast(msg, options = {}) {
         const toast = document.getElementById('toastMsg');
         const isSuccess = Boolean(options.success || options.celebrate);
-        const iconSvg = isSuccess
-            ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#10B981"/><path d="m8 12.2 2.6 2.6 5.4-5.6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-            : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        const iconSvg = isSuccess ? ICONS.checkCircle : ICONS.info;
+        const trailingSvg = options.celebrate
+            ? `<span style="color:#FDE047;display:inline-flex;flex-shrink:0;">${ICONS.sparkles}</span>`
+            : '';
         toast.classList.toggle('festive-celebrate', Boolean(options.celebrate));
-        toast.innerHTML = `${iconSvg}<span>${msg}</span>`;
+        toast.innerHTML = `${iconSvg}<span>${escapeHtml(stripEmojis(msg))}</span>${trailingSvg}`;
         toast.classList.add('show');
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
@@ -151,12 +192,12 @@ document.addEventListener("DOMContentLoaded", () => {
         // 0. Hard Suspension Check
         if (config.suspended) {
             const supportHtml = supportPhone
-                ? `<p style="margin:14px 0 0;font-size:0.86rem;color:#CBD5E1;">Support: <a href="tel:${supportPhone.replace(/[^+\d]/g, '')}" style="color:#38BDF8;font-weight:700;text-decoration:none;">${supportPhone}</a></p>`
+                ? `<p style="margin:14px 0 0;font-size:0.86rem;color:#CBD5E1;">Support: <a href="tel:${supportPhone.replace(/[^+\d]/g, '')}" style="color:#38BDF8;font-weight:700;text-decoration:none;">${escapeHtml(supportPhone)}</a></p>`
                 : '';
             document.body.innerHTML = `
                 <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F172A;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px;text-align:center;">
                     <div style="max-width:380px;background:#1E293B;padding:32px 24px;border-radius:16px;border:1px solid #334155;">
-                        <div style="font-size:40px;margin-bottom:12px;">&#9888;&#65039;</div>
+                        ${ICONS.alert}
                         <h2 style="margin:0 0 10px;font-size:1.25rem;">Hotspot Temporarily Unavailable</h2>
                         <p style="margin:0;font-size:0.88rem;color:#94A3B8;line-height:1.5;">
                             This Wi-Fi service is currently suspended. Please contact your network provider for assistance.
@@ -179,10 +220,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (isFestiveActive) {
             const fTheme = (isPreview && urlParams.get('festive_theme')) || config.festive_theme || 'christmas';
-            const fBanner = (isPreview && urlParams.get('festive_banner')) || config.festive_banner || '🎄 HOLIDAY SPECIAL: Festive Wi-Fi Deals & Bonus Hours! 🎁';
+            const rawBanner = (isPreview && urlParams.get('festive_banner')) || config.festive_banner || 'HOLIDAY SPECIAL: Festive Wi-Fi Deals & Bonus Hours!';
+            const cleanBanner = stripEmojis(rawBanner) || 'HOLIDAY SPECIAL: Festive Wi-Fi Deals & Bonus Hours!';
             document.body.dataset.festive = fTheme;
             if (festiveBannerBar) {
-                festiveBannerBar.textContent = fBanner;
+                festiveBannerBar.innerHTML = `
+                    <span class="festive-banner-icon" aria-hidden="true">${ICONS.sparkles}</span>
+                    <span class="festive-banner-text">${escapeHtml(cleanBanner)}</span>
+                    <span class="festive-banner-icon" aria-hidden="true">${ICONS.gift}</span>
+                `;
                 festiveBannerBar.classList.add('visible');
             }
         } else {
@@ -212,6 +258,8 @@ document.addEventListener("DOMContentLoaded", () => {
             document.body.style.backgroundSize = 'cover';
             document.body.style.backgroundPosition = 'center';
             document.body.style.backgroundAttachment = 'fixed';
+        } else if (isFestiveActive) {
+            document.body.style.backgroundImage = '';
         }
 
         // 3. Custom Logo & ISP Name (White-Labeled)
@@ -224,10 +272,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (config.isp_name) {
-            document.title = `Connect | ${config.isp_name} Wi-Fi`;
+            const cleanIspName = stripEmojis(config.isp_name) || config.isp_name;
+            document.title = `Connect | ${cleanIspName} Wi-Fi`;
             const welcomeTitleEl = document.getElementById('portalWelcomeTitle');
             if (welcomeTitleEl) {
-                welcomeTitleEl.textContent = `Welcome to ${config.isp_name} Wi-Fi`;
+                welcomeTitleEl.textContent = isFestiveActive
+                    ? cleanIspName
+                    : `Welcome to ${cleanIspName} Wi-Fi`;
             }
         }
 
@@ -286,27 +337,28 @@ document.addEventListener("DOMContentLoaded", () => {
         packagesContainer.innerHTML = packages.map(p => {
             const isPop = Boolean(p.is_popular);
             const bonusMins = Number(p.bonus_minutes || 0);
-            const rawPromoBadge = (p.promo_badge || '').replace(/[<>"']/g, '').trim();
-            const promoLabel = rawPromoBadge || (bonusMins > 0 ? `+${bonusMins} Mins Bonus` : '');
+            const rawPromoBadge = (p.promo_badge || '').trim();
+            const cleanPromoLabel = stripEmojis(rawPromoBadge) || (bonusMins > 0 ? `+${bonusMins} Mins Bonus` : '');
 
             let badgeHtml = '';
             if (isPop) {
-                badgeHtml = `<span class="popular-badge">&#9733; Most Popular</span>`;
-            } else if (promoLabel) {
-                badgeHtml = `<span class="promo-pill">${promoLabel}</span>`;
+                badgeHtml = `<span class="popular-badge">${ICONS.star}<span>Most Popular</span></span>`;
+            } else if (cleanPromoLabel) {
+                const pillIcon = getPromoIconSvg(rawPromoBadge || cleanPromoLabel, bonusMins);
+                badgeHtml = `<span class="promo-pill">${pillIcon}<span>${escapeHtml(cleanPromoLabel)}</span></span>`;
             }
 
             const hasPromoPrice = Boolean(p.has_promo_price && p.original_price && Number(p.original_price) > Number(p.price));
-            const oldPriceHtml = hasPromoPrice ? `<span class="pkg-old-price">KES ${p.original_price}</span>` : '';
+            const oldPriceHtml = hasPromoPrice ? `<span class="pkg-old-price">KES ${escapeHtml(p.original_price)}</span>` : '';
 
             return `
-                <div class="pkg-btn ${isPop ? 'popular' : ''} ${badgeHtml ? 'has-badge' : ''}" data-id="${p.id}" data-price="${p.price}" data-display-price="KES ${p.price}">
+                <div class="pkg-btn ${isPop ? 'popular' : ''} ${badgeHtml ? 'has-badge' : ''}" data-id="${escapeHtml(p.id)}" data-price="${escapeHtml(p.price)}" data-display-price="KES ${escapeHtml(p.price)}">
                     ${badgeHtml}
                     <div class="pkg-price-wrap">
-                        <div class="pkg-price">KES ${p.price}</div>
+                        <div class="pkg-price">KES ${escapeHtml(p.price)}</div>
                         ${oldPriceHtml}
                     </div>
-                    <div class="pkg-name">${p.name}</div>
+                    <div class="pkg-name">${escapeHtml(p.name)}</div>
                 </div>
             `;
         }).join('');
@@ -413,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 setModalCloseLocked(false);
                                 showToast(
                                     celebrate
-                                        ? `Payment Successful! Voucher ${autoVoucher} — Happy Holidays! 🎄 (Preview)`
+                                        ? `Payment Successful! Voucher ${autoVoucher} — Happy Holidays! (Preview)`
                                         : `Payment received! Voucher ${autoVoucher} (Preview Mode)`,
                                     { celebrate, success: true }
                                 );
@@ -422,7 +474,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                             showToast(
                                 celebrate
-                                    ? `Payment Successful! Voucher ${autoVoucher} — Happy Holidays! 🎄`
+                                    ? `Payment Successful! Voucher ${autoVoucher} — Happy Holidays!`
                                     : "Payment received! Connecting you now...",
                                 { celebrate, success: true }
                             );
@@ -481,7 +533,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     btnConnect.disabled = false;
                     showToast(
                         isFestiveActive
-                            ? `Code ${autoVoucher} active — Happy Holidays! 🎄 (Preview)`
+                            ? `Code ${autoVoucher} active — Happy Holidays! (Preview)`
                             : `Code ${autoVoucher} is valid! (Preview Mode)`,
                         { celebrate: isFestiveActive, success: true }
                     );
@@ -489,7 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 showToast(
-                    isFestiveActive ? "Code accepted — Happy Holidays! 🎄 Connecting..." : "Code accepted! Connecting...",
+                    isFestiveActive ? "Code accepted — Happy Holidays! Connecting..." : "Code accepted! Connecting...",
                     { celebrate: isFestiveActive, success: true }
                 );
                 setTimeout(() => {

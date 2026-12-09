@@ -58,8 +58,8 @@
             display: none;
             width: 100%;
             max-width: 420px;
-            margin-bottom: 12px;
-            padding: 9px 14px;
+            margin-bottom: 10px;
+            padding: 8px 14px;
             border-radius: 99px;
             background: linear-gradient(90deg, #991B1B 0%, #DC2626 50%, #991B1B 100%);
             border: 1px solid rgba(253, 224, 71, 0.55);
@@ -68,11 +68,24 @@
             font-weight: 800;
             letter-spacing: 0.02em;
             text-align: center;
-            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.28);
             position: relative;
             z-index: 2;
         }
-        .festive-banner.visible { display: block; }
+        .festive-banner.visible { display: flex; }
+        .festive-banner-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FDE047;
+            flex-shrink: 0;
+        }
+        .festive-banner-text {
+            line-height: 1.3;
+        }
 
         .portal-shell {
             width: 100%;
@@ -88,13 +101,13 @@
         .preview-banner {
             display: none;
             width: 100%;
-            margin-bottom: 12px;
-            padding: 8px 12px;
+            margin-bottom: 10px;
+            padding: 7px 12px;
             border-radius: 10px;
             background: #FEF3C7;
             border: 1px solid #FDE68A;
             color: #92400E;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-align: center;
         }
@@ -231,7 +244,7 @@
             font-weight: 600;
             color: var(--primary);
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
 
         /* PACKAGE LIST (DEFAULT: CLASSIC VERTICAL) */
@@ -407,6 +420,9 @@
             letter-spacing: 0.02em;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             z-index: 2;
         }
 
@@ -423,6 +439,9 @@
             letter-spacing: 0.02em;
             box-shadow: 0 3px 8px rgba(234, 88, 12, 0.28);
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             z-index: 2;
         }
 
@@ -825,31 +844,115 @@
         body[data-theme="dark_cyber"] .pkg-skel-pill, body[data-theme="dark_cyber"] .pkg-skel-line { background: #334155; }
 
         /* =========================================================
-           FESTIVE SEASON LAYER (PURE CSS + INLINE SVG, ZERO IMAGES)
+           FESTIVE SEASON LAYER — ADAPTS TO SELECTED PORTAL THEME
            ========================================================= */
-        body[data-festive] {
-            background: radial-gradient(circle at 12% 8%, rgba(220, 38, 38, 0.28), transparent 40%),
-                        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.22), transparent 42%),
-                        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.16), transparent 50%),
-                        #080D1A !important;
-            color: #F8FAFC;
+
+        /* Shared Compact Festive Header (keeps fetched ISP name on 1 sleek row) */
+        body[data-festive] .portal-hero {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 2px 6px 10px;
+        }
+        body[data-festive] .hero-wifi-badge {
+            margin-bottom: 0;
+        }
+        body[data-festive] .hero-wifi-badge svg:not(.santa-hat-svg) {
+            width: 28px;
+            height: 22px;
+        }
+        body[data-festive="christmas"] .santa-hat-svg {
+            display: block;
+            width: 21px;
+            height: 17px;
+            top: -9px;
+            right: -8px;
+        }
+        body[data-festive] .brand-logo-img {
+            max-height: 26px;
+            max-width: 110px;
+            margin: 0;
+        }
+        body[data-festive] #portalWelcomeTitle {
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.2;
+            letter-spacing: -0.015em;
+            max-width: calc(100% - 42px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body[data-festive] #portalWelcome {
+            display: none !important;
+        }
+        body[data-festive] #mtik-error-display {
+            flex-basis: 100%;
+            margin-top: 4px;
+            margin-bottom: 4px;
         }
 
-        /* Hardware-accelerated pure-CSS falling snow */
+        /* Shared Festive Accent Bar, Badges, Snow Caps & Action Buttons */
+        body[data-festive] .portal-accent-bar {
+            background: linear-gradient(90deg, #DC2626 0%, #F59E0B 50%, #10B981 100%) !important;
+        }
+        body[data-festive="christmas"] .portal-card::before,
+        body[data-festive="christmas"] .portal-card::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            width: 56px;
+            height: 10px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+            border-radius: 99px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+            z-index: 4;
+            pointer-events: none;
+        }
+        body[data-festive="christmas"] .portal-card::before { left: 12px; }
+        body[data-festive="christmas"] .portal-card::after { right: 12px; }
+
+        body[data-festive] .mode-tab.active {
+            background: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+        }
+        body[data-festive] .popular-badge {
+            background: linear-gradient(90deg, #DC2626, #D97706);
+            color: #FFFBEB;
+            border: 1px solid rgba(253, 224, 71, 0.5);
+        }
+        body[data-festive] .promo-pill {
+            background: linear-gradient(90deg, #F59E0B, #B45309);
+            color: #FFFBEB;
+        }
+        body[data-festive] .pkg-btn.selected::after {
+            background: #DC2626;
+            border-color: #FACC15;
+        }
+        body[data-festive] .btn-primary {
+            background: linear-gradient(90deg, #DC2626 0%, #059669 100%);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
+        }
+
+        /* Full-Viewport Pure-CSS Snowfall (Adapts to Light & Dark Themes) */
         body[data-festive="christmas"]::before {
             content: '';
             position: fixed;
-            inset: -120px 0 0 0;
+            inset: -260px 0 0 0;
             pointer-events: none;
             z-index: 1;
             opacity: 0.55;
             background-image:
-                radial-gradient(2px 2px at 18% 12%, #FFFFFF 90%, transparent),
-                radial-gradient(2.5px 2.5px at 74% 24%, #FEF08A 90%, transparent),
-                radial-gradient(2px 2px at 42% 48%, #FFFFFF 90%, transparent),
-                radial-gradient(3px 3px at 86% 64%, #FFFFFF 90%, transparent),
-                radial-gradient(2px 2px at 26% 78%, #FDE68A 90%, transparent),
-                radial-gradient(2.5px 2.5px at 62% 88%, #FFFFFF 90%, transparent);
+                radial-gradient(2.5px 2.5px at 18% 12%, rgba(220, 38, 38, 0.32) 90%, transparent),
+                radial-gradient(2.5px 2.5px at 74% 24%, rgba(217, 119, 6, 0.36) 90%, transparent),
+                radial-gradient(2.5px 2.5px at 42% 48%, rgba(5, 150, 105, 0.32) 90%, transparent),
+                radial-gradient(3px 3px at 86% 64%, rgba(220, 38, 38, 0.28) 90%, transparent),
+                radial-gradient(2.5px 2.5px at 26% 78%, rgba(217, 119, 6, 0.34) 90%, transparent),
+                radial-gradient(2.5px 2.5px at 62% 88%, rgba(5, 150, 105, 0.3) 90%, transparent);
             background-size: 260px 260px;
             animation: festiveSnow 11s linear infinite;
         }
@@ -858,130 +961,130 @@
             100% { transform: translateY(260px); }
         }
 
-        /* Hide hero title, subtitle & Wi-Fi icon ONLY in Festive Mode (keep holiday banner + MikroTik errors) */
-        body[data-festive] .portal-hero { padding: 0; }
-        body[data-festive] .hero-wifi-badge,
-        body[data-festive] .brand-logo-img,
-        body[data-festive] #portalWelcomeTitle,
-        body[data-festive] #portalWelcome {
-            display: none !important;
+        /* LIGHT THEMES (CLASSIC VERTICAL & MODERN GRID) IN FESTIVE MODE */
+        body[data-theme="classic"][data-festive],
+        body[data-theme="modern_grid"][data-festive] {
+            background: radial-gradient(circle at 10% 6%, rgba(220, 38, 38, 0.14), transparent 44%),
+                        radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.14), transparent 44%),
+                        radial-gradient(circle at 14% 90%, rgba(16, 185, 129, 0.12), transparent 48%),
+                        radial-gradient(circle at 88% 92%, rgba(220, 38, 38, 0.14), transparent 48%),
+                        linear-gradient(180deg, #FFF7F7 0%, #F8FAFC 50%, #F0FDF4 100%) !important;
+            color: #0F172A;
         }
-        body[data-festive] #mtik-error-display {
-            margin-top: 0;
-            margin-bottom: 10px;
+        body[data-theme="classic"][data-festive] #portalWelcomeTitle,
+        body[data-theme="modern_grid"][data-festive] #portalWelcomeTitle {
+            color: #0F172A;
+        }
+        body[data-theme="classic"][data-festive] .portal-card,
+        body[data-theme="modern_grid"][data-festive] .portal-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid rgba(220, 38, 38, 0.32);
+            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18),
+                        0 16px 36px rgba(220, 38, 38, 0.1),
+                        0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+        body[data-theme="classic"][data-festive] .secure-pill,
+        body[data-theme="modern_grid"][data-festive] .secure-pill {
+            color: #059669;
+        }
+        body[data-theme="classic"][data-festive] .pkg-btn.popular,
+        body[data-theme="modern_grid"][data-festive] .pkg-btn.popular {
+            background: linear-gradient(180deg, #FFFBEB 0%, #FEF2F2 100%);
+            border-color: #F59E0B;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.18);
+        }
+        body[data-theme="classic"][data-festive] .pkg-btn.selected,
+        body[data-theme="modern_grid"][data-festive] .pkg-btn.selected {
+            border-color: #DC2626;
+            background: #FFF5F5;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
+        }
+        body[data-theme="classic"][data-festive] .pkg-old-price,
+        body[data-theme="modern_grid"][data-festive] .pkg-old-price {
+            color: #DC2626;
+            opacity: 0.72;
+        }
+        body[data-theme="classic"][data-festive] .modal-pkg-summary,
+        body[data-theme="modern_grid"][data-festive] .modal-pkg-summary {
+            background: #FEF2F2;
+            border-color: rgba(220, 38, 38, 0.25);
+        }
+        body[data-theme="classic"][data-festive] .modal-pkg-label,
+        body[data-theme="modern_grid"][data-festive] .modal-pkg-label,
+        body[data-theme="classic"][data-festive] .modal-pkg-price,
+        body[data-theme="modern_grid"][data-festive] .modal-pkg-price {
+            color: #B91C1C;
+        }
+        body[data-theme="classic"][data-festive] .support-call-link,
+        body[data-theme="modern_grid"][data-festive] .support-call-link {
+            color: #059669;
+        }
+        body[data-theme="classic"][data-festive] .platform-footer strong,
+        body[data-theme="modern_grid"][data-festive] .platform-footer strong {
+            color: #059669;
         }
 
-        body[data-festive] .portal-card {
+        /* DARK CYBER THEME IN FESTIVE MODE */
+        body[data-theme="dark_cyber"][data-festive] {
+            background: radial-gradient(circle at 10% 6%, rgba(220, 38, 38, 0.28), transparent 44%),
+                        radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.22), transparent 44%),
+                        radial-gradient(circle at 14% 88%, rgba(16, 185, 129, 0.2), transparent 48%),
+                        radial-gradient(circle at 88% 92%, rgba(220, 38, 38, 0.24), transparent 48%),
+                        radial-gradient(circle at 50% 52%, rgba(245, 158, 11, 0.09), transparent 55%),
+                        #080D1A !important;
+            color: #F8FAFC;
+        }
+        body[data-theme="dark_cyber"][data-festive="christmas"]::before {
+            opacity: 0.55;
+            background-image:
+                radial-gradient(2px 2px at 18% 12%, #FFFFFF 90%, transparent),
+                radial-gradient(2.5px 2.5px at 74% 24%, #FEF08A 90%, transparent),
+                radial-gradient(2px 2px at 42% 48%, #FFFFFF 90%, transparent),
+                radial-gradient(3px 3px at 86% 64%, #FFFFFF 90%, transparent),
+                radial-gradient(2px 2px at 26% 78%, #FDE68A 90%, transparent),
+                radial-gradient(2.5px 2.5px at 62% 88%, #FFFFFF 90%, transparent);
+        }
+        body[data-theme="dark_cyber"][data-festive] #portalWelcomeTitle {
+            color: #FFFFFF;
+            text-shadow: 0 2px 12px rgba(220, 38, 38, 0.35);
+        }
+        body[data-theme="dark_cyber"][data-festive] .portal-card {
             background: rgba(15, 23, 42, 0.94);
             border: 1.5px solid rgba(248, 113, 113, 0.55);
             box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25),
                         0 18px 42px rgba(220, 38, 38, 0.22),
                         0 12px 30px rgba(0, 0, 0, 0.55);
         }
-
-        /* Frosted snow caps on top corners of card */
-        body[data-festive="christmas"] .portal-card::before,
-        body[data-festive="christmas"] .portal-card::after {
-            content: '';
-            position: absolute;
-            top: -5px;
-            width: 58px;
-            height: 11px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
-            border-radius: 99px;
+        body[data-theme="dark_cyber"][data-festive="christmas"] .portal-card::before,
+        body[data-theme="dark_cyber"][data-festive="christmas"] .portal-card::after {
             box-shadow: 0 3px 8px rgba(255, 255, 255, 0.35);
-            z-index: 4;
-            pointer-events: none;
         }
-        body[data-festive="christmas"] .portal-card::before { left: 12px; }
-        body[data-festive="christmas"] .portal-card::after { right: 12px; }
-
-        body[data-festive] .portal-accent-bar {
-            background: linear-gradient(90deg, #DC2626 0%, #F59E0B 50%, #10B981 100%) !important;
-        }
-
-        body[data-festive] .mode-tabs { display: grid; background: #1E293B; border: 1px solid #334155; }
-        body[data-festive] .mode-tab { color: #CBD5E1; }
-        body[data-festive] .mode-tab.active {
-            background: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%);
-            color: #FFFFFF;
-            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
-        }
-
-        body[data-festive] .section-heading { color: #FFFFFF; }
-        body[data-festive] .secure-pill { display: inline-flex; color: #34D399; }
-        body[data-festive] .classic-voucher-bar { display: none; }
-
-        body[data-festive] .package-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px 11px;
-            margin-bottom: 6px;
-        }
-        body[data-festive] .pkg-btn {
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: center;
-            gap: 4px;
-            padding: 17px 13px 14px;
-            border-radius: 14px;
-            min-height: 88px;
+        body[data-theme="dark_cyber"][data-festive] .mode-tabs { border: 1px solid #334155; }
+        body[data-theme="dark_cyber"][data-festive] .secure-pill { color: #34D399; }
+        body[data-theme="dark_cyber"][data-festive] .pkg-btn {
             background: linear-gradient(180deg, #1E293B 0%, #172033 100%);
             border-color: #334155;
-            margin-top: 6px;
         }
-        body[data-festive] .pkg-btn::before { display: none; }
-        body[data-festive] .pkg-name { font-size: 0.84rem; color: #E2E8F0; margin-right: 0; }
-        body[data-festive] .pkg-price { font-size: 1.06rem; font-weight: 800; color: #FFFFFF; }
-        body[data-festive] .pkg-old-price { color: #FCA5A5; }
-
-        body[data-festive] .pkg-btn.popular {
+        body[data-theme="dark_cyber"][data-festive] .pkg-old-price { color: #FCA5A5; }
+        body[data-theme="dark_cyber"][data-festive] .pkg-btn.popular {
             background: linear-gradient(180deg, rgba(153, 27, 27, 0.45) 0%, rgba(30, 41, 59, 0.95) 100%);
             border-color: #F59E0B;
             box-shadow: 0 0 18px rgba(245, 158, 11, 0.32);
         }
-        body[data-festive] .popular-badge {
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(90deg, #DC2626, #D97706);
-            color: #FFFBEB;
-            border: 1px solid rgba(253, 224, 71, 0.5);
-        }
-        body[data-festive] .promo-pill {
-            left: 50%;
-            right: auto;
-            transform: translateX(-50%);
-            background: linear-gradient(90deg, #F59E0B, #B45309);
-            color: #FFFBEB;
-        }
-        body[data-festive] .pkg-btn.selected {
+        body[data-theme="dark_cyber"][data-festive] .pkg-btn.selected {
             border-color: #FACC15;
             box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
         }
-        body[data-festive] .pkg-btn.selected::after {
-            background: #DC2626;
-            border-color: #FACC15;
+        body[data-theme="dark_cyber"][data-festive] .mpesa-modal-card { border-color: rgba(248, 113, 113, 0.45); }
+        body[data-theme="dark_cyber"][data-festive] .modal-pkg-summary {
+            background: rgba(220, 38, 38, 0.14);
+            border-color: rgba(245, 158, 11, 0.4);
         }
-
-        body[data-festive] .mpesa-modal-card { background: #111827; border-color: rgba(248, 113, 113, 0.45); }
-        body[data-festive] .mpesa-modal-title { color: #FFFFFF; }
-        body[data-festive] .mpesa-modal-close { background: #1E293B; border-color: #334155; color: #CBD5E1; }
-        body[data-festive] .modal-pkg-summary { background: rgba(220, 38, 38, 0.14); border-color: rgba(245, 158, 11, 0.4); }
-        body[data-festive] .modal-pkg-label { color: #FDE68A; }
-        body[data-festive] .modal-pkg-name { color: #FFFFFF; }
-        body[data-festive] .modal-pkg-price { color: #FACC15; }
-        body[data-festive] .field-label { color: #CBD5E1; }
-        body[data-festive] .input-group input { background: #1E293B; border-color: #334155; color: #FFFFFF; }
-        body[data-festive] .btn-primary {
-            background: linear-gradient(90deg, #DC2626 0%, #059669 100%);
-            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
-        }
-        body[data-festive] .btn-dark { background: #059669; color: #FFFFFF; }
-        body[data-festive] .voucher-section { margin-top: 0; padding-top: 4px; border-top: none; }
-        body[data-festive] .support-strip { background: #1E293B; border-color: #334155; color: #CBD5E1; }
-        body[data-festive] .support-call-link { color: #34D399; }
-        body[data-festive] .platform-footer { color: #94A3B8; }
-        body[data-festive] .platform-footer strong { color: #34D399; }
+        body[data-theme="dark_cyber"][data-festive] .modal-pkg-label { color: #FDE68A; }
+        body[data-theme="dark_cyber"][data-festive] .modal-pkg-price { color: #FACC15; }
+        body[data-theme="dark_cyber"][data-festive] .btn-dark { background: #059669; }
+        body[data-theme="dark_cyber"][data-festive] .support-call-link { color: #34D399; }
+        body[data-theme="dark_cyber"][data-festive] .platform-footer strong { color: #34D399; }
 
         /* TOAST & CELEBRATORY FESTIVE TOAST */
         .toast {
@@ -1024,25 +1127,41 @@
         @media (max-width: 440px) {
             body { padding: 12px 12px 24px; justify-content: flex-start; }
             .portal-card-body { padding: 18px 14px 20px; }
-            body[data-festive] { padding: 10px 12px 18px; }
-            body[data-festive] .festive-banner { margin-bottom: 10px; padding: 8px 12px; font-size: 0.72rem; line-height: 1.3; }
-            body[data-festive] .portal-card-body { padding: 14px 12px 14px; }
-            body[data-festive] .mode-tabs { margin-bottom: 12px; }
-            body[data-festive] .mode-tab { padding: 8px 8px; font-size: 0.78rem; }
-            body[data-festive] .section-heading { margin-bottom: 10px; font-size: 0.9rem; }
-            body[data-festive] .package-grid { gap: 11px 9px; margin-bottom: 4px; }
-            body[data-festive] .pkg-btn { padding: 13px 11px 11px; min-height: 74px; gap: 3px; margin-top: 4px; }
-            body[data-festive] .pkg-name { font-size: 0.8rem; }
-            body[data-festive] .pkg-price { font-size: 0.98rem; }
-            body[data-festive] .support-strip { margin-top: 12px; padding: 9px 11px; }
-            body[data-festive] .platform-footer { margin-top: 12px; }
+            body[data-festive] { padding: 8px 12px 14px; }
+            body[data-festive] .festive-banner { margin-bottom: 7px; padding: 6px 12px; font-size: 0.7rem; }
+            body[data-festive] .preview-banner { margin-bottom: 7px; padding: 6px 10px; font-size: 0.7rem; }
+            body[data-festive] .portal-hero { padding: 2px 4px 8px; gap: 7px; }
+            body[data-festive] #portalWelcomeTitle { font-size: 0.98rem; }
+            body[data-festive] .portal-card-body { padding: 12px 11px 12px; }
+            body[data-festive] .mode-tabs { margin-bottom: 10px; padding: 3px; }
+            body[data-festive] .mode-tab { padding: 7px 8px; font-size: 0.76rem; }
+            body[data-festive] .section-heading { margin-bottom: 8px; font-size: 0.88rem; }
+            body[data-theme="modern_grid"][data-festive] .package-grid,
+            body[data-theme="dark_cyber"][data-festive] .package-grid { gap: 10px 8px; margin-bottom: 4px; }
+            body[data-theme="modern_grid"][data-festive] .pkg-btn,
+            body[data-theme="dark_cyber"][data-festive] .pkg-btn { padding: 11px 10px 9px; min-height: 66px; gap: 2px; margin-top: 4px; }
+            body[data-theme="classic"][data-festive] .package-grid { gap: 9px; margin-bottom: 8px; }
+            body[data-theme="classic"][data-festive] .pkg-btn { padding: 11px 13px; }
+            body[data-festive] .pkg-name { font-size: 0.78rem; line-height: 1.2; }
+            body[data-festive] .pkg-price { font-size: 0.95rem; }
+            body[data-festive] .promo-pill, body[data-festive] .popular-badge { font-size: 0.6rem; padding: 2px 7px; }
+            body[data-festive] .support-strip { margin-top: 10px; padding: 8px 10px; font-size: 0.75rem; }
+            body[data-festive] .platform-footer { margin-top: 10px; font-size: 0.72rem; }
         }
     </style>
 </head>
 <body data-theme="classic">
 
     <!-- FESTIVE TOP ANNOUNCEMENT BANNER -->
-    <div class="festive-banner" id="festiveBannerBar">🎄 HOLIDAY SPECIAL: Festive Wi-Fi Deals &amp; Bonus Hours! 🎁</div>
+    <div class="festive-banner" id="festiveBannerBar">
+        <span class="festive-banner-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        </span>
+        <span class="festive-banner-text">HOLIDAY SPECIAL: Festive Wi-Fi Deals &amp; Bonus Hours!</span>
+        <span class="festive-banner-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+        </span>
+    </div>
 
     <main class="portal-shell">
         <div class="preview-banner" id="previewBanner">Live Preview Mode — Displaying your real branding &amp; packages</div>
@@ -1089,7 +1208,12 @@
                 <div id="buyPlanView">
                     <div class="section-heading">
                         <span>Choose Your Package</span>
-                        <span class="secure-pill">● Secure Payment</span>
+                        <span class="secure-pill">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+                            </svg>
+                            <span>Secure Payment</span>
+                        </span>
                     </div>
                     <div class="package-grid" id="packagesContainer">
                         <div class="pkg-loader-wrap" aria-live="polite" aria-label="Loading packages">
@@ -1282,7 +1406,7 @@
                     const pkgBtn = e.target.closest('.pkg-btn');
                     if (!pkgBtn) return;
 
-                    if (document.body.dataset.theme === 'classic' && !document.body.dataset.festive && voucherSection && voucherSection.classList.contains('open')) {
+                    if (document.body.dataset.theme === 'classic' && voucherSection && voucherSection.classList.contains('open')) {
                         voucherSection.classList.remove('open');
                         if (toggleVoucherBtn) toggleVoucherBtn.innerHTML = 'Voucher &rarr;';
                     }

@@ -49,7 +49,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
     const tenantId = urlParams.get('tenant_id');
     const routerId = (urlParams.get('router_id') || '').trim();
-    const routerIdentity = (urlParams.get('router_identity') || '').trim();
+    const rawMtikIdent = (window.mTikData && window.mTikData.identity && !window.mTikData.identity.includes('$('))
+        ? window.mTikData.identity.trim()
+        : '';
+    const routerIdentity = (urlParams.get('router_identity') || rawMtikIdent || '').trim();
     const isPreview = urlParams.get('preview') === '1';
     const hasRouterLoginUrl = Boolean(urlParams.get('login_url'));
 
@@ -67,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const STORAGE_VOUCHER_KEY = `isp_voucher_${tenantId}`;
     const AUTO_CONNECT_GUARD_KEY = `isp_autoconnect_ts_${tenantId}`;
-    const CACHE_SETTINGS_KEY = `isp_cache_settings_${tenantId}`;
+    const CACHE_SETTINGS_KEY = `isp_cache_settings_${tenantId}_${routerIdentity || 'default'}`;
     const CACHE_PKGS_KEY = `isp_cache_pkgs_${tenantId}_${routerId || routerIdentity || 'default'}`;
 
     function getCleanMac() {
@@ -289,7 +292,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (welcomeMsg) welcomeMsg.textContent = welcomeText;
         }
 
-        // 5. Saved ISP Support Phone
+        // 5. Saved ISP Support Phone (supports optional per-router override)
         if (supportPhone) {
             const supportBox = document.getElementById('portalSupportBox');
             const supportLink = document.getElementById('portalSupportLink');
@@ -304,7 +307,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadPortalBranding() {
         try {
-            const res = await fetch(`${API_BASE}/settings?tenant_id=${tenantId}`);
+            const settingsParams = new URLSearchParams({ tenant_id: tenantId });
+            if (routerIdentity) settingsParams.set('router_identity', routerIdentity);
+
+            const res = await fetch(`${API_BASE}/settings?${settingsParams.toString()}`);
             if (!res.ok) return false;
 
             const config = await res.json();
@@ -433,7 +439,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     package_id: selectedPackageId,
                     tenant_id: tenantId,
                     mac: routerMac,
-                    ip: routerIp
+                    ip: routerIp,
+                    router_identity: routerIdentity
                 })
             });
 

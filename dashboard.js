@@ -204,26 +204,71 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function drawSparkline(canvasId, dataArray, color) {
+    function hexToRgba(hex, alpha) {
+        const clean = String(hex || '#007BFF').replace('#', '');
+        if (clean.length !== 6) return `rgba(0, 123, 255, ${alpha})`;
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function drawSparkline(canvasId, dataArray, color, trendArray = null) {
         const canvas = document.getElementById(canvasId);
         if (!canvas || !Array.isArray(dataArray) || dataArray.length === 0) return;
 
         if (sparklineInstances[canvasId]) {
             sparklineInstances[canvasId].destroy();
         }
-        
-        sparklineInstances[canvasId] = new Chart(canvas.getContext('2d'), {
+
+        let activeColor = color;
+        if (Array.isArray(trendArray) && trendArray.length >= 2) {
+            const diff = Number(trendArray[trendArray.length - 1] || 0) - Number(trendArray[trendArray.length - 2] || 0);
+            if (diff < 0) activeColor = '#EF4444';
+        }
+
+        const sCtx = canvas.getContext('2d');
+        const fillGrad = sCtx.createLinearGradient(0, 0, 0, canvas.height || 44);
+        fillGrad.addColorStop(0, hexToRgba(activeColor, 0.22));
+        fillGrad.addColorStop(1, hexToRgba(activeColor, 0.0));
+
+        const numericData = dataArray.map(v => Number(v || 0));
+        const maxVal = Math.max(...numericData);
+        const minVal = Math.min(...numericData);
+        const isFlat = maxVal === minVal;
+
+        sparklineInstances[canvasId] = new Chart(sCtx, {
             type: 'line',
             data: {
-                labels: dataArray.map((_, i) => i),
-                datasets: [{ data: dataArray, borderColor: color, borderWidth: 2, pointRadius: 0, tension: 0.4 }]
+                labels: numericData.map((_, i) => i),
+                datasets: [{
+                    data: numericData,
+                    borderColor: activeColor,
+                    backgroundColor: fillGrad,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.45,
+                    pointRadius: numericData.map((_, idx) => (idx === numericData.length - 1 ? 2.5 : 0)),
+                    pointBackgroundColor: activeColor,
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 1.5
+                }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: { padding: { top: 4, bottom: 2, left: 2, right: 4 } },
                 plugins: { legend: { display: false }, tooltip: { enabled: false } },
-                scales: { x: { display: false }, y: { display: false } },
-                animation: false
+                scales: {
+                    x: { display: false },
+                    y: {
+                        display: false,
+                        min: isFlat ? Math.max(0, minVal - 1) : undefined,
+                        max: isFlat ? maxVal + 1 : undefined,
+                        grace: '15%'
+                    }
+                },
+                animation: { duration: 350 }
             }
         });
     }
@@ -291,16 +336,16 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await res.json();
 
             updateKPI("revenue", data.revenue?.trend, true);
-            drawSparkline("spark-revenue", data.revenue?.trend, "#00B37E");
+            drawSparkline("spark-revenue", data.revenue?.sparkline || data.revenue?.trend, "#00B37E", data.revenue?.trend);
 
             updateKPI("customers", data.customers?.trend);
-            drawSparkline("spark-customers", data.customers?.trend, "#007BFF");
+            drawSparkline("spark-customers", data.customers?.sparkline || data.customers?.trend, "#007BFF", data.customers?.trend);
 
             updateKPI("online", data.online?.trend);
-            drawSparkline("spark-online", data.online?.trend, "#8B5CF6");
+            drawSparkline("spark-online", data.online?.sparkline || data.online?.trend, "#8B5CF6", data.online?.trend);
 
             updateKPI("sessions", data.sessions?.trend);
-            drawSparkline("spark-sessions", data.sessions?.trend, "#007BFF");
+            drawSparkline("spark-sessions", data.sessions?.sparkline || data.sessions?.trend, "#007BFF", data.sessions?.trend);
 
             initOrUpdateChart(data.chart?.labels || [], data.chart?.data || []);
             renderTables(data.recent_payments || [], data.packages || []);

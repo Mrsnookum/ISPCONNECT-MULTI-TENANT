@@ -178,6 +178,20 @@
         .btn-danger-outline { background: #FEF2F2; color: #EF4444; border: 1px solid #FECACA; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
         .btn-danger-outline:hover { background: #EF4444; color: #fff; }
 
+        /* COMING SOON CARDS FOR OMADA & RUYI */
+        .coming-soon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+        .coming-soon-card { background: var(--card-bg); border-radius: 12px; border: 1px solid #E2E8F0; padding: 24px; display: flex; gap: 16px; position: relative; overflow: hidden; opacity: 0.9; transition: transform 0.2s, box-shadow 0.2s; }
+        .coming-soon-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .coming-soon-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .cs-omada { background: #EFF6FF; color: #1D4ED8; }
+        .cs-ruijie { background: #FDF2F8; color: #BE185D; }
+        .coming-soon-content { flex: 1; min-width: 0; }
+        .cs-badge { display: inline-block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 99px; background: #F1F5F9; color: var(--text-muted); margin-bottom: 8px; }
+        .cs-badge.blue { background: #DBEAFE; color: #1E40AF; }
+        .cs-badge.pink { background: #FCE7F3; color: #9D174D; }
+        .cs-title { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+        .cs-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; }
+
         @media (max-width: 768px) {
             .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; height: 100dvh; }
             .sidebar.open { left: 0; }
@@ -213,6 +227,7 @@
             #onboarding-wizard-view .card { padding: 20px 14px !important; }
             .manage-form-grid { grid-template-columns: 1fr; }
             .toast-container { left: 14px; right: 14px; bottom: 14px; }
+            .coming-soon-grid { grid-template-columns: 1fr; gap: 14px; }
         }
     </style>
 </head>
@@ -354,6 +369,30 @@
                                 </tr>
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- COMING SOON MULTI-VENDOR CARDS -->
+                <div class="coming-soon-grid">
+                    <div class="coming-soon-card">
+                        <div class="coming-soon-icon cs-omada">
+                            <i data-lucide="layers" width="22"></i>
+                        </div>
+                        <div class="coming-soon-content">
+                            <span class="cs-badge blue">Coming Soon</span>
+                            <h3 class="cs-title">TP-Link Omada SDN Integration</h3>
+                            <p class="cs-desc">Zero-touch captive portal &amp; RADIUS provisioning for Omada Controllers, EAPs, and ER-series gateways. Centralized fiber &amp; Wi-Fi billing.</p>
+                        </div>
+                    </div>
+                    <div class="coming-soon-card">
+                        <div class="coming-soon-icon cs-ruijie">
+                            <i data-lucide="network" width="22"></i>
+                        </div>
+                        <div class="coming-soon-content">
+                            <span class="cs-badge pink">Coming Soon</span>
+                            <h3 class="cs-title">Ruijie Reyee Cloud Integration</h3>
+                            <p class="cs-desc">Automated Hotspot &amp; PPPoE deployment for Reyee routers, cloud access points, and switches. Plug-and-play voucher synchronization.</p>
+                        </div>
                     </div>
                 </div>
             </div>

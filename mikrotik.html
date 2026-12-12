@@ -69,9 +69,15 @@
         .dropdown-item.text-red:hover { background: #FEF2F2; }
         .dropdown-divider { height: 1px; background: #E2E8F0; margin: 4px 0; }
 
-        /* DASHBOARD CONTAINER - Adjusted for layout match */
+        /* DASHBOARD CONTAINER */
         .dashboard-container { padding: 32px; display: flex; flex-direction: column; max-width: 1400px; margin: 0 auto; width: 100%; }
         .card { background: var(--card-bg); border-radius: 12px; border: 1px solid #E2E8F0; box-shadow: var(--shadow-sm); overflow: hidden; min-width: 0; }
+
+        /* SECTION SWITCHER (ROUTERS | LIVE LOGS) */
+        .section-switcher { display: inline-flex; align-items: center; gap: 4px; background: #E2E8F0; padding: 4px; border-radius: 10px; margin-bottom: 20px; align-self: flex-start; }
+        .section-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; white-space: nowrap; }
+        .section-tab-btn:hover { color: var(--text-dark); }
+        .section-tab-btn.active { background: var(--card-bg); color: var(--text-dark); box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
 
         .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; }
         .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
@@ -148,7 +154,7 @@
         /* MANAGE ROUTER MODAL */
         .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); z-index: 9990; display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.active { display: flex; }
-        .manage-modal { background: var(--card-bg); border-radius: 16px; max-width: 520px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; animation: modalIn 0.2s ease; }
+        .manage-modal { background: var(--card-bg); border-radius: 16px; max-width: 560px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; animation: modalIn 0.2s ease; }
         @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         .manage-header { padding: 18px 22px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; }
         .manage-header h2 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -178,6 +184,57 @@
         .btn-danger-outline { background: #FEF2F2; color: #EF4444; border: 1px solid #FECACA; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
         .btn-danger-outline:hover { background: #EF4444; color: #fff; }
 
+        /* CUSTOM DROPDOWN (REPLACES NATIVE SELECT) */
+        .custom-dd { position: relative; min-width: 190px; }
+        .custom-dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: var(--text-dark); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+        .custom-dd-btn:hover { border-color: #CBD5E1; background: #F8FAFC; }
+        .custom-dd.open .custom-dd-btn { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,123,255,0.12); }
+        .custom-dd-btn-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .custom-dd-btn-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .custom-dd-chevron { color: var(--text-muted); transition: transform 0.2s ease; flex-shrink: 0; }
+        .custom-dd.open .custom-dd-chevron { transform: rotate(180deg); color: var(--blue); }
+        .custom-dd-menu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 210px; background: var(--card-bg); border: 1px solid #E2E8F0; border-radius: 10px; box-shadow: 0 12px 28px rgba(15,23,42,0.14); padding: 6px; z-index: 60; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.16s ease; max-height: 260px; overflow-y: auto; }
+        .custom-dd.open .custom-dd-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .custom-dd-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border: none; background: transparent; border-radius: 7px; font-size: 0.82rem; font-weight: 500; color: var(--text-dark); cursor: pointer; text-align: left; transition: background 0.12s; }
+        .custom-dd-item:hover { background: #F1F5F9; }
+        .custom-dd-item.selected { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+        .custom-dd-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .custom-dd-item-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dd-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .dd-dot-online { background: var(--primary); }
+        .dd-dot-offline { background: #EF4444; }
+        .dd-dot-all { background: var(--blue); }
+
+        /* LIVE MIKROTIK DEVICE LOGS DEDICATED VIEW */
+        .logs-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px rgba(0,179,126,0.2); flex-shrink: 0; }
+        .logs-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #E2E8F0; flex-wrap: wrap; background: #fff; }
+        .logs-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 0; }
+        .logs-sev-group { display: flex; align-items: center; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .logs-sev-group::-webkit-scrollbar { display: none; }
+        .log-sev-btn { padding: 7px 13px; border-radius: 99px; border: 1px solid #E2E8F0; background: transparent; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.15s; white-space: nowrap; flex-shrink: 0; }
+        .log-sev-btn:hover { background: #F1F5F9; }
+        .log-sev-btn.active { background: var(--text-dark); color: #fff; border-color: var(--text-dark); }
+        .logs-toolbar-right { display: flex; align-items: center; gap: 8px; }
+        .logs-search-box { display: flex; align-items: center; gap: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 12px; width: 220px; }
+        .logs-search-box input { border: none; outline: none; background: transparent; width: 100%; font-size: 0.8rem; color: var(--text-dark); }
+        .log-feed-list { max-height: calc(100dvh - 300px); min-height: 320px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .log-item { padding: 14px 20px; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 5px; transition: background 0.12s; }
+        .log-item:last-child { border-bottom: none; }
+        .log-item:hover { background: #F8FAFC; }
+        .log-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .log-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .log-router-pill { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--blue-light); color: var(--blue); }
+        .log-sev-pill { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .log-sev-critical, .log-sev-error { background: #FEE2E2; color: #DC2626; }
+        .log-sev-warning { background: #FEF3C7; color: #D97706; }
+        .log-sev-info { background: #E6F7F2; color: #059669; }
+        .log-event-label { font-size: 0.83rem; font-weight: 600; color: var(--text-dark); }
+        .log-time { font-size: 0.72rem; color: var(--text-muted); font-family: monospace; white-space: nowrap; }
+        .log-summary { font-size: 0.81rem; color: var(--text-dark); line-height: 1.42; }
+        .log-raw { font-size: 0.72rem; color: var(--text-muted); font-family: monospace; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 6px 9px; margin-top: 2px; word-break: break-word; }
+        .modal-logs-list { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .modal-log-row { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+
         /* COMING SOON CARDS FOR OMADA & RUYI */
         .coming-soon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
         .coming-soon-card { background: var(--card-bg); border-radius: 12px; border: 1px solid #E2E8F0; padding: 24px; display: flex; gap: 16px; position: relative; overflow: hidden; opacity: 0.9; transition: transform 0.2s, box-shadow 0.2s; }
@@ -199,6 +256,10 @@
             .mobile-toggle { display: block; }
             .dashboard-container { padding: 14px 12px 32px; }
             .profile-info, .header .search-container { display: none; }
+
+            .section-switcher { width: 100%; margin-bottom: 14px; }
+            .section-tab-btn { flex: 1; padding: 9px 12px; font-size: 0.82rem; }
+
             .page-header { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
             .page-header h1 { font-size: 1.3rem; }
             .page-header button { width: 100%; justify-content: center; }
@@ -228,6 +289,15 @@
             .manage-form-grid { grid-template-columns: 1fr; }
             .toast-container { left: 14px; right: 14px; bottom: 14px; }
             .coming-soon-grid { grid-template-columns: 1fr; gap: 14px; }
+
+            .logs-toolbar { padding: 12px 14px; flex-direction: column; align-items: stretch; gap: 10px; }
+            .logs-toolbar-left { flex-direction: column; align-items: stretch; gap: 10px; }
+            .custom-dd { width: 100%; min-width: 0; }
+            .custom-dd-menu { width: 100%; }
+            .logs-toolbar-right { width: 100%; }
+            .logs-search-box { flex: 1; width: auto; }
+            .log-feed-list { max-height: calc(100dvh - 340px); }
+            .log-item { padding: 12px 14px; }
         }
     </style>
 </head>
@@ -299,6 +369,16 @@
         </header>
 
         <div class="dashboard-container">
+
+            <!-- SECTION SWITCHER (ROUTERS | LIVE LOGS) -->
+            <div class="section-switcher" id="mikrotikSectionSwitcher">
+                <button type="button" class="section-tab-btn active" data-section="routers">
+                    <i data-lucide="hard-drive" width="15"></i> Routers
+                </button>
+                <button type="button" class="section-tab-btn" data-section="logs">
+                    <span class="logs-live-dot"></span> Live Logs
+                </button>
+            </div>
             
             <!-- VIEW 1: ROUTERS DASHBOARD -->
             <div id="routers-dashboard-view">
@@ -392,6 +472,61 @@
                             <span class="cs-badge pink">Coming Soon</span>
                             <h3 class="cs-title">Ruijie Reyee Cloud Integration</h3>
                             <p class="cs-desc">Automated Hotspot &amp; PPPoE deployment for Reyee routers, cloud access points, and switches. Plug-and-play voucher synchronization.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 1B: DEDICATED LIVE LOGS VIEW -->
+            <div id="logs-dedicated-view" style="display: none;">
+                <div class="page-header">
+                    <div>
+                        <h1 style="display: flex; align-items: center; gap: 10px;">
+                            Live Device Logs.
+                            <span id="fleetLogsCount" style="font-size: 0.74rem; font-weight: 600; color: var(--text-muted); background: #E2E8F0; padding: 3px 10px; border-radius: 99px;">0 events</span>
+                        </h1>
+                        <p>Real-time WireGuard syslog events strictly isolated to your MikroTik routers.</p>
+                    </div>
+                    <button type="button" class="btn-secondary" id="btnRefreshFleetLogs" style="display: inline-flex; align-items: center; gap: 8px;">
+                        <i data-lucide="refresh-cw" width="15"></i> Refresh Logs
+                    </button>
+                </div>
+
+                <div class="card" style="overflow: visible;">
+                    <div class="logs-toolbar">
+                        <div class="logs-toolbar-left">
+                            <!-- Custom Router Dropdown -->
+                            <div class="custom-dd" id="routerDropdown">
+                                <button type="button" class="custom-dd-btn" id="routerDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                                    <span class="custom-dd-btn-left">
+                                        <span class="dd-status-dot dd-dot-all" id="routerDropdownDot"></span>
+                                        <span id="routerDropdownLabel">All Routers</span>
+                                    </span>
+                                    <i data-lucide="chevron-down" width="15" class="custom-dd-chevron"></i>
+                                </button>
+                                <div class="custom-dd-menu" id="routerDropdownMenu" role="listbox"></div>
+                            </div>
+
+                            <!-- Severity Filter Pills -->
+                            <div class="logs-sev-group">
+                                <button type="button" class="log-sev-btn active" data-severity="all">All</button>
+                                <button type="button" class="log-sev-btn" data-severity="error">Errors</button>
+                                <button type="button" class="log-sev-btn" data-severity="warning">Warnings</button>
+                                <button type="button" class="log-sev-btn" data-severity="auth">Auth</button>
+                            </div>
+                        </div>
+
+                        <div class="logs-toolbar-right">
+                            <div class="logs-search-box">
+                                <i data-lucide="search" width="14" color="#94A3B8"></i>
+                                <input type="text" id="searchLogsInput" placeholder="Search IP, MAC, event..." autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="log-feed-list" id="fleetLogsList">
+                        <div style="text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 0.85rem;">
+                            Loading live router logs...
                         </div>
                     </div>
                 </div>
@@ -560,6 +695,34 @@
                         <button type="button" class="btn-copy" id="btnCopyHealthScript" style="padding:6px;" title="Copy Health Script">
                             <i data-lucide="copy" width="15"></i>
                         </button>
+                    </div>
+                </div>
+
+                <!-- Live Device Logs (Per-Router) -->
+                <div class="winbox-card">
+                    <div class="winbox-top">
+                        <div>
+                            <div style="font-size:0.88rem;font-weight:700;">Live Device Logs</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">Recent events strictly from this router over WireGuard.</div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-shrink:0;">
+                            <button type="button" class="btn-secondary" id="btnGenerateSyslogScript" style="padding:7px 10px;font-size:0.73rem;white-space:nowrap;">Enable Logs</button>
+                            <button type="button" class="btn-secondary" id="btnRefreshModalLogs" style="padding:7px 9px;font-size:0.73rem;" title="Refresh Logs">
+                                <i data-lucide="refresh-cw" width="13"></i>
+                            </button>
+                            <button type="button" class="btn-secondary" id="btnClearModalLogs" style="padding:7px 9px;font-size:0.73rem;color:#EF4444;" title="Clear Logs">
+                                <i data-lucide="trash-2" width="13"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="winbox-addr-row" id="syslogScriptBox" style="display:none;align-items:flex-start;">
+                        <span id="syslogScriptText" style="word-break:break-all;font-size:0.73rem;line-height:1.45;"></span>
+                        <button type="button" class="btn-copy" id="btnCopySyslogScript" style="padding:6px;" title="Copy Syslog Script">
+                            <i data-lucide="copy" width="15"></i>
+                        </button>
+                    </div>
+                    <div class="modal-logs-list" id="m-router-logs-list">
+                        <div style="font-size:0.78rem;color:var(--text-muted);text-align:center;padding:12px 0;">Loading logs...</div>
                     </div>
                 </div>
 

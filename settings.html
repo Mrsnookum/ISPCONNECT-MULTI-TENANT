@@ -76,6 +76,91 @@
 
         .tab-pill { margin-left: auto; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: #F1F5F9; color: var(--text-muted); text-transform: uppercase; }
         .tab-pill.on { background: #FEE2E2; color: #DC2626; }
+        .tab-pill.connected { background: #DCFCE7; color: #15803D; }
+
+        /* TELEGRAM ALERTS TAB */
+        .tg-status-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tg-status-card.connected {
+            background: #F0FDF9;
+            border-color: #A7F3D0;
+        }
+        .tg-status-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .tg-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #E0F2FE;
+            color: #0284C7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .tg-status-card.connected .tg-icon-box { background: #DCFCE7; color: #059669; }
+        .tg-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 99px;
+            background: #E2E8F0;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+        .tg-badge.connected { background: #DCFCE7; color: #15803D; }
+        .tg-title { font-size: 0.94rem; font-weight: 700; color: var(--text-dark); }
+        .tg-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+        .tg-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tg-toggle-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .tg-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #FFFFFF;
+        }
+        .tg-toggle-row h4 { font-size: 0.86rem; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+        .tg-toggle-row p { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
+        .tg-fallback-note {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            color: #1E40AF;
+            font-size: 0.78rem;
+            margin-bottom: 20px;
+        }
+        .tg-commands-box {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            background: #F8FAFC;
+            margin-top: 20px;
+        }
+        .tg-commands-box h4 { font-size: 0.8rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .tg-cmd-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .tg-cmd-item { background: #FFFFFF; border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 0.76rem; color: var(--text-muted); }
+        .tg-cmd-item code { display: inline-block; font-family: monospace; font-weight: 700; color: var(--blue); margin-right: 6px; }
+        @media (max-width: 640px) { .tg-cmd-list { grid-template-columns: 1fr; } }
 
         .tab-content-container { width: 100%; min-width: 0; background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 24px; }
         .tab-pane { display: none; animation: fadeIn 0.2s ease; }
@@ -396,6 +481,7 @@
                 <div class="tabs-sidebar">
                     <button class="tab-btn active" data-target="tab-branding"><i data-lucide="palette" width="16"></i> Portal Branding</button>
                     <button class="tab-btn" data-target="tab-festive"><i data-lucide="sparkles" width="16"></i> Festive &amp; Offers <span class="tab-pill" id="festiveNavPill">OFF</span></button>
+                    <button class="tab-btn" data-target="tab-telegram"><i data-lucide="send" width="16"></i> Telegram Alerts <span class="tab-pill" id="telegramNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-payhero"><i data-lucide="credit-card" width="16"></i> PayHero (M-Pesa)</button>
                     <button class="tab-btn" data-target="tab-business"><i data-lucide="building" width="16"></i> Business Profile</button>
                     <button class="tab-btn" data-target="tab-security"><i data-lucide="shield" width="16"></i> Security</button>
@@ -598,6 +684,84 @@
                                 <button type="button" class="btn-festive-preview" id="btnPreviewFestive"><i data-lucide="sparkles" width="16"></i> Preview Festive Portal</button>
                             </div>
                         </form>
+                    </div>
+
+                    <!-- TELEGRAM ALERTS TAB -->
+                    <div class="tab-pane" id="tab-telegram">
+                        <div class="pane-header">
+                            <div>
+                                <h2>Telegram Ops Alerts</h2>
+                                <p>Receive instant router offline/online alerts with affected customer counts and a 12:00 AM EAT daily revenue summary at zero SMS cost.</p>
+                            </div>
+                        </div>
+
+                        <div class="tg-status-card" id="tgStatusCard">
+                            <div class="tg-status-left">
+                                <div class="tg-icon-box"><i data-lucide="send" width="20"></i></div>
+                                <div>
+                                    <span class="tg-badge" id="tgStatusBadge">Not Connected</span>
+                                    <div class="tg-title" id="tgStatusTitle">@ISPConnectAlertsBot</div>
+                                    <div class="tg-sub" id="tgStatusSub">Click Connect Telegram and tap Start in the bot to link your workspace.</div>
+                                </div>
+                            </div>
+                            <div class="tg-actions">
+                                <button type="button" class="btn-primary" id="btnConnectTelegram"><i data-lucide="link" width="15"></i> Connect Telegram</button>
+                                <button type="button" class="btn-outline" id="btnTestTelegram" style="display:none;"><i data-lucide="bell-ring" width="15"></i> Send Test Alert</button>
+                                <button type="button" class="btn-outline" id="btnDisconnectTelegram" style="display:none; color:#DC2626; border-color:#FECACA;"><i data-lucide="unlink" width="15"></i> Disconnect</button>
+                            </div>
+                        </div>
+
+                        <div class="tg-fallback-note">
+                            <i data-lucide="info" width="16" style="flex-shrink:0;"></i>
+                            <span>When Telegram is connected, router outage alerts stop using your TalkSasa SMS balance. If Telegram is disconnected or blocked, alerts automatically fall back to SMS.</span>
+                        </div>
+
+                        <form id="formTelegram">
+                            <div class="tg-toggle-list">
+                                <div class="tg-toggle-row">
+                                    <div>
+                                        <h4>Router Offline Alerts (with Affected Users)</h4>
+                                        <p>Instant alert whenever a MikroTik drops, showing how many active customers were connected.</p>
+                                    </div>
+                                    <label class="switch-toggle">
+                                        <input type="checkbox" id="tgNotifyOffline" checked>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="tg-toggle-row">
+                                    <div>
+                                        <h4>Router Back Online Recovery Alerts</h4>
+                                        <p>Notifies you the moment a router reconnects, including total downtime duration for customer compensation.</p>
+                                    </div>
+                                    <label class="switch-toggle">
+                                        <input type="checkbox" id="tgNotifyOnline" checked>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="tg-toggle-row">
+                                    <div>
+                                        <h4>12:00 AM EAT Daily Revenue Summary</h4>
+                                        <p>Automated midnight digest of the full day's M-Pesa collections, completed payments, and router health.</p>
+                                    </div>
+                                    <label class="switch-toggle">
+                                        <input type="checkbox" id="tgNotifyDaily" checked>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnSaveTelegram"><i data-lucide="save" width="16"></i> Save Alert Preferences</button>
+                        </form>
+
+                        <div class="tg-commands-box">
+                            <h4><i data-lucide="terminal" width="14"></i> Quick Bot Commands</h4>
+                            <div class="tg-cmd-list">
+                                <div class="tg-cmd-item"><code>/today</code> Check live today's M-Pesa revenue &amp; sales</div>
+                                <div class="tg-cmd-item"><code>/routers</code> View online/offline status &amp; CPU of all routers</div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- PAYHERO TAB -->

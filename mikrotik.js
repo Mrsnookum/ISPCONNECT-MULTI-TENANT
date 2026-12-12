@@ -100,6 +100,73 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 3000);
     }
 
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatLogTime(isoStr) {
+        if (!isoStr) return '--';
+        try {
+            return new Date(isoStr).toLocaleString('en-KE', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+        } catch {
+            return isoStr;
+        }
+    }
+
+    // --- SECTION SWITCHER (ROUTERS | LIVE LOGS) ---
+    let currentSection = 'routers';
+    const sectionSwitcher = document.getElementById('mikrotikSectionSwitcher');
+    const dashboardView = document.getElementById('routers-dashboard-view');
+    const logsDedicatedView = document.getElementById('logs-dedicated-view');
+    const wizardView = document.getElementById('onboarding-wizard-view');
+
+    function switchSection(section, updateHash = true) {
+        currentSection = section === 'logs' ? 'logs' : 'routers';
+
+        if (wizardView) wizardView.style.display = 'none';
+        if (sectionSwitcher) sectionSwitcher.style.display = 'inline-flex';
+        if (dashboardView) dashboardView.style.display = currentSection === 'routers' ? 'block' : 'none';
+        if (logsDedicatedView) logsDedicatedView.style.display = currentSection === 'logs' ? 'block' : 'none';
+
+        document.querySelectorAll('.section-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.section === currentSection);
+        });
+
+        if (updateHash) {
+            const targetHash = currentSection === 'logs' ? '#logs' : '';
+            if (window.location.hash !== targetHash) {
+                history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
+            }
+        }
+
+        if (currentSection === 'logs') {
+            loadFleetLogs(false);
+        }
+    }
+
+    document.querySelectorAll('.section-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchSection(btn.dataset.section, true);
+        });
+    });
+
+    window.addEventListener('hashchange', () => {
+        const wantLogs = window.location.hash === '#logs';
+        switchSection(wantLogs ? 'logs' : 'routers', false);
+    });
+
     // --- ROUTER QUOTA STRIP & EXTRA-ROUTER NOTICE ---
     function renderRouterQuotaStrip(totalCount) {
         const anchor = document.querySelector('.filter-tabs') || document.querySelector('#routers-dashboard-view table');
@@ -211,6 +278,251 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
+    // --- LIVE MIKROTIK DEVICE LOGS & CUSTOM DROPDOWN LOGIC ---
+    let activeLogRouterId = 'all';
+    let activeLogSeverity = 'all';
+    let cachedFleetLogs = [];
+    let clearLogsConfirmArmed = false;
+
+    const routerDropdown = document.getElementById('routerDropdown');
+    const routerDropdownBtn = document.getElementById('routerDropdownBtn');
+    const routerDropdownMenu = document.getElementById('routerDropdownMenu');
+    const routerDropdownLabel = document.getElementById('routerDropdownLabel');
+    const routerDropdownDot = document.getElementById('routerDropdownDot');
+
+    function closeRouterDropdown() {
+        if (!routerDropdown) return;
+        routerDropdown.classList.remove('open');
+        if (routerDropdownBtn) routerDropdownBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (routerDropdownBtn && routerDropdown) {
+        routerDropdownBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = routerDropdown.classList.toggle('open');
+            routerDropdownBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', (e) => {
+            if (!routerDropdown.contains(e.target)) closeRouterDropdown();
+        });
+    }
+
+    function updateDropdownTriggerUI() {
+        if (!routerDropdownLabel || !routerDropdownDot) return;
+        if (activeLogRouterId === 'all') {
+            routerDropdownLabel.textContent = 'All Routers';
+            routerDropdownDot.className = 'dd-status-dot dd-dot-all';
+            return;
+        }
+        const match = allRouters.find(r => String(r.id) === String(activeLogRouterId));
+        if (match) {
+            routerDropdownLabel.textContent = match.name || match.identity || 'Router';
+            routerDropdownDot.className = `dd-status-dot ${match.status === 'Online' ? 'dd-dot-online' : 'dd-dot-offline'}`;
+        } else {
+            activeLogRouterId = 'all';
+            routerDropdownLabel.textContent = 'All Routers';
+            routerDropdownDot.className = 'dd-status-dot dd-dot-all';
+        }
+    }
+
+    function populateLogRouterFilter(routers) {
+        if (!routerDropdownMenu) return;
+
+        const stillExists = activeLogRouterId === 'all' || (routers || []).some(r => String(r.id) === String(activeLogRouterId));
+        if (!stillExists) activeLogRouterId = 'all';
+
+        const items = [
+            { id: 'all', label: 'All Routers', dotClass: 'dd-dot-all' },
+            ...(routers || []).map(r => ({
+                id: String(r.id),
+                label: r.name || r.identity || 'Router',
+                dotClass: r.status === 'Online' ? 'dd-dot-online' : 'dd-dot-offline'
+            }))
+        ];
+
+        routerDropdownMenu.innerHTML = items.map(item => {
+            const isSelected = String(activeLogRouterId) === item.id;
+            return `
+                <button type="button" class="custom-dd-item${isSelected ? ' selected' : ''}" data-value="${escapeHtml(item.id)}" role="option" aria-selected="${isSelected}">
+                    <span class="custom-dd-item-left">
+                        <span class="dd-status-dot ${item.dotClass}"></span>
+                        <span>${escapeHtml(item.label)}</span>
+                    </span>
+                    ${isSelected ? '<i data-lucide="check" width="14"></i>' : ''}
+                </button>
+            `;
+        }).join('');
+
+        routerDropdownMenu.querySelectorAll('.custom-dd-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeLogRouterId = btn.dataset.value || 'all';
+                populateLogRouterFilter(allRouters);
+                closeRouterDropdown();
+                loadFleetLogs(false);
+            });
+        });
+
+        updateDropdownTriggerUI();
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: routerDropdownMenu });
+    }
+
+    function renderFleetLogsList() {
+        const listEl = document.getElementById('fleetLogsList');
+        const countEl = document.getElementById('fleetLogsCount');
+        const searchVal = (document.getElementById('searchLogsInput')?.value || '').trim().toLowerCase();
+        if (!listEl) return;
+
+        const filtered = searchVal
+            ? cachedFleetLogs.filter(log => {
+                const hay = `${log.router_name || ''} ${log.router_identity || ''} ${log.event_label || ''} ${log.summary || ''} ${log.raw_message || ''} ${log.severity || ''}`.toLowerCase();
+                return hay.includes(searchVal);
+            })
+            : cachedFleetLogs;
+
+        if (countEl) {
+            countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'event' : 'events'}`;
+        }
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `
+                <div style="text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 0.85rem;">
+                    ${searchVal
+                        ? `No logs matching "<strong>${escapeHtml(searchVal)}</strong>".`
+                        : 'No router logs yet for this filter. Open <strong>Manage</strong> on any router and click <strong>Enable Logs</strong> to start streaming live events.'}
+                </div>`;
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(log => {
+            const sev = (log.severity || 'info').toLowerCase();
+            const sevClass = ['critical', 'error', 'warning', 'info'].includes(sev) ? `log-sev-${sev}` : 'log-sev-info';
+            const routerName = escapeHtml(log.router_name || log.router_identity || 'Router');
+            const eventLabel = escapeHtml(log.event_label || 'System Event');
+            const summary = escapeHtml(log.summary || '');
+            const rawMsg = escapeHtml(log.raw_message || '');
+            const showRaw = rawMsg && rawMsg !== summary;
+
+            return `
+                <div class="log-item">
+                    <div class="log-item-top">
+                        <div class="log-badges">
+                            <span class="log-router-pill">${routerName}</span>
+                            <span class="log-sev-pill ${sevClass}">${escapeHtml(sev)}</span>
+                            <span class="log-event-label">${eventLabel}</span>
+                        </div>
+                        <span class="log-time">${escapeHtml(formatLogTime(log.created_at))}</span>
+                    </div>
+                    ${summary ? `<div class="log-summary">${summary}</div>` : ''}
+                    ${showRaw ? `<div class="log-raw">${rawMsg}</div>` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function loadFleetLogs(silent = false) {
+        const listEl = document.getElementById('fleetLogsList');
+        if (!listEl) return;
+
+        if (!silent) {
+            listEl.innerHTML = `<div style="text-align: center; padding: 44px 20px; color: var(--text-muted); font-size: 0.85rem;">Loading live router logs...</div>`;
+        }
+
+        try {
+            const params = new URLSearchParams({ limit: '100' });
+            if (activeLogRouterId && activeLogRouterId !== 'all') params.set('router_id', activeLogRouterId);
+            if (activeLogSeverity && activeLogSeverity !== 'all') params.set('severity', activeLogSeverity);
+
+            const res = await fetch(`${API_BASE}/api/provision/logs?${params.toString()}`, {
+                headers: {
+                    "Authorization": `Bearer ${ispToken}`,
+                    "ngrok-skip-browser-warning": "true"
+                }
+            });
+            if (checkAuthError(res)) return;
+            const result = await res.json();
+            if (!res.ok || result.status !== 'success') {
+                throw new Error(result.detail || 'Failed to load router logs');
+            }
+
+            cachedFleetLogs = result.data || [];
+            renderFleetLogsList();
+        } catch (err) {
+            if (!silent) {
+                listEl.innerHTML = `<div style="text-align: center; padding: 44px 20px; color: #EF4444; font-size: 0.85rem;">Could not load live logs.</div>`;
+            }
+            console.error("Failed to load fleet logs:", err);
+        }
+    }
+
+    async function loadModalRouterLogs(routerId) {
+        const listEl = document.getElementById('m-router-logs-list');
+        if (!listEl || !routerId) return;
+
+        listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);text-align:center;padding:12px 0;">Loading logs...</div>`;
+        try {
+            const res = await fetch(`${API_BASE}/api/provision/logs?router_id=${encodeURIComponent(routerId)}&limit=30`, {
+                headers: {
+                    "Authorization": `Bearer ${ispToken}`,
+                    "ngrok-skip-browser-warning": "true"
+                }
+            });
+            if (checkAuthError(res)) return;
+            const result = await res.json();
+            if (!res.ok || result.status !== 'success') {
+                throw new Error(result.detail || 'Failed to load router logs');
+            }
+
+            const logs = result.data || [];
+            if (logs.length === 0) {
+                listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);text-align:center;padding:14px 8px;">No logs received from this router yet. Click <strong>Enable Logs</strong> above and paste the command in WinBox Terminal.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = logs.map(log => {
+                const sev = (log.severity || 'info').toLowerCase();
+                const sevClass = ['critical', 'error', 'warning', 'info'].includes(sev) ? `log-sev-${sev}` : 'log-sev-info';
+                const eventLabel = escapeHtml(log.event_label || 'System Event');
+                const summary = escapeHtml(log.summary || '');
+                const rawMsg = escapeHtml(log.raw_message || '');
+                const showRaw = rawMsg && rawMsg !== summary;
+
+                return `
+                    <div class="modal-log-row">
+                        <div class="log-item-top">
+                            <div class="log-badges">
+                                <span class="log-sev-pill ${sevClass}">${escapeHtml(sev)}</span>
+                                <span class="log-event-label" style="font-size:0.78rem;">${eventLabel}</span>
+                            </div>
+                            <span class="log-time" style="font-size:0.68rem;">${escapeHtml(formatLogTime(log.created_at))}</span>
+                        </div>
+                        ${summary ? `<div class="log-summary" style="font-size:0.76rem;">${summary}</div>` : ''}
+                        ${showRaw ? `<div class="log-raw" style="font-size:0.69rem;">${rawMsg}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            listEl.innerHTML = `<div style="font-size:0.78rem;color:#EF4444;text-align:center;padding:12px 0;">Failed to load logs.</div>`;
+            console.error("Failed to load modal router logs:", err);
+        }
+    }
+
+    document.querySelectorAll('.log-sev-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.log-sev-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeLogSeverity = btn.dataset.severity || 'all';
+            loadFleetLogs(false);
+        });
+    });
+
+    document.getElementById('searchLogsInput')?.addEventListener('input', () => {
+        renderFleetLogsList();
+    });
+
+    document.getElementById('btnRefreshFleetLogs')?.addEventListener('click', () => {
+        loadFleetLogs(false);
+    });
+
     // --- DASHBOARD DATA & LIVE FILTERING LOGIC ---
     let allRouters = [];
 
@@ -260,6 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
         activeRouter = allRouters.find(r => r.id === routerId);
         if (!activeRouter) return;
         deleteConfirmArmed = false;
+        clearLogsConfirmArmed = false;
 
         document.getElementById('manageModalTitle').textContent = activeRouter.name || activeRouter.identity;
         const statusEl = document.getElementById('m-status');
@@ -305,6 +618,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const healthScriptBox = document.getElementById('healthScriptBox');
         if (healthScriptBox) healthScriptBox.style.display = 'none';
 
+        const syslogScriptBox = document.getElementById('syslogScriptBox');
+        if (syslogScriptBox) syslogScriptBox.style.display = 'none';
+        const clearLogsBtn = document.getElementById('btnClearModalLogs');
+        if (clearLogsBtn) clearLogsBtn.innerHTML = `<i data-lucide="trash-2" width="13"></i>`;
+
         const toggle = document.getElementById('toggleRemoteWinbox');
         const addrBox = document.getElementById('winboxAddrBox');
         const addrText = document.getElementById('winboxAddrText');
@@ -323,10 +641,82 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById('manageModal').classList.add('active');
         if (typeof lucide !== 'undefined') lucide.createIcons();
+        loadModalRouterLogs(activeRouter.id);
     }
 
     document.getElementById('btnCloseManage')?.addEventListener('click', () => {
         document.getElementById('manageModal').classList.remove('active');
+    });
+
+    document.getElementById('btnGenerateSyslogScript')?.addEventListener('click', async () => {
+        if (!activeRouter) return;
+        const btn = document.getElementById('btnGenerateSyslogScript');
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+            const res = await fetch(`${API_BASE}/api/provision/routers/${activeRouter.id}/syslog-script`, {
+                headers: { 'Authorization': `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Failed to generate syslog script');
+            document.getElementById('syslogScriptText').textContent = data.script;
+            document.getElementById('syslogScriptBox').style.display = 'flex';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            showToast('Syslog command ready — paste in WinBox Terminal');
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Enable Logs';
+        }
+    });
+
+    document.getElementById('btnCopySyslogScript')?.addEventListener('click', () => {
+        const script = document.getElementById('syslogScriptText').textContent;
+        if (!script) return;
+        navigator.clipboard.writeText(script).then(() => showToast('Syslog script copied!'));
+    });
+
+    document.getElementById('btnRefreshModalLogs')?.addEventListener('click', () => {
+        if (!activeRouter) return;
+        loadModalRouterLogs(activeRouter.id);
+    });
+
+    document.getElementById('btnClearModalLogs')?.addEventListener('click', async () => {
+        if (!activeRouter) return;
+        const btn = document.getElementById('btnClearModalLogs');
+        if (!clearLogsConfirmArmed) {
+            clearLogsConfirmArmed = true;
+            btn.textContent = 'Confirm?';
+            setTimeout(() => {
+                if (clearLogsConfirmArmed) {
+                    clearLogsConfirmArmed = false;
+                    btn.innerHTML = `<i data-lucide="trash-2" width="13"></i>`;
+                    if (typeof lucide !== 'undefined') lucide.createIcons({ root: btn });
+                }
+            }, 4000);
+            return;
+        }
+        clearLogsConfirmArmed = false;
+        btn.disabled = true;
+        try {
+            const res = await fetch(`${API_BASE}/api/provision/routers/${activeRouter.id}/logs`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            if (!res.ok) throw new Error('Failed to clear router logs');
+            showToast('Router logs cleared');
+            loadModalRouterLogs(activeRouter.id);
+            if (currentSection === 'logs') loadFleetLogs(true);
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<i data-lucide="trash-2" width="13"></i>`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btn });
+        }
     });
 
     document.getElementById('btnGenerateHealthScript')?.addEventListener('click', async () => {
@@ -540,6 +930,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 renderRouterQuotaStrip(totalCount);
                 updateWizardExtraRouterNotice();
+                populateLogRouterFilter(allRouters);
 
                 const activeTab = document.querySelector('.filter-tabs .filter-btn.active');
                 renderRouters(activeTab ? activeTab.getAttribute('data-filter') : 'All');
@@ -549,15 +940,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // Initialize routers + active section (supports mikrotik.html#logs)
     loadDashboardRouters();
+    if (window.location.hash === '#logs') {
+        switchSection('logs', false);
+    }
+
     setInterval(loadDashboardRouters, 60000);
+    setInterval(() => {
+        if (currentSection === 'logs' && logsDedicatedView && logsDedicatedView.style.display !== 'none') {
+            loadFleetLogs(true);
+        }
+    }, 15000);
 
     // --- WIZARD LOGIC ---
     let activeProvisioningToken = null; 
     let pollingInterval;
 
-    const dashboardView = document.getElementById('routers-dashboard-view');
-    const wizardView = document.getElementById('onboarding-wizard-view');
     const step1 = document.getElementById('wizard-step-1');
     const step2 = document.getElementById('wizard-step-2');
     const step3 = document.getElementById('wizard-step-3');
@@ -572,7 +971,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnLinkMikrotik = document.getElementById('btn-link-mikrotik');
     if (btnLinkMikrotik) {
         btnLinkMikrotik.addEventListener('click', () => {
+            if (sectionSwitcher) sectionSwitcher.style.display = 'none';
             if (dashboardView) dashboardView.style.display = 'none';
+            if (logsDedicatedView) logsDedicatedView.style.display = 'none';
             if (wizardView) wizardView.style.display = 'block';
             resetWizard();
             updateWizardExtraRouterNotice();
@@ -582,8 +983,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCancelOnboarding = document.getElementById('btn-cancel-onboarding');
     if (btnCancelOnboarding) {
         btnCancelOnboarding.addEventListener('click', () => {
-            if (wizardView) wizardView.style.display = 'none';
-            if (dashboardView) dashboardView.style.display = 'block'; 
+            switchSection('routers', true);
             resetWizard();
         });
     }
@@ -684,7 +1084,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- UNIVERSAL COPY BUTTON LOGIC ---
     document.querySelectorAll('.btn-copy').forEach(btn => {
-        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript' || btn.id === 'btnCopyHealthScript') return;
+        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript' || btn.id === 'btnCopyHealthScript' || btn.id === 'btnCopySyslogScript') return;
         btn.removeAttribute('onclick');
         btn.addEventListener('click', () => {
             let textToCopy = "";
@@ -742,9 +1142,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     clearInterval(pollingInterval);
                     showToast("Router successfully provisioned and ready!");
 
-                    if (wizardView) wizardView.style.display = 'none';
-                    if (dashboardView) dashboardView.style.display = 'block';
-
+                    switchSection('routers', true);
                     loadDashboardRouters();
                     resetWizard();
                 }

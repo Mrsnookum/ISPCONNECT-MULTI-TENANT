@@ -125,27 +125,42 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // --- SECTION SWITCHER (ROUTERS | LIVE LOGS) ---
+    function formatKes(val) {
+        const num = Number(val || 0);
+        return `KES ${num.toLocaleString('en-KE', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+    }
+
+    // --- SECTION SWITCHER (ROUTERS | LIVE LOGS | PAYMENT ROUTING) ---
     let currentSection = 'routers';
     const sectionSwitcher = document.getElementById('mikrotikSectionSwitcher');
     const dashboardView = document.getElementById('routers-dashboard-view');
     const logsDedicatedView = document.getElementById('logs-dedicated-view');
+    const paymentsRoutingView = document.getElementById('payments-routing-view');
     const wizardView = document.getElementById('onboarding-wizard-view');
 
+    function parseSectionFromHash() {
+        const h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (h === 'logs') return 'logs';
+        if (h === 'payments' || h === 'payment-routing') return 'payments';
+        return 'routers';
+    }
+
     function switchSection(section, updateHash = true) {
-        currentSection = section === 'logs' ? 'logs' : 'routers';
+        const normalized = section === 'logs' ? 'logs' : (section === 'payments' ? 'payments' : 'routers');
+        currentSection = normalized;
 
         if (wizardView) wizardView.style.display = 'none';
         if (sectionSwitcher) sectionSwitcher.style.display = 'inline-flex';
         if (dashboardView) dashboardView.style.display = currentSection === 'routers' ? 'block' : 'none';
         if (logsDedicatedView) logsDedicatedView.style.display = currentSection === 'logs' ? 'block' : 'none';
+        if (paymentsRoutingView) paymentsRoutingView.style.display = currentSection === 'payments' ? 'block' : 'none';
 
         document.querySelectorAll('.section-tab-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.section === currentSection);
         });
 
         if (updateHash) {
-            const targetHash = currentSection === 'logs' ? '#logs' : '';
+            const targetHash = currentSection === 'logs' ? '#logs' : (currentSection === 'payments' ? '#payments' : '');
             if (window.location.hash !== targetHash) {
                 history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
             }
@@ -153,6 +168,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (currentSection === 'logs') {
             loadFleetLogs(false);
+        } else if (currentSection === 'payments') {
+            loadPaymentRoutingAndRevenue(false);
         }
     }
 
@@ -163,8 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     window.addEventListener('hashchange', () => {
-        const wantLogs = window.location.hash === '#logs';
-        switchSection(wantLogs ? 'logs' : 'routers', false);
+        switchSection(parseSectionFromHash(), false);
     });
 
     // --- ROUTER QUOTA STRIP & EXTRA-ROUTER NOTICE ---
@@ -277,6 +293,253 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         `;
     }
+
+    // --- PER-ROUTER PAYMENT ROUTING & REVENUE LOGIC ---
+    let routerRevenueMap = {};
+
+    function renderPaymentRoutingSection() {
+        const gridEl = document.getElementById('paymentRoutingCards');
+        if (!gridEl) return;
+
+        let totalToday = 0;
+        let totalMonth = 0;
+        let customCount = 0;
+
+        (allRouters || []).forEach(r => {
+            if (r.use_custom_payment) customCount++;
+            const rev = routerRevenueMap[r.identity] || { today_kes: 0, today_tx: 0, month_kes: 0, month_tx: 0 };
+            totalToday += Number(rev.today_kes || 0);
+            totalMonth += Number(rev.month_kes || 0);
+        });
+
+        const todayEl = document.getElementById('pr-total-today');
+        const monthEl = document.getElementById('pr-total-month');
+        const customEl = document.getElementById('pr-custom-count');
+        if (todayEl) todayEl.textContent = formatKes(totalToday);
+        if (monthEl) monthEl.textContent = formatKes(totalMonth);
+        if (customEl) customEl.textContent = String(customCount);
+
+        if (!allRouters || allRouters.length === 0) {
+            gridEl.innerHTML = `
+                <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 44px 20px; color: var(--text-muted); font-size: 0.85rem;">
+                    No routers linked yet. Link a MikroTik first to configure per-router payments or track site revenue.
+                </div>`;
+            return;
+        }
+
+        gridEl.innerHTML = allRouters.map(r => {
+            const rid = escapeHtml(r.id);
+            const rName = escapeHtml(r.name || r.identity || 'Router');
+            const rIdent = escapeHtml(r.identity || '');
+            const isCustom = Boolean(r.use_custom_payment);
+            const chanId = escapeHtml(r.payhero_channel_id || '');
+            const labelVal = escapeHtml(r.payhero_account_label || '');
+            const phoneVal = escapeHtml(r.support_phone || '');
+            const hasKey = Boolean(r.has_custom_payhero_key);
+            const rev = routerRevenueMap[r.identity] || { today_kes: 0, today_tx: 0, month_kes: 0, month_tx: 0 };
+
+            const pillHtml = isCustom
+                ? `<span class="route-pill route-pill-custom"><i data-lucide="check-circle-2" width="12"></i> Custom Channel${chanId ? ` #${chanId}` : ''}</span>`
+                : `<span class="route-pill route-pill-global"><i data-lucide="globe" width="12"></i> Global Fallback</span>`;
+
+            return `
+                <div class="payroute-card" data-router-id="${rid}">
+                    <div class="payroute-card-top">
+                        <div>
+                            <div class="payroute-router-title">${rName}</div>
+                            <div class="payroute-router-sub">Identity: <code>${rIdent}</code> • ${r.status === 'Online' ? '<span style="color:var(--primary);font-weight:600;">Online</span>' : '<span style="color:var(--text-muted);">Offline</span>'}</div>
+                        </div>
+                        ${pillHtml}
+                    </div>
+
+                    <div class="payroute-rev-strip">
+                        <div>
+                            <div class="payroute-rev-label">Today</div>
+                            <div class="payroute-rev-val" style="color:var(--primary);">${formatKes(rev.today_kes)} <span style="font-size:0.72rem;font-weight:500;color:var(--text-muted);">(${rev.today_tx || 0} tx)</span></div>
+                        </div>
+                        <div>
+                            <div class="payroute-rev-label">Last 30 Days</div>
+                            <div class="payroute-rev-val">${formatKes(rev.month_kes)} <span style="font-size:0.72rem;font-weight:500;color:var(--text-muted);">(${rev.month_tx || 0} tx)</span></div>
+                        </div>
+                    </div>
+
+                    <div class="winbox-top" style="padding:2px 0;">
+                        <div>
+                            <div style="font-size:0.84rem;font-weight:700;color:var(--text-dark);">Use Custom PayHero Channel</div>
+                            <div style="font-size:0.73rem;color:var(--text-muted);">Off = silently uses global PayHero settings.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" class="pr-toggle-custom" data-id="${rid}" ${isCustom ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="pr-custom-fields" data-id="${rid}" style="display:${isCustom ? 'grid' : 'none'};grid-template-columns:1fr 1fr;gap:10px;">
+                        <div>
+                            <label class="payroute-field-label">PayHero Channel ID *</label>
+                            <input type="text" inputmode="numeric" class="manage-input pr-channel-id" data-id="${rid}" value="${chanId}" placeholder="e.g. 1420">
+                        </div>
+                        <div>
+                            <label class="payroute-field-label">Account / Partner Label</label>
+                            <input type="text" class="manage-input pr-account-label" data-id="${rid}" value="${labelVal}" placeholder="e.g. Hostel B Till">
+                        </div>
+                        <div style="grid-column:1 / -1;">
+                            <label class="payroute-field-label">PayHero Auth Token / API Key ${hasKey ? '(Saved)' : '*'}</label>
+                            <input type="password" class="manage-input pr-api-key" data-id="${rid}" placeholder="${hasKey ? '•••••••• (leave blank to keep saved key)' : 'Basic ... or Bearer ...'}" autocomplete="new-password">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="payroute-field-label">Site Support Phone (Optional Override)</label>
+                        <input type="tel" class="manage-input pr-support-phone" data-id="${rid}" value="${phoneVal}" placeholder="Blank = uses global ISP support number">
+                    </div>
+
+                    <div class="payroute-actions">
+                        <button type="button" class="payroute-link-btn pr-portal-link-btn" data-id="${rid}">
+                            <i data-lucide="link" width="13"></i> Refresh Portal Link Script
+                        </button>
+                        <button type="button" class="btn-primary pr-save-btn" data-id="${rid}" style="padding:8px 16px;font-size:0.82rem;">
+                            Save Routing
+                        </button>
+                    </div>
+
+                    <div class="winbox-addr-row pr-link-box" data-id="${rid}" style="display:none;align-items:flex-start;">
+                        <span class="pr-link-text" data-id="${rid}" style="word-break:break-all;font-size:0.72rem;line-height:1.45;"></span>
+                        <button type="button" class="btn-copy pr-copy-link-btn" data-id="${rid}" style="padding:6px;" title="Copy Portal Link Script">
+                            <i data-lucide="copy" width="14"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        gridEl.querySelectorAll('.pr-toggle-custom').forEach(chk => {
+            chk.addEventListener('change', (e) => {
+                const id = e.target.dataset.id;
+                const fields = gridEl.querySelector(`.pr-custom-fields[data-id="${CSS.escape(id)}"]`);
+                if (fields) fields.style.display = e.target.checked ? 'grid' : 'none';
+            });
+        });
+
+        gridEl.querySelectorAll('.pr-save-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.id;
+                const card = gridEl.querySelector(`.payroute-card[data-router-id="${CSS.escape(id)}"]`);
+                if (!card) return;
+
+                const useCustom = Boolean(card.querySelector('.pr-toggle-custom')?.checked);
+                const channelId = (card.querySelector('.pr-channel-id')?.value || '').trim();
+                const accountLabel = (card.querySelector('.pr-account-label')?.value || '').trim();
+                const apiKey = (card.querySelector('.pr-api-key')?.value || '').trim();
+                const supportPhone = (card.querySelector('.pr-support-phone')?.value || '').trim();
+
+                if (useCustom && (!channelId || !/^\d+$/.test(channelId))) {
+                    showToast("Enter a valid numeric PayHero Channel ID.", "error");
+                    return;
+                }
+
+                const origText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = 'Saving...';
+
+                try {
+                    const res = await fetch(`${API_BASE}/api/provision/routers/${encodeURIComponent(id)}/payment-routing`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${ispToken}`
+                        },
+                        body: JSON.stringify({
+                            use_custom_payment: useCustom,
+                            payhero_channel_id: channelId || null,
+                            payhero_account_label: accountLabel || null,
+                            payhero_api_key: apiKey || null,
+                            support_phone: supportPhone || null
+                        })
+                    });
+                    if (checkAuthError(res)) return;
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.detail || 'Failed to save payment routing');
+
+                    const idx = allRouters.findIndex(item => String(item.id) === String(id));
+                    if (idx !== -1 && data.data) {
+                        allRouters[idx] = { ...allRouters[idx], ...data.data };
+                    }
+                    showToast("Payment routing updated!");
+                    renderPaymentRoutingSection();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            });
+        });
+
+        gridEl.querySelectorAll('.pr-portal-link-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.id;
+                const card = gridEl.querySelector(`.payroute-card[data-router-id="${CSS.escape(id)}"]`);
+                const box = card?.querySelector('.pr-link-box');
+                const txt = card?.querySelector('.pr-link-text');
+                if (!box || !txt) return;
+
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`${API_BASE}/api/provision/routers/${encodeURIComponent(id)}/portal-link-script`, {
+                        headers: { 'Authorization': `Bearer ${ispToken}` }
+                    });
+                    if (checkAuthError(res)) return;
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.detail || 'Failed to generate portal link script');
+                    txt.textContent = data.script;
+                    box.style.display = 'flex';
+                    if (typeof lucide !== 'undefined') lucide.createIcons({ root: box });
+                    showToast("Portal link command ready — paste in WinBox Terminal");
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+
+        gridEl.querySelectorAll('.pr-copy-link-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.id;
+                const card = gridEl.querySelector(`.payroute-card[data-router-id="${CSS.escape(id)}"]`);
+                const script = card?.querySelector('.pr-link-text')?.textContent || '';
+                if (!script) return;
+                navigator.clipboard.writeText(script).then(() => showToast("Portal link script copied!"));
+            });
+        });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: gridEl });
+    }
+
+    async function loadPaymentRoutingAndRevenue(silent = false) {
+        try {
+            const res = await fetch(`${API_BASE}/api/provision/routers/revenue`, {
+                headers: {
+                    "Authorization": `Bearer ${ispToken}`,
+                    "ngrok-skip-browser-warning": "true"
+                }
+            });
+            if (checkAuthError(res)) return;
+            const result = await res.json();
+            if (res.ok && result.status === 'success') {
+                routerRevenueMap = result.data || {};
+            }
+        } catch (err) {
+            if (!silent) console.error("Failed to load per-router revenue:", err);
+        }
+        renderPaymentRoutingSection();
+    }
+
+    document.getElementById('btnRefreshPaymentRouting')?.addEventListener('click', async () => {
+        await loadDashboardRouters();
+        await loadPaymentRoutingAndRevenue(false);
+    });
 
     // --- LIVE MIKROTIK DEVICE LOGS & CUSTOM DROPDOWN LOGIC ---
     let activeLogRouterId = 'all';
@@ -931,6 +1194,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 renderRouterQuotaStrip(totalCount);
                 updateWizardExtraRouterNotice();
                 populateLogRouterFilter(allRouters);
+                renderPaymentRoutingSection();
 
                 const activeTab = document.querySelector('.filter-tabs .filter-btn.active');
                 renderRouters(activeTab ? activeTab.getAttribute('data-filter') : 'All');
@@ -940,10 +1204,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Initialize routers + active section (supports mikrotik.html#logs)
+    // Initialize routers + active section (supports #logs and #payments)
     loadDashboardRouters();
-    if (window.location.hash === '#logs') {
-        switchSection('logs', false);
+    const initialSection = parseSectionFromHash();
+    if (initialSection !== 'routers') {
+        switchSection(initialSection, false);
     }
 
     setInterval(loadDashboardRouters, 60000);
@@ -974,6 +1239,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (sectionSwitcher) sectionSwitcher.style.display = 'none';
             if (dashboardView) dashboardView.style.display = 'none';
             if (logsDedicatedView) logsDedicatedView.style.display = 'none';
+            if (paymentsRoutingView) paymentsRoutingView.style.display = 'none';
             if (wizardView) wizardView.style.display = 'block';
             resetWizard();
             updateWizardExtraRouterNotice();
@@ -1084,7 +1350,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- UNIVERSAL COPY BUTTON LOGIC ---
     document.querySelectorAll('.btn-copy').forEach(btn => {
-        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript' || btn.id === 'btnCopyHealthScript' || btn.id === 'btnCopySyslogScript') return;
+        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript' || btn.id === 'btnCopyHealthScript' || btn.id === 'btnCopySyslogScript' || btn.classList.contains('pr-copy-link-btn')) return;
         btn.removeAttribute('onclick');
         btn.addEventListener('click', () => {
             let textToCopy = "";

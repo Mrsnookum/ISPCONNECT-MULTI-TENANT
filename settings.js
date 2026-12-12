@@ -587,5 +587,203 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // --- TELEGRAM OPS ALERTS ---
+    const TELEGRAM_API_BASE = 'https://api.ispconnect.co.ke/api/admin/telegram';
+    const telegramNavPill = document.getElementById('telegramNavPill');
+    const tgStatusCard = document.getElementById('tgStatusCard');
+    const tgStatusBadge = document.getElementById('tgStatusBadge');
+    const tgStatusTitle = document.getElementById('tgStatusTitle');
+    const tgStatusSub = document.getElementById('tgStatusSub');
+    const btnConnectTelegram = document.getElementById('btnConnectTelegram');
+    const btnTestTelegram = document.getElementById('btnTestTelegram');
+    const btnDisconnectTelegram = document.getElementById('btnDisconnectTelegram');
+    const tgNotifyOffline = document.getElementById('tgNotifyOffline');
+    const tgNotifyOnline = document.getElementById('tgNotifyOnline');
+    const tgNotifyDaily = document.getElementById('tgNotifyDaily');
+    const formTelegram = document.getElementById('formTelegram');
+    let tgPollTimer = null;
+
+    function renderTelegramStatus(data) {
+        const isConnected = Boolean(data && data.connected);
+        const botHandle = `@${(data && data.bot_username) || 'ISPConnectAlertsBot'}`;
+
+        if (telegramNavPill) {
+            telegramNavPill.textContent = isConnected ? 'ON' : 'OFF';
+            telegramNavPill.classList.toggle('connected', isConnected);
+        }
+        if (tgStatusCard) tgStatusCard.classList.toggle('connected', isConnected);
+        if (tgStatusBadge) {
+            tgStatusBadge.textContent = isConnected ? 'Connected' : 'Not Connected';
+            tgStatusBadge.classList.toggle('connected', isConnected);
+        }
+        if (tgStatusTitle) {
+            tgStatusTitle.textContent = isConnected
+                ? `${botHandle}${data.chat_title ? ' — ' + data.chat_title : ''}`
+                : botHandle;
+        }
+        if (tgStatusSub) {
+            tgStatusSub.textContent = isConnected
+                ? 'Active. Router outage alerts & midnight summaries are routed to Telegram at KES 0.'
+                : 'Click Connect Telegram and tap Start in the bot to link your workspace.';
+        }
+        if (btnConnectTelegram) btnConnectTelegram.style.display = isConnected ? 'none' : 'inline-flex';
+        if (btnTestTelegram) btnTestTelegram.style.display = isConnected ? 'inline-flex' : 'none';
+        if (btnDisconnectTelegram) btnDisconnectTelegram.style.display = isConnected ? 'inline-flex' : 'none';
+
+        if (tgNotifyOffline && data) tgNotifyOffline.checked = data.notify_offline !== false;
+        if (tgNotifyOnline && data) tgNotifyOnline.checked = data.notify_online !== false;
+        if (tgNotifyDaily && data) tgNotifyDaily.checked = data.notify_daily !== false;
+    }
+
+    async function loadTelegramStatus() {
+        try {
+            const res = await fetch(`${TELEGRAM_API_BASE}/status`, {
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return false;
+            if (!res.ok) return false;
+            const data = await res.json();
+            renderTelegramStatus(data);
+            return Boolean(data.connected);
+        } catch (err) {
+            console.error("Failed to load Telegram status", err);
+            return false;
+        }
+    }
+
+    if (btnConnectTelegram) {
+        btnConnectTelegram.addEventListener('click', async () => {
+            const origHtml = btnConnectTelegram.innerHTML;
+            btnConnectTelegram.disabled = true;
+            btnConnectTelegram.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Generating Link...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnConnectTelegram });
+
+            try {
+                const res = await fetch(`${TELEGRAM_API_BASE}/link-token`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Could not generate Telegram link.");
+
+                window.open(data.link_url, '_blank', 'noopener');
+                showToast("Telegram opened! Tap Start in the bot to finish linking.", "success");
+
+                if (tgPollTimer) clearInterval(tgPollTimer);
+                let tries = 0;
+                tgPollTimer = setInterval(async () => {
+                    tries++;
+                    const linked = await loadTelegramStatus();
+                    if (linked) {
+                        clearInterval(tgPollTimer);
+                        tgPollTimer = null;
+                        showToast("Telegram connected successfully!", "success");
+                    } else if (tries >= 30) {
+                        clearInterval(tgPollTimer);
+                        tgPollTimer = null;
+                    }
+                }, 3000);
+            } catch (err) {
+                showToast(err.message || "Failed to start Telegram connection.", "error");
+            } finally {
+                btnConnectTelegram.disabled = false;
+                btnConnectTelegram.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnConnectTelegram });
+            }
+        });
+    }
+
+    if (btnTestTelegram) {
+        btnTestTelegram.addEventListener('click', async () => {
+            const origHtml = btnTestTelegram.innerHTML;
+            btnTestTelegram.disabled = true;
+            btnTestTelegram.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Sending...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnTestTelegram });
+
+            try {
+                const res = await fetch(`${TELEGRAM_API_BASE}/test`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Test alert failed.");
+                showToast(data.message || "Test alert sent!", "success");
+            } catch (err) {
+                showToast(err.message || "Failed to send test alert.", "error");
+                loadTelegramStatus();
+            } finally {
+                btnTestTelegram.disabled = false;
+                btnTestTelegram.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnTestTelegram });
+            }
+        });
+    }
+
+    if (btnDisconnectTelegram) {
+        btnDisconnectTelegram.addEventListener('click', async () => {
+            const origHtml = btnDisconnectTelegram.innerHTML;
+            btnDisconnectTelegram.disabled = true;
+            btnDisconnectTelegram.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Disconnecting...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnDisconnectTelegram });
+
+            try {
+                const res = await fetch(`${TELEGRAM_API_BASE}/disconnect`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Disconnect failed.");
+                showToast(data.message || "Telegram disconnected.", "success");
+                loadTelegramStatus();
+            } catch (err) {
+                showToast(err.message || "Failed to disconnect Telegram.", "error");
+            } finally {
+                btnDisconnectTelegram.disabled = false;
+                btnDisconnectTelegram.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnDisconnectTelegram });
+            }
+        });
+    }
+
+    if (formTelegram) {
+        formTelegram.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveTelegram');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" width="16" class="spin"></i> Saving...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btn });
+
+            try {
+                const res = await fetch(`${TELEGRAM_API_BASE}/preferences`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ispToken}`
+                    },
+                    body: JSON.stringify({
+                        notify_offline: Boolean(tgNotifyOffline.checked),
+                        notify_online: Boolean(tgNotifyOnline.checked),
+                        notify_daily: Boolean(tgNotifyDaily.checked)
+                    })
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Failed to save preferences.");
+                showToast(data.message || "Telegram alert preferences saved.", "success");
+            } catch (err) {
+                showToast(err.message || "Failed to save preferences.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btn });
+            }
+        });
+    }
+
+    loadTelegramStatus();
     loadSettings();
 });

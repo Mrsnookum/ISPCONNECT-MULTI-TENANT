@@ -73,9 +73,10 @@
         .dashboard-container { padding: 32px; display: flex; flex-direction: column; max-width: 1400px; margin: 0 auto; width: 100%; }
         .card { background: var(--card-bg); border-radius: 12px; border: 1px solid #E2E8F0; box-shadow: var(--shadow-sm); overflow: hidden; min-width: 0; }
 
-        /* SECTION SWITCHER (ROUTERS | LIVE LOGS) */
-        .section-switcher { display: inline-flex; align-items: center; gap: 4px; background: #E2E8F0; padding: 4px; border-radius: 10px; margin-bottom: 20px; align-self: flex-start; }
-        .section-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; white-space: nowrap; }
+        /* SECTION SWITCHER (ROUTERS | LIVE LOGS | PAYMENT ROUTING) */
+        .section-switcher { display: inline-flex; align-items: center; gap: 4px; background: #E2E8F0; padding: 4px; border-radius: 10px; margin-bottom: 20px; align-self: flex-start; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .section-switcher::-webkit-scrollbar { display: none; }
+        .section-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 15px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; white-space: nowrap; flex-shrink: 0; }
         .section-tab-btn:hover { color: var(--text-dark); }
         .section-tab-btn.active { background: var(--card-bg); color: var(--text-dark); box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
 
@@ -178,11 +179,30 @@
 
         .winbox-addr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0F172A; color: #10B981; padding: 10px 12px; border-radius: 8px; font-family: monospace; font-size: 0.85rem; }
         .manage-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .manage-input { width: 100%; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 0.85rem; outline: none; }
+        .manage-input { width: 100%; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 0.85rem; outline: none; background: #fff; color: var(--text-dark); }
         .manage-input:focus { border-color: var(--blue); }
         .danger-zone { border-top: 1px solid #FEE2E2; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
         .btn-danger-outline { background: #FEF2F2; color: #EF4444; border: 1px solid #FECACA; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
         .btn-danger-outline:hover { background: #EF4444; color: #fff; }
+
+        /* PER-ROUTER PAYMENT ROUTING & REVENUE SECTION */
+        .payroute-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .payroute-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .payroute-card { background: var(--card-bg); border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-sm); }
+        .payroute-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .payroute-router-title { font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+        .payroute-router-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+        .route-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+        .route-pill-custom { background: var(--primary-light); color: #059669; border: 1px solid rgba(0,179,126,0.28); }
+        .route-pill-global { background: #F1F5F9; color: var(--text-muted); border: 1px solid #E2E8F0; }
+        .payroute-rev-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; }
+        .payroute-rev-label { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.03em; }
+        .payroute-rev-val { font-size: 0.98rem; font-weight: 700; color: var(--text-dark); margin-top: 2px; }
+        .payroute-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .payroute-field-label { display: block; font-size: 0.69rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.03em; }
+        .payroute-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid #F1F5F9; }
+        .payroute-link-btn { background: transparent; border: none; color: var(--blue); font-size: 0.76rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 4px 2px; }
+        .payroute-link-btn:hover { text-decoration: underline; }
 
         /* CUSTOM DROPDOWN (REPLACES NATIVE SELECT) */
         .custom-dd { position: relative; min-width: 190px; }
@@ -258,7 +278,7 @@
             .profile-info, .header .search-container { display: none; }
 
             .section-switcher { width: 100%; margin-bottom: 14px; }
-            .section-tab-btn { flex: 1; padding: 9px 12px; font-size: 0.82rem; }
+            .section-tab-btn { flex: 1; padding: 9px 10px; font-size: 0.78rem; gap: 5px; }
 
             .page-header { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
             .page-header h1 { font-size: 1.3rem; }
@@ -267,6 +287,11 @@
             .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
             .kpi-grid .metric-card { padding: 12px 14px !important; }
             .kpi-val { font-size: 1.35rem; }
+
+            .payroute-summary-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+            .payroute-grid { grid-template-columns: 1fr; gap: 12px; }
+            .payroute-card { padding: 15px; }
+            .payroute-fields { grid-template-columns: 1fr; }
 
             .toolbar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
             .filter-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
@@ -370,13 +395,16 @@
 
         <div class="dashboard-container">
 
-            <!-- SECTION SWITCHER (ROUTERS | LIVE LOGS) -->
+            <!-- SECTION SWITCHER (ROUTERS | LIVE LOGS | PAYMENT ROUTING) -->
             <div class="section-switcher" id="mikrotikSectionSwitcher">
                 <button type="button" class="section-tab-btn active" data-section="routers">
                     <i data-lucide="hard-drive" width="15"></i> Routers
                 </button>
                 <button type="button" class="section-tab-btn" data-section="logs">
                     <span class="logs-live-dot"></span> Live Logs
+                </button>
+                <button type="button" class="section-tab-btn" data-section="payments">
+                    <i data-lucide="credit-card" width="15"></i> Payment Routing
                 </button>
             </div>
             
@@ -528,6 +556,40 @@
                         <div style="text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 0.85rem;">
                             Loading live router logs...
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 1C: DEDICATED PER-ROUTER PAYMENT ROUTING & REVENUE VIEW -->
+            <div id="payments-routing-view" style="display: none;">
+                <div class="page-header">
+                    <div>
+                        <h1>Payment Routing &amp; Revenue.</h1>
+                        <p>Route M-Pesa STK pushes to per-router PayHero channels (with global fallback), track per-site earnings, and set local support numbers.</p>
+                    </div>
+                    <button type="button" class="btn-secondary" id="btnRefreshPaymentRouting" style="display: inline-flex; align-items: center; gap: 8px;">
+                        <i data-lucide="refresh-cw" width="15"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="payroute-summary-grid">
+                    <div class="card" style="padding: 16px 20px; border: none;">
+                        <div class="kpi-label">Attributed Revenue (Today)</div>
+                        <div class="kpi-val" id="pr-total-today" style="color: var(--primary);">KES 0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px; border: none;">
+                        <div class="kpi-label">Attributed Revenue (30 Days)</div>
+                        <div class="kpi-val" id="pr-total-month">KES 0</div>
+                    </div>
+                    <div class="card" style="padding: 16px 20px; border: none;">
+                        <div class="kpi-label">Custom-Routed Routers</div>
+                        <div class="kpi-val" id="pr-custom-count" style="color: var(--blue);">0</div>
+                    </div>
+                </div>
+
+                <div class="payroute-grid" id="paymentRoutingCards">
+                    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 44px 20px; color: var(--text-muted); font-size: 0.85rem;">
+                        Loading router payment routing &amp; revenue...
                     </div>
                 </div>
             </div>

@@ -826,6 +826,26 @@
                     </div>
                 </div>
 
+                <!-- Anti-Tethering (Block Hotspot Resharing) -->
+                <div class="winbox-card">
+                    <div class="winbox-top">
+                        <div>
+                            <div style="font-size:0.88rem;font-weight:700;">Anti-Tethering (Block Hotspot Sharing)</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">Stop users from resharing paid packs via phone hotspot or tethering (TTL=1).</div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-shrink:0;">
+                            <button type="button" class="btn-secondary" id="btnGenerateAntiTetherEnable" style="padding:7px 10px;font-size:0.73rem;white-space:nowrap;">Enable Script</button>
+                            <button type="button" class="btn-secondary" id="btnGenerateAntiTetherDisable" style="padding:7px 10px;font-size:0.73rem;white-space:nowrap;color:#EF4444;">Disable</button>
+                        </div>
+                    </div>
+                    <div class="winbox-addr-row" id="antiTetherScriptBox" style="display:none;align-items:flex-start;">
+                        <span id="antiTetherScriptText" style="word-break:break-all;font-size:0.73rem;line-height:1.45;"></span>
+                        <button type="button" class="btn-copy" id="btnCopyAntiTetherScript" style="padding:6px;" title="Copy Anti-Tethering Script">
+                            <i data-lucide="copy" width="15"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Rename & Location -->
                 <form id="formManageRouter" style="display:flex;flex-direction:column;gap:10px;">
                     <div class="manage-form-grid">

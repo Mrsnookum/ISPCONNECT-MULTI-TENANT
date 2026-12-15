@@ -162,6 +162,172 @@
         .tg-cmd-item code { display: inline-block; font-family: monospace; font-weight: 700; color: var(--blue); margin-right: 6px; }
         @media (max-width: 640px) { .tg-cmd-list { grid-template-columns: 1fr; } }
 
+        /* MANUAL M-PESA FALLBACK TAB */
+        .manual-master-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #F0FDF9 0%, #EFF6FF 100%);
+            border: 1.5px solid #A7F3D0;
+            margin-bottom: 20px;
+        }
+        .manual-master-info h3 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #065F46;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .manual-master-info p {
+            font-size: 0.78rem;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .switch-toggle.emerald input:checked + .switch-slider { background: linear-gradient(90deg, #00B37E, #007BFF); }
+        .manual-controls-panel { transition: opacity 0.2s ease; }
+        .manual-controls-panel.dimmed { opacity: 0.55; }
+
+        .method-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .method-card {
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: #FFFFFF;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            position: relative;
+        }
+        .method-card:hover { border-color: #94A3B8; background: #F8FAFC; }
+        .method-card.active {
+            border-color: var(--primary);
+            background: #F0FDF9;
+            box-shadow: 0 0 0 3px rgba(0, 179, 126, 0.12);
+        }
+        .method-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #F1F5F9;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .method-card.active .method-card-icon {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+        .method-card-title { font-size: 0.84rem; font-weight: 700; color: var(--text-dark); }
+        .method-card-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+        .method-card-check {
+            margin-left: auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #FFFFFF;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .method-card.active .method-card-check { display: flex; }
+
+        .manual-preview-box {
+            border: 1px solid #CBD5E1;
+            border-radius: 14px;
+            background: #F8FAFC;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+        }
+        .manual-preview-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .manual-preview-head span {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .manual-preview-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 99px;
+            background: var(--primary-light);
+            color: #047857;
+        }
+        .manual-preview-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .manual-preview-step {
+            font-size: 0.82rem;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+        .manual-preview-step strong { color: #0F172A; }
+        .manual-preview-copy-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #F1F5F9;
+            border: 1px dashed #94A3B8;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .manual-preview-copy-row code {
+            font-family: monospace;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .manual-preview-copy-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 7px;
+            background: var(--blue);
+            color: #FFFFFF;
+        }
+        .manual-preview-hint {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        @media (max-width: 640px) { .method-selector-grid { grid-template-columns: 1fr; } }
+
         .tab-content-container { width: 100%; min-width: 0; background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 24px; }
         .tab-pane { display: none; animation: fadeIn 0.2s ease; }
         .tab-pane.active { display: block; }
@@ -483,6 +649,7 @@
                     <button class="tab-btn" data-target="tab-festive"><i data-lucide="sparkles" width="16"></i> Festive &amp; Offers <span class="tab-pill" id="festiveNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-telegram"><i data-lucide="send" width="16"></i> Telegram Alerts <span class="tab-pill" id="telegramNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-payhero"><i data-lucide="credit-card" width="16"></i> PayHero (M-Pesa)</button>
+                    <button class="tab-btn" data-target="tab-manual-pay"><i data-lucide="smartphone" width="16"></i> Manual Fallback <span class="tab-pill" id="manualPayNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-business"><i data-lucide="building" width="16"></i> Business Profile</button>
                     <button class="tab-btn" data-target="tab-security"><i data-lucide="shield" width="16"></i> Security</button>
                     <button class="tab-btn" data-target="tab-backup"><i data-lucide="cloud" width="16"></i> Backup &amp; Recovery</button>
@@ -794,6 +961,101 @@
                                 </div>
                             </div>
                             <button type="submit" class="btn-primary" id="btnPayhero"><i data-lucide="save" width="16"></i> Save Payment Config</button>
+                        </form>
+                    </div>
+
+                    <!-- MANUAL M-PESA FALLBACK TAB -->
+                    <div class="tab-pane" id="tab-manual-pay">
+                        <div class="pane-header">
+                            <div>
+                                <h2>Manual M-Pesa Fallback</h2>
+                                <p>Recover lost sales when STK Push fails, delays, or a user pays from another phone. Hidden on your portal unless enabled here.</p>
+                            </div>
+                        </div>
+
+                        <form id="formManualPay">
+                            <input type="hidden" id="manualPayMethod" value="till">
+
+                            <div class="manual-master-card">
+                                <div class="manual-master-info">
+                                    <h3><i data-lucide="shield-check" width="18" color="#059669"></i> Enable Manual M-Pesa Fallback</h3>
+                                    <p>When ON, customers see a <strong>Pay Manually</strong> button and an automatic fallback modal if STK Push fails or stalls. They paste their M-Pesa SMS for your 1-click approval in Payments.</p>
+                                </div>
+                                <label class="switch-toggle emerald" aria-label="Toggle Manual M-Pesa Fallback">
+                                    <input type="checkbox" id="manualPayEnabled">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="manual-controls-panel" id="manualPayControlsPanel">
+                                <div class="form-grid">
+                                    <div class="form-group full">
+                                        <label>Fallback Payment Method</label>
+                                        <div class="method-selector-grid" id="manualPayMethodGrid">
+                                            <button type="button" class="method-card active" data-method="till">
+                                                <div class="method-card-icon"><i data-lucide="store" width="18"></i></div>
+                                                <div>
+                                                    <div class="method-card-title">Buy Goods (Till)</div>
+                                                    <div class="method-card-sub">Lipa na M-Pesa Till Number</div>
+                                                </div>
+                                                <span class="method-card-check"><i data-lucide="check" width="12"></i></span>
+                                            </button>
+
+                                            <button type="button" class="method-card" data-method="paybill">
+                                                <div class="method-card-icon"><i data-lucide="landmark" width="18"></i></div>
+                                                <div>
+                                                    <div class="method-card-title">Paybill</div>
+                                                    <div class="method-card-sub">Business No &amp; Account No</div>
+                                                </div>
+                                                <span class="method-card-check"><i data-lucide="check" width="12"></i></span>
+                                            </button>
+
+                                            <button type="button" class="method-card" data-method="pochi">
+                                                <div class="method-card-icon"><i data-lucide="wallet" width="18"></i></div>
+                                                <div>
+                                                    <div class="method-card-title">Pochi la Biashara</div>
+                                                    <div class="method-card-sub">Business Phone Number</div>
+                                                </div>
+                                                <span class="method-card-check"><i data-lucide="check" width="12"></i></span>
+                                            </button>
+
+                                            <button type="button" class="method-card" data-method="send_money">
+                                                <div class="method-card-icon"><i data-lucide="smartphone" width="18"></i></div>
+                                                <div>
+                                                    <div class="method-card-title">Send Money</div>
+                                                    <div class="method-card-sub">Direct M-Pesa Number</div>
+                                                </div>
+                                                <span class="method-card-check"><i data-lucide="check" width="12"></i></span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label id="manualPayNumberLabel">Buy Goods Till Number</label>
+                                        <input type="text" id="manualPayNumber" placeholder="e.g. 5428910" autocomplete="off">
+                                    </div>
+
+                                    <div class="form-group" id="manualPayAccountGroup" style="display: none;">
+                                        <label>Account Number (Optional)</label>
+                                        <input type="text" id="manualPayAccount" placeholder="Leave blank to use customer phone" autocomplete="off">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label id="manualPayNameLabel">Till / Business Name (Shown &amp; Verified)</label>
+                                        <input type="text" id="manualPayName" placeholder="e.g. WAVENET HOTSPOT" autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <div class="manual-preview-box">
+                                    <div class="manual-preview-head">
+                                        <span><i data-lucide="eye" width="14"></i> Live Portal Instructions Preview</span>
+                                        <span class="manual-preview-badge">Sample: KES 20 Plan</span>
+                                    </div>
+                                    <div class="manual-preview-card" id="manualPayPreviewCard"></div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnManualPay"><i data-lucide="save" width="16"></i> Save Fallback Settings</button>
                         </form>
                     </div>
 

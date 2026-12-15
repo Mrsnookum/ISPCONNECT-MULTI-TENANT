@@ -607,6 +607,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? `<button class="btn-pay-inline" onclick="openPppoePayModal('${u.id}', '${u.username}', 'activate', '')"><i data-lucide="zap" width="13"></i> Pay & Activate</button>`
                 : `<button class="action-btn renew" onclick="openPppoePayModal('${u.id}', '${u.username}', 'renew', '${u.expires_at || ''}')" title="Renew Plan (KES 30)"><i data-lucide="refresh-cw" width="16"></i></button>`;
 
+            const reconnectAction = stat === 'active'
+                ? `<button class="action-btn" onclick="reconnectPppoeUser('${u.id}', '${u.username}', ${u.is_online ? 'true' : 'false'})" title="${u.is_online ? 'Force Reconnect & Push Speed (Free)' : 'Sync Speed to RADIUS (Free)'}" style="${u.is_online ? 'color: var(--blue);' : ''}"><i data-lucide="power" width="16"></i></button>`
+                : '';
+
             return `
                 <tr>
                     <td>
@@ -625,6 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td><span class="status-pill ${badgeClass}"><div class="dot"></div> ${badgeLabel}</span></td>
                     <td style="text-align: right;">
                         ${primaryAction}
+                        ${reconnectAction}
                         <button class="action-btn" onclick="openPppoeModal('${serialized}')" title="Edit Subscriber">
                             <i data-lucide="edit-2" width="16"></i>
                         </button>
@@ -910,6 +915,41 @@ document.addEventListener("DOMContentLoaded", () => {
             setActionPayMethod(method);
         }
     });
+
+    window.reconnectPppoeUser = function(id, username, isOnline) {
+        showCustomConfirm(
+            "Reconnect PPPoE Tunnel",
+            isOnline
+                ? `Sync ${username}'s latest package speed to FreeRADIUS and drop their current tunnel? Their router will redial automatically in ~3 seconds (Free).`
+                : `Re-sync ${username}'s credentials and package speed to FreeRADIUS now? (Free)`,
+            isOnline ? "Yes, Reconnect" : "Yes, Sync Now",
+            "#007BFF",
+            "power",
+            "#007BFF",
+            "#E6F2FF",
+            async () => {
+                try {
+                    const res = await fetch(`${API_BASE}/pppoe/${id}/reconnect`, {
+                        method: 'POST',
+                        headers: { "Authorization": `Bearer ${ispToken}` }
+                    });
+                    if (checkAuthError(res)) return;
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.detail || "Failed to reconnect PPPoE user");
+
+                    if (data.kicked) {
+                        showToast(`${username} bounced — router will redial with ${data.rate_limit || 'updated speed'} in ~3s.`, "success");
+                    } else {
+                        showToast(`${username} synced to RADIUS (${data.rate_limit || 'current speed'}).`, "success");
+                    }
+                    loadPppoeUsers();
+                    setTimeout(loadPppoeUsers, 5000);
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            }
+        );
+    };
 
     window.deletePppoeUser = function(id, username) {
         showCustomConfirm(

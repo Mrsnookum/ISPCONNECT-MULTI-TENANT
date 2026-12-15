@@ -54,8 +54,9 @@
         .search-container input { border: none; outline: none; background: transparent; width: 100%; font-size: 0.85rem; color: var(--text-dark); }
         
         .header-profile { display: flex; align-items: center; gap: 20px; }
-        .notification { position: relative; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; }
-        .notification-dot { position: absolute; top: 0px; right: 2px; width: 8px; height: 8px; background: #EF4444; border-radius: 50%; border: 2px solid var(--bg); }
+        .notification { position: relative; cursor: pointer; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: transparent; border: none; transition: background 0.2s, color 0.2s; }
+        .notification:hover { background: #E2E8F0; color: var(--text-dark); }
+        .notification-dot { display: none; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #EF4444; border-radius: 50%; border: 2px solid var(--bg); }
         
         /* DROPDOWN MENU CSS */
         .profile-dropdown-container { position: relative; display: inline-block; }
@@ -278,10 +279,10 @@
             </div>
             
             <div class="header-profile">
-                <div class="notification">
+                <button type="button" class="notification notification-btn" id="notificationBtn" aria-label="Manual Payment Notifications" title="Manual Payment Notifications">
                     <i data-lucide="bell" width="20"></i>
-                    <div class="notification-dot"></div>
-                </div>
+                    <div class="notification-dot" id="notificationDot"></div>
+                </button>
                 
                 <div class="profile-dropdown-container">
                     <button class="profile-btn" id="profileToggleBtn">

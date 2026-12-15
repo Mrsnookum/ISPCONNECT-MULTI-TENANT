@@ -2,8 +2,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const API_BASE = 'https://api.ispconnect.co.ke/api/portal';
     let selectedPackageId = null;
     let selectedPackagePrice = null;
+    let selectedPackageName = 'Wi-Fi Plan';
     let isFestiveActive = false;
     let toastTimer = null;
+
+    // --- MANUAL M-PESA FALLBACK STATE ---
+    let manualPayConfig = null;
+    let portalSupportPhoneValue = '';
+    let activeStkPollInterval = null;
+    let activeManualPollInterval = null;
+    let lastSubmittedMpesaCode = '';
 
     // --- CRISP INLINE SVG ICONS (ZERO EMOJIS, ZERO EXTERNAL ASSETS) ---
     const ICONS = {
@@ -97,15 +105,412 @@ document.addEventListener("DOMContentLoaded", () => {
     const voucherInput = document.getElementById('voucherInput');
     const btnPay = document.getElementById('btnPay');
     const btnConnect = document.getElementById('btnConnect');
+    const mpesaModalOverlay = document.getElementById('mpesaModalOverlay');
     const closeMpesaModal = document.getElementById('closeMpesaModal');
     const modalPkgName = document.getElementById('modalPkgName');
     const modalPkgPrice = document.getElementById('modalPkgPrice');
+
+    // Manual Fallback Modal Elements
+    const btnSwitchManual = document.getElementById('btnSwitchManual');
+    const stkDelayBanner = document.getElementById('stkDelayBanner');
+    const btnDelaySwitchManual = document.getElementById('btnDelaySwitchManual');
+    const manualPayModalOverlay = document.getElementById('manualPayModalOverlay');
+    const closeManualPayModal = document.getElementById('closeManualPayModal');
+    const manualTriggerBanner = document.getElementById('manualTriggerBanner');
+    const manualTriggerReason = document.getElementById('manualTriggerReason');
+    const manualPkgName = document.getElementById('manualPkgName');
+    const manualPkgPrice = document.getElementById('manualPkgPrice');
+    const manualPayFormView = document.getElementById('manualPayFormView');
+    const manualPayWaitView = document.getElementById('manualPayWaitView');
+    const manualPayRejectedView = document.getElementById('manualPayRejectedView');
+    const manualStep1Desc = document.getElementById('manualStep1Desc');
+    const manualCopyNumberLabel = document.getElementById('manualCopyNumberLabel');
+    const manualCopyNumberVal = document.getElementById('manualCopyNumberVal');
+    const btnCopyManualNumber = document.getElementById('btnCopyManualNumber');
+    const manualCopyAccountRow = document.getElementById('manualCopyAccountRow');
+    const manualCopyAccountVal = document.getElementById('manualCopyAccountVal');
+    const btnCopyManualAccount = document.getElementById('btnCopyManualAccount');
+    const manualRecipientNote = document.getElementById('manualRecipientNote');
+    const manualRecipientName = document.getElementById('manualRecipientName');
+    const manualPhoneInput = document.getElementById('manualPhoneInput');
+    const manualSmsInput = document.getElementById('manualSmsInput');
+    const manualCodePreview = document.getElementById('manualCodePreview');
+    const manualDetectedCode = document.getElementById('manualDetectedCode');
+    const btnSubmitManualPay = document.getElementById('btnSubmitManualPay');
+    const btnBackToStk = document.getElementById('btnBackToStk');
+    const manualSubmittedCode = document.getElementById('manualSubmittedCode');
+    const btnManualGoReconnect = document.getElementById('btnManualGoReconnect');
+    const manualSupportCallBtn = document.getElementById('manualSupportCallBtn');
+    const manualRejectReasonText = document.getElementById('manualRejectReasonText');
+    const btnManualRetry = document.getElementById('btnManualRetry');
 
     function setModalCloseLocked(locked) {
         if (!closeMpesaModal) return;
         closeMpesaModal.disabled = locked;
         closeMpesaModal.style.opacity = locked ? '0.4' : '';
         closeMpesaModal.style.pointerEvents = locked ? 'none' : '';
+    }
+
+    function stopStkPoll() {
+        if (activeStkPollInterval) {
+            clearInterval(activeStkPollInterval);
+            activeStkPollInterval = null;
+        }
+    }
+
+    function stopManualPoll() {
+        if (activeManualPollInterval) {
+            clearInterval(activeManualPollInterval);
+            activeManualPollInterval = null;
+        }
+    }
+
+    function extractMpesaCodeClient(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return '';
+        const confirmedMatch = text.match(/\b([A-Za-z][A-Za-z0-9]{9})\b(?=\s+confirmed\b)/i);
+        if (confirmedMatch) return confirmedMatch[1].toUpperCase();
+        const matches = text.match(/\b[A-Za-z][A-Za-z0-9]{9}\b/g) || [];
+        for (const cand of matches) {
+            if (/\d/.test(cand)) return cand.toUpperCase();
+        }
+        return '';
+    }
+
+    function copyTextWithFallback(text, btnEl) {
+        if (!text) return;
+        const markCopied = () => {
+            if (!btnEl) return;
+            const origHtml = btnEl.innerHTML;
+            btnEl.classList.add('copied');
+            btnEl.innerHTML = `<span>Copied!</span>`;
+            setTimeout(() => {
+                btnEl.classList.remove('copied');
+                btnEl.innerHTML = origHtml;
+            }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+                fallbackCopy(text, markCopied);
+            });
+        } else {
+            fallbackCopy(text, markCopied);
+        }
+    }
+
+    function fallbackCopy(text, onDone) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+        } catch (e) {
+            showToast(`Copy: ${text}`);
+        }
+    }
+
+    function showManualView(view) {
+        if (manualPayFormView) manualPayFormView.style.display = view === 'form' ? 'block' : 'none';
+        if (manualPayWaitView) manualPayWaitView.classList.toggle('visible', view === 'wait');
+        if (manualPayRejectedView) manualPayRejectedView.classList.toggle('visible', view === 'rejected');
+    }
+
+    function populateManualInstructions() {
+        if (!manualPayConfig) return;
+        const method = String(manualPayConfig.method || 'till').toLowerCase();
+        const priceLabel = selectedPackagePrice !== null ? `KES ${selectedPackagePrice}` : 'the exact plan amount';
+
+        const methodMeta = {
+            till: {
+                desc: `Go to <strong>Lipa na M-Pesa &rarr; Buy Goods and Services</strong> and pay <strong>${escapeHtml(priceLabel)}</strong>:`,
+                label: 'Buy Goods Till Number'
+            },
+            paybill: {
+                desc: `Go to <strong>Lipa na M-Pesa &rarr; Pay Bill</strong> and pay <strong>${escapeHtml(priceLabel)}</strong>:`,
+                label: 'Paybill Business Number'
+            },
+            pochi: {
+                desc: `Go to <strong>Lipa na M-Pesa &rarr; Pochi la Biashara</strong> and send <strong>${escapeHtml(priceLabel)}</strong>:`,
+                label: 'Pochi Phone Number'
+            },
+            send_money: {
+                desc: `Go to <strong>M-Pesa &rarr; Send Money</strong> and send <strong>${escapeHtml(priceLabel)}</strong>:`,
+                label: 'M-Pesa Phone Number'
+            }
+        };
+        const meta = methodMeta[method] || methodMeta.till;
+
+        if (manualStep1Desc) manualStep1Desc.innerHTML = meta.desc;
+        if (manualCopyNumberLabel) manualCopyNumberLabel.textContent = meta.label;
+        if (manualCopyNumberVal) manualCopyNumberVal.textContent = manualPayConfig.number || '--';
+
+        if (manualCopyAccountRow && manualCopyAccountVal) {
+            if (method === 'paybill') {
+                const acctVal = (manualPayConfig.account || '').trim()
+                    || (manualPhoneInput && manualPhoneInput.value.trim())
+                    || (phoneInput && phoneInput.value.trim())
+                    || 'Your Phone Number';
+                manualCopyAccountVal.textContent = acctVal;
+                manualCopyAccountRow.style.display = 'flex';
+            } else {
+                manualCopyAccountRow.style.display = 'none';
+            }
+        }
+
+        if (manualRecipientNote && manualRecipientName) {
+            const rName = (manualPayConfig.name || '').trim();
+            if (rName) {
+                manualRecipientName.textContent = rName;
+                manualRecipientNote.classList.add('visible');
+            } else {
+                manualRecipientNote.classList.remove('visible');
+            }
+        }
+    }
+
+    function openManualPaymentModal(triggerReason = '') {
+        if (!manualPayConfig || !manualPayModalOverlay) return;
+        stopStkPoll();
+        stopManualPoll();
+
+        if (mpesaModalOverlay) mpesaModalOverlay.classList.remove('active');
+        if (stkDelayBanner) stkDelayBanner.classList.remove('visible');
+        btnPay.disabled = false;
+        updatePayButtonLabel();
+        setModalCloseLocked(false);
+
+        if (manualPkgName) manualPkgName.textContent = selectedPackageName || (modalPkgName ? modalPkgName.textContent : 'Wi-Fi Plan');
+        if (manualPkgPrice) manualPkgPrice.textContent = selectedPackagePrice !== null ? `KES ${selectedPackagePrice}` : (modalPkgPrice ? modalPkgPrice.textContent : 'KES 0');
+
+        if (manualPhoneInput && phoneInput && phoneInput.value.trim() && !manualPhoneInput.value.trim()) {
+            manualPhoneInput.value = phoneInput.value.trim();
+        }
+
+        if (manualTriggerBanner && manualTriggerReason) {
+            if (triggerReason) {
+                manualTriggerReason.textContent = triggerReason;
+                manualTriggerBanner.classList.add('visible');
+            } else {
+                manualTriggerBanner.classList.remove('visible');
+            }
+        }
+
+        populateManualInstructions();
+        showManualView('form');
+        manualPayModalOverlay.classList.add('active');
+    }
+
+    function hideManualPaymentModal() {
+        stopManualPoll();
+        if (manualPayModalOverlay) manualPayModalOverlay.classList.remove('active');
+    }
+
+    function startManualApprovalPoll(manualId) {
+        stopManualPoll();
+        if (!manualId) return;
+
+        let pollTicks = 0;
+        const maxPollTicks = 90; // 6 minutes @ 4s intervals
+
+        activeManualPollInterval = setInterval(async () => {
+            pollTicks++;
+            try {
+                const res = await fetch(`${API_BASE}/manual-pay/${encodeURIComponent(manualId)}/status?tenant_id=${encodeURIComponent(tenantId)}`);
+                if (!res.ok) return;
+                const data = await res.json();
+
+                if (data.status === 'approved' && data.voucher) {
+                    stopManualPoll();
+                    const autoVoucher = data.voucher;
+                    try { localStorage.setItem(STORAGE_VOUCHER_KEY, autoVoucher); } catch (e) {}
+
+                    if (isPreview && !hasRouterLoginUrl) {
+                        hideManualPaymentModal();
+                        showToast(`Manual payment approved! Voucher ${autoVoucher} (Preview Mode)`, { success: true, celebrate: isFestiveActive });
+                        return;
+                    }
+
+                    showToast(
+                        isFestiveActive
+                            ? `Payment Confirmed! Voucher ${autoVoucher} — Connecting...`
+                            : `Payment Confirmed! Voucher ${autoVoucher} — Connecting you now...`,
+                        { success: true, celebrate: isFestiveActive }
+                    );
+                    setTimeout(() => {
+                        const u = encodeURIComponent(data.username || autoVoucher);
+                        const p = encodeURIComponent(data.password || autoVoucher);
+                        window.location.href = `${routerLoginUrl}&username=${u}&password=${p}`;
+                    }, 400);
+                    return;
+                }
+
+                if (data.status === 'rejected') {
+                    stopManualPoll();
+                    if (manualRejectReasonText) {
+                        manualRejectReasonText.textContent = data.reason || 'Payment could not be confirmed. Please verify your M-Pesa message or contact support.';
+                    }
+                    showManualView('rejected');
+                    return;
+                }
+            } catch (err) {
+                console.error("Manual approval poll error:", err);
+            }
+
+            if (pollTicks >= maxPollTicks) {
+                stopManualPoll();
+            }
+        }, 4000);
+    }
+
+    function jumpToReconnectWithCode(code) {
+        hideManualPaymentModal();
+        const theme = document.body.dataset.theme || 'classic';
+        const buyPlanView = document.getElementById('buyPlanView');
+        const voucherSection = document.getElementById('voucherSection');
+        const toggleVoucherBtn = document.getElementById('toggleVoucherBtn');
+
+        if (theme === 'classic') {
+            if (voucherSection) {
+                voucherSection.classList.add('open');
+                voucherSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (toggleVoucherBtn) toggleVoucherBtn.innerHTML = 'Hide Reconnect';
+        } else {
+            document.querySelectorAll('#modeTabs .mode-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.mode === 'voucher');
+            });
+            if (buyPlanView) buyPlanView.style.display = 'none';
+            if (voucherSection) voucherSection.classList.add('open');
+        }
+
+        if (voucherInput) {
+            if (code) voucherInput.value = code;
+            setTimeout(() => voucherInput.focus({ preventScroll: true }), 120);
+        }
+    }
+
+    // Wire Manual Fallback UI Listeners
+    if (btnSwitchManual) {
+        btnSwitchManual.addEventListener('click', () => openManualPaymentModal(''));
+    }
+    if (btnDelaySwitchManual) {
+        btnDelaySwitchManual.addEventListener('click', () => {
+            openManualPaymentModal("M-Pesa STK prompt was delayed. Pay manually using the details below and paste your M-Pesa message.");
+        });
+    }
+    if (closeManualPayModal) {
+        closeManualPayModal.addEventListener('click', hideManualPaymentModal);
+    }
+    if (manualPayModalOverlay) {
+        manualPayModalOverlay.addEventListener('click', (e) => {
+            if (e.target === manualPayModalOverlay) hideManualPaymentModal();
+        });
+    }
+    if (btnBackToStk) {
+        btnBackToStk.addEventListener('click', () => {
+            hideManualPaymentModal();
+            if (mpesaModalOverlay) mpesaModalOverlay.classList.add('active');
+        });
+    }
+    if (btnManualRetry) {
+        btnManualRetry.addEventListener('click', () => {
+            if (manualTriggerBanner) manualTriggerBanner.classList.remove('visible');
+            showManualView('form');
+        });
+    }
+    if (btnManualGoReconnect) {
+        btnManualGoReconnect.addEventListener('click', () => jumpToReconnectWithCode(lastSubmittedMpesaCode));
+    }
+    if (btnCopyManualNumber) {
+        btnCopyManualNumber.addEventListener('click', () => {
+            if (manualPayConfig && manualPayConfig.number) {
+                copyTextWithFallback(manualPayConfig.number, btnCopyManualNumber);
+            }
+        });
+    }
+    if (btnCopyManualAccount) {
+        btnCopyManualAccount.addEventListener('click', () => {
+            const val = manualCopyAccountVal ? manualCopyAccountVal.textContent.trim() : '';
+            if (val) copyTextWithFallback(val, btnCopyManualAccount);
+        });
+    }
+    if (manualPhoneInput) {
+        manualPhoneInput.addEventListener('input', () => {
+            if (manualPayConfig && manualPayConfig.method === 'paybill' && !(manualPayConfig.account || '').trim() && manualCopyAccountVal) {
+                manualCopyAccountVal.textContent = manualPhoneInput.value.trim() || 'Your Phone Number';
+            }
+        });
+    }
+    if (manualSmsInput) {
+        manualSmsInput.addEventListener('input', () => {
+            const detected = extractMpesaCodeClient(manualSmsInput.value);
+            if (manualCodePreview && manualDetectedCode) {
+                if (detected) {
+                    manualDetectedCode.textContent = detected;
+                    manualCodePreview.classList.add('visible');
+                } else {
+                    manualCodePreview.classList.remove('visible');
+                }
+            }
+        });
+    }
+    if (btnSubmitManualPay) {
+        btnSubmitManualPay.addEventListener('click', async () => {
+            const mPhone = (manualPhoneInput ? manualPhoneInput.value : '').trim();
+            const rawSms = (manualSmsInput ? manualSmsInput.value : '').trim();
+
+            if (!selectedPackageId) return showToast("Please select a package first.");
+            if (!mPhone || mPhone.replace(/\D/g, '').length < 9) {
+                return showToast("Enter your valid phone number so you can receive your SMS voucher.");
+            }
+            if (!rawSms || rawSms.length < 10) {
+                return showToast("Paste the full M-Pesa confirmation SMS you received.");
+            }
+            const detectedCode = extractMpesaCodeClient(rawSms);
+            if (!detectedCode) {
+                return showToast("No valid 10-character M-Pesa code found. Paste the complete M-Pesa SMS.");
+            }
+
+            const origText = btnSubmitManualPay.textContent;
+            btnSubmitManualPay.disabled = true;
+            btnSubmitManualPay.textContent = 'Submitting...';
+
+            try {
+                const res = await fetch(`${API_BASE}/manual-pay`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: mPhone,
+                        package_id: selectedPackageId,
+                        tenant_id: tenantId,
+                        raw_sms: rawSms,
+                        mac: getCleanMac(),
+                        router_identity: routerIdentity
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.detail || "Could not submit M-Pesa message.");
+
+                lastSubmittedMpesaCode = data.mpesa_code || detectedCode;
+                if (manualSubmittedCode) manualSubmittedCode.textContent = lastSubmittedMpesaCode;
+                if (manualTriggerBanner) manualTriggerBanner.classList.remove('visible');
+                showManualView('wait');
+                showToast("M-Pesa confirmation received! Waiting for ISP approval (1–2 mins).", { success: true });
+                startManualApprovalPoll(data.id);
+            } catch (err) {
+                showToast(err.message || "Failed to submit M-Pesa confirmation.");
+            } finally {
+                btnSubmitManualPay.disabled = false;
+                btnSubmitManualPay.textContent = origText;
+            }
+        });
     }
 
     if (phoneInput) {
@@ -191,6 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function applyPortalBranding(config) {
         if (!config) return false;
         const supportPhone = (config.support_phone || config.phone || "").trim();
+        portalSupportPhoneValue = supportPhone;
 
         // 0. Hard Suspension Check
         if (config.suspended) {
@@ -300,6 +706,24 @@ document.addEventListener("DOMContentLoaded", () => {
             if (supportPhoneEl) supportPhoneEl.textContent = supportPhone;
             if (supportLink) supportLink.href = `tel:${supportPhone.replace(/[^+\d]/g, '')}`;
             if (supportBox) supportBox.classList.add('visible');
+
+            if (manualSupportCallBtn) {
+                manualSupportCallBtn.href = `tel:${supportPhone.replace(/[^+\d]/g, '')}`;
+                manualSupportCallBtn.textContent = `Call Support (${supportPhone})`;
+                manualSupportCallBtn.style.display = 'inline-flex';
+            }
+        } else if (manualSupportCallBtn) {
+            manualSupportCallBtn.style.display = 'none';
+        }
+
+        // 6. Manual M-Pesa Fallback Visibility Gate (Strict: hidden unless ISP configured & enabled)
+        if (config.manual_pay_enabled && config.manual_payment && config.manual_payment.number) {
+            manualPayConfig = config.manual_payment;
+            if (btnSwitchManual) btnSwitchManual.style.display = 'inline-flex';
+        } else {
+            manualPayConfig = null;
+            if (btnSwitchManual) btnSwitchManual.style.display = 'none';
+            if (stkDelayBanner) stkDelayBanner.classList.remove('visible');
         }
 
         return false;
@@ -377,8 +801,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 selectedPackageId = this.getAttribute('data-id');
                 selectedPackagePrice = this.getAttribute('data-price');
                 const nameEl = this.querySelector('.pkg-name');
-                if (modalPkgName) modalPkgName.textContent = nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan';
+                selectedPackageName = nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan';
+                if (modalPkgName) modalPkgName.textContent = selectedPackageName;
                 if (modalPkgPrice) modalPkgPrice.textContent = `KES ${selectedPackagePrice}`;
+                if (stkDelayBanner) stkDelayBanner.classList.remove('visible');
                 updatePayButtonLabel();
             });
         });
@@ -389,6 +815,8 @@ document.addEventListener("DOMContentLoaded", () => {
             popularBtn.classList.add('selected');
             selectedPackageId = popularBtn.getAttribute('data-id');
             selectedPackagePrice = popularBtn.getAttribute('data-price');
+            const nameEl = popularBtn.querySelector('.pkg-name');
+            selectedPackageName = nameEl ? nameEl.textContent.trim() : 'Wi-Fi Plan';
             updatePayButtonLabel();
         }
     }
@@ -422,6 +850,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!selectedPackageId) return showToast("Please select a package first!");
         if (!phone || phone.length < 10) return showToast("Please enter a valid phone number.");
 
+        stopStkPoll();
+        if (stkDelayBanner) stkDelayBanner.classList.remove('visible');
+
         const originalText = btnPay.innerHTML;
         btnPay.innerHTML = `Initiating Payment...`;
         btnPay.disabled = true;
@@ -444,7 +875,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
             });
 
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
 
             if (res.ok) {
                 btnPay.innerHTML = `Verifying Payment...`;
@@ -453,14 +884,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 let attempts = 0;
                 const maxAttempts = 20;
 
-                const pollInterval = setInterval(async () => {
+                activeStkPollInterval = setInterval(async () => {
                     attempts++;
                     try {
-                        const checkRes = await fetch(`${API_BASE}/verify/${phone}?tenant_id=${tenantId}`);
+                        const checkRes = await fetch(`${API_BASE}/verify/${encodeURIComponent(phone)}?tenant_id=${encodeURIComponent(tenantId)}`);
                         const checkData = await checkRes.json();
 
                         if (checkData.status === "success") {
-                            clearInterval(pollInterval);
+                            stopStkPoll();
+                            if (stkDelayBanner) stkDelayBanner.classList.remove('visible');
                             const autoVoucher = checkData.voucher;
                             const celebrate = Boolean(checkData.festive || isFestiveActive);
 
@@ -488,12 +920,35 @@ document.addEventListener("DOMContentLoaded", () => {
                             setTimeout(() => {
                                 window.location.href = `${routerLoginUrl}&username=${autoVoucher}&password=${autoVoucher}`;
                             }, celebrate ? 600 : 300);
-                        } else if (attempts >= maxAttempts) {
-                            clearInterval(pollInterval);
+                        } else if (checkData.status === "failed") {
+                            stopStkPoll();
+                            if (stkDelayBanner) stkDelayBanner.classList.remove('visible');
                             btnPay.innerHTML = originalText;
                             btnPay.disabled = false;
                             setModalCloseLocked(false);
-                            showToast("Verification timeout. If you paid, try logging in with your phone number.");
+
+                            if (manualPayConfig) {
+                                openManualPaymentModal(
+                                    checkData.reason || "M-Pesa STK prompt was cancelled or failed. Complete payment manually below."
+                                );
+                            } else {
+                                showToast(checkData.reason || "M-Pesa payment was cancelled or failed. Please try again.");
+                            }
+                        } else if (attempts >= maxAttempts) {
+                            stopStkPoll();
+                            if (stkDelayBanner) stkDelayBanner.classList.remove('visible');
+                            btnPay.innerHTML = originalText;
+                            btnPay.disabled = false;
+                            setModalCloseLocked(false);
+
+                            if (manualPayConfig) {
+                                openManualPaymentModal("M-Pesa STK prompt timed out or did not appear. Pay manually below and paste your M-Pesa message.");
+                            } else {
+                                showToast("Verification timeout. If you paid, try logging in with your M-Pesa code.");
+                            }
+                        } else if (attempts === 9 && manualPayConfig && stkDelayBanner) {
+                            // ~27 seconds elapsed without completion: surface non-disruptive switch option while STK keeps polling
+                            stkDelayBanner.classList.add('visible');
                         }
                     } catch (err) {
                         console.error("Polling error", err);
@@ -501,13 +956,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 }, 3000);
 
             } else {
-                throw new Error(data.detail || "Payment failed");
+                const err = new Error(data.detail || "Payment failed");
+                err.statusCode = res.status;
+                throw err;
             }
         } catch (err) {
-            showToast(`Error: ${err.message}`);
+            stopStkPoll();
             btnPay.innerHTML = originalText;
             btnPay.disabled = false;
             setModalCloseLocked(false);
+
+            if (manualPayConfig && err.statusCode !== 403) {
+                openManualPaymentModal("M-Pesa STK prompt could not be triggered right now. Follow the steps below to pay manually.");
+            } else {
+                showToast(`Error: ${err.message}`);
+            }
         }
     });
 

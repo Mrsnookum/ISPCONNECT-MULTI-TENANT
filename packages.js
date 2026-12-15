@@ -638,8 +638,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error(errData.detail || "Failed to save package");
             }
 
+            const savedPkg = await res.json().catch(() => ({}));
+            const sync = savedPkg.pppoe_sync;
+            let toastMsg = "Package saved successfully!";
+            if (sync && sync.updated_subscribers > 0) {
+                const liveCount = (sync.online_coa_pushed || 0) + (sync.online_reconnected || 0);
+                if (liveCount > 0) {
+                    toastMsg = `Package saved — pushed new speed live to ${liveCount} online subscriber${liveCount === 1 ? '' : 's'}!`;
+                } else {
+                    toastMsg = `Package saved — synced speed to ${sync.updated_subscribers} PPPoE subscriber${sync.updated_subscribers === 1 ? '' : 's'} in RADIUS!`;
+                }
+            }
+
             closeModal();
-            showToast("Package saved successfully!", "success");
+            showToast(toastMsg, "success");
             loadPackages();
 
         } catch (err) {

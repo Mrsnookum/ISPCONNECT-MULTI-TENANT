@@ -189,6 +189,140 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // --- MANUAL M-PESA FALLBACK CONTROLS ---
+    const manualPayEnabledInput = document.getElementById('manualPayEnabled');
+    const manualPayMethodInput = document.getElementById('manualPayMethod');
+    const manualPayMethodCards = document.querySelectorAll('#manualPayMethodGrid .method-card');
+    const manualPayNumberLabel = document.getElementById('manualPayNumberLabel');
+    const manualPayNumberInput = document.getElementById('manualPayNumber');
+    const manualPayAccountGroup = document.getElementById('manualPayAccountGroup');
+    const manualPayAccountInput = document.getElementById('manualPayAccount');
+    const manualPayNameLabel = document.getElementById('manualPayNameLabel');
+    const manualPayNameInput = document.getElementById('manualPayName');
+    const manualPayControlsPanel = document.getElementById('manualPayControlsPanel');
+    const manualPayNavPill = document.getElementById('manualPayNavPill');
+    const manualPayPreviewCard = document.getElementById('manualPayPreviewCard');
+
+    const MANUAL_PAY_META = {
+        till: {
+            numberLabel: "Buy Goods Till Number",
+            numberPlaceholder: "e.g. 5428910",
+            nameLabel: "Till / Business Name (Shown & Verified)",
+            namePlaceholder: "e.g. WAVENET HOTSPOT",
+            menuPath: "Lipa na M-Pesa → Buy Goods and Services",
+            copyLabel: "Till Number"
+        },
+        paybill: {
+            numberLabel: "Paybill Business Number",
+            numberPlaceholder: "e.g. 247247",
+            nameLabel: "Business Name (Shown & Verified)",
+            namePlaceholder: "e.g. WAVENET HOTSPOT",
+            menuPath: "Lipa na M-Pesa → Pay Bill",
+            copyLabel: "Paybill Number"
+        },
+        pochi: {
+            numberLabel: "Pochi la Biashara Phone Number",
+            numberPlaceholder: "e.g. 0712345678",
+            nameLabel: "Pochi Recipient Name (Shown & Verified)",
+            namePlaceholder: "e.g. WAVENET HOTSPOT",
+            menuPath: "Lipa na M-Pesa → Pochi la Biashara",
+            copyLabel: "Pochi Number"
+        },
+        send_money: {
+            numberLabel: "M-Pesa Phone Number",
+            numberPlaceholder: "e.g. 0712345678",
+            nameLabel: "Recipient Name (Shown & Verified)",
+            namePlaceholder: "e.g. JOHN DOE",
+            menuPath: "M-Pesa → Send Money",
+            copyLabel: "Phone Number"
+        }
+    };
+
+    function syncManualPayUiState() {
+        const isOn = Boolean(manualPayEnabledInput && manualPayEnabledInput.checked);
+        if (manualPayNavPill) {
+            manualPayNavPill.textContent = isOn ? "ON" : "OFF";
+            manualPayNavPill.classList.toggle("connected", isOn);
+        }
+        if (manualPayControlsPanel) {
+            manualPayControlsPanel.classList.toggle("dimmed", !isOn);
+        }
+    }
+
+    function renderManualPayPreview() {
+        if (!manualPayPreviewCard) return;
+        const method = (manualPayMethodInput?.value || 'till').toLowerCase();
+        const meta = MANUAL_PAY_META[method] || MANUAL_PAY_META.till;
+        const numberVal = (manualPayNumberInput?.value || '').trim() || meta.numberPlaceholder.replace(/^e\.g\.\s*/i, '');
+        const accountVal = (manualPayAccountInput?.value || '').trim();
+        const nameVal = (manualPayNameInput?.value || '').trim();
+
+        const accountRow = method === 'paybill'
+            ? `<div class="manual-preview-copy-row">
+                    <div>
+                        <div style="font-size:0.68rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;">Account Number</div>
+                        <code>${escapeHtml(accountVal || 'Customer Phone Number')}</code>
+                    </div>
+                    <span class="manual-preview-copy-pill">Copy</span>
+               </div>`
+            : '';
+
+        const nameBadge = nameVal
+            ? `<div class="manual-preview-step"><strong>Confirm Name:</strong> ${escapeHtml(nameVal)} • <strong>Amount:</strong> KES 20</div>`
+            : `<div class="manual-preview-step"><strong>Amount to Pay:</strong> KES 20</div>`;
+
+        manualPayPreviewCard.innerHTML = `
+            <div class="manual-preview-step"><strong>Step 1:</strong> Go to <strong>${escapeHtml(meta.menuPath)}</strong></div>
+            <div class="manual-preview-copy-row">
+                <div>
+                    <div style="font-size:0.68rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;">${escapeHtml(meta.copyLabel)}</div>
+                    <code>${escapeHtml(numberVal)}</code>
+                </div>
+                <span class="manual-preview-copy-pill">Copy</span>
+            </div>
+            ${accountRow}
+            ${nameBadge}
+            <div class="manual-preview-hint">
+                <i data-lucide="message-square-text" width="14" style="flex-shrink:0;"></i>
+                <span>Step 2: Paste your M-Pesa SMS and submit. Once approved (1–2 mins), connect automatically or via Reconnect using your M-Pesa code or SMS voucher.</span>
+            </div>
+        `;
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: manualPayPreviewCard });
+    }
+
+    function selectManualPayMethod(method) {
+        const valid = MANUAL_PAY_META[method] ? method : 'till';
+        const meta = MANUAL_PAY_META[valid];
+        if (manualPayMethodInput) manualPayMethodInput.value = valid;
+
+        manualPayMethodCards.forEach(card => {
+            card.classList.toggle('active', card.dataset.method === valid);
+        });
+
+        if (manualPayNumberLabel) manualPayNumberLabel.textContent = meta.numberLabel;
+        if (manualPayNumberInput) manualPayNumberInput.placeholder = meta.numberPlaceholder;
+        if (manualPayNameLabel) manualPayNameLabel.textContent = meta.nameLabel;
+        if (manualPayNameInput) manualPayNameInput.placeholder = meta.namePlaceholder;
+        if (manualPayAccountGroup) {
+            manualPayAccountGroup.style.display = valid === 'paybill' ? 'flex' : 'none';
+        }
+        renderManualPayPreview();
+    }
+
+    manualPayMethodCards.forEach(card => {
+        card.addEventListener('click', () => selectManualPayMethod(card.dataset.method));
+    });
+
+    if (manualPayEnabledInput) {
+        manualPayEnabledInput.addEventListener('change', syncManualPayUiState);
+    }
+    [manualPayNumberInput, manualPayAccountInput, manualPayNameInput].forEach(inp => {
+        if (inp) inp.addEventListener('input', renderManualPayPreview);
+    });
+
+    selectManualPayMethod('till');
+    syncManualPayUiState();
+
     function toDatetimeLocalValue(isoStr) {
         if (!isoStr) return '';
         const d = new Date(isoStr);
@@ -307,6 +441,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.payhero_api_key) document.getElementById('phApiKey').value = data.payhero_api_key;
             if (data.payhero_channel_id) document.getElementById('phChannel').value = data.payhero_channel_id;
 
+            // Manual M-Pesa Fallback
+            if (manualPayEnabledInput) manualPayEnabledInput.checked = Boolean(data.manual_pay_enabled);
+            if (manualPayNumberInput) manualPayNumberInput.value = data.manual_pay_number || '';
+            if (manualPayAccountInput) manualPayAccountInput.value = data.manual_pay_account || '';
+            if (manualPayNameInput) manualPayNameInput.value = data.manual_pay_name || '';
+            selectManualPayMethod(data.manual_pay_method || 'till');
+            syncManualPayUiState();
+
             if (data.isp_name) document.getElementById('bizName').value = data.isp_name;
             if (data.support_contact) document.getElementById('bizContact').value = data.support_contact;
         } catch (err) {
@@ -397,6 +539,35 @@ document.addEventListener("DOMContentLoaded", () => {
             payhero_channel_id: document.getElementById('phChannel').value.trim()
         }, 'btnPayhero', '<i data-lucide="save" width="16"></i> Save Payment Config');
     });
+
+    const formManualPay = document.getElementById('formManualPay');
+    if (formManualPay) {
+        formManualPay.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const isEnabled = Boolean(manualPayEnabledInput && manualPayEnabledInput.checked);
+            const method = (manualPayMethodInput?.value || 'till').toLowerCase();
+            const numberVal = (manualPayNumberInput?.value || '').trim();
+            const accountVal = method === 'paybill' ? (manualPayAccountInput?.value || '').trim() : '';
+            const nameVal = (manualPayNameInput?.value || '').trim();
+
+            if (isEnabled && !numberVal) {
+                const meta = MANUAL_PAY_META[method] || MANUAL_PAY_META.till;
+                showToast(`Please enter your ${meta.numberLabel} before enabling Manual Fallback.`, "error");
+                return;
+            }
+
+            saveSettings('manual_payment', {
+                manual_pay_enabled: isEnabled,
+                manual_pay_method: method,
+                manual_pay_number: numberVal,
+                manual_pay_account: accountVal,
+                manual_pay_name: nameVal
+            }, 'btnManualPay', '<i data-lucide="save" width="16"></i> Save Fallback Settings', () => {
+                syncManualPayUiState();
+                renderManualPayPreview();
+            });
+        });
+    }
 
     document.getElementById('formBusiness').addEventListener('submit', (e) => {
         e.preventDefault();

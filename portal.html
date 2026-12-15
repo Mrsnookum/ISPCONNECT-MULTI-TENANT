@@ -485,7 +485,7 @@
             z-index: 3;
         }
 
-        /* M-PESA CHECKOUT MODAL */
+        /* M-PESA CHECKOUT & MANUAL FALLBACK MODALS */
         .mpesa-modal-overlay {
             position: fixed;
             inset: 0;
@@ -508,11 +508,12 @@
         .mpesa-modal-card {
             width: 100%;
             max-width: 390px;
+            max-height: 92dvh;
+            overflow-y: auto;
             background: var(--card-bg);
             border-radius: 20px;
             border: 1px solid var(--border);
             box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
-            overflow: hidden;
             transform: translateY(14px) scale(0.98);
             transition: transform 0.22s ease;
         }
@@ -581,6 +582,262 @@
             font-weight: 800;
             color: var(--primary-dark);
             white-space: nowrap;
+        }
+
+        /* MANUAL FALLBACK ELEMENTS (THEME-AWARE) */
+        .stk-delay-banner {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .stk-delay-banner.visible { display: flex; }
+
+        .btn-manual-secondary {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            border: 1.5px solid var(--border);
+            background: #F8FAFC;
+            color: var(--text-dark);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.18s ease;
+        }
+        .btn-manual-secondary:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            background: #EFF6FF;
+        }
+
+        .manual-alert-banner {
+            display: none;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: #FEF3C7;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+            font-size: 0.77rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+        .manual-alert-banner.visible { display: flex; }
+
+        .manual-step-box {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 12px 13px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .manual-step-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary-dark);
+        }
+        .manual-step-desc {
+            font-size: 0.81rem;
+            color: var(--text-body);
+            line-height: 1.45;
+        }
+        .manual-copy-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #FFFFFF;
+            border: 1px dashed #94A3B8;
+            border-radius: 10px;
+            padding: 9px 11px;
+        }
+        .manual-copy-meta { min-width: 0; }
+        .manual-copy-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+        .manual-copy-val {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            word-break: break-all;
+        }
+        .btn-copy-pill {
+            flex-shrink: 0;
+            border: none;
+            background: var(--secondary);
+            color: #FFFFFF;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: filter 0.15s ease;
+        }
+        .btn-copy-pill:hover { filter: brightness(0.92); }
+        .btn-copy-pill.copied { background: var(--primary); }
+
+        .manual-recipient-note {
+            display: none;
+            font-size: 0.76rem;
+            color: var(--text-body);
+            line-height: 1.35;
+        }
+        .manual-recipient-note.visible { display: block; }
+
+        .manual-sms-textarea {
+            width: 100%;
+            min-height: 86px;
+            resize: vertical;
+            padding: 11px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.84rem;
+            line-height: 1.45;
+            color: var(--text-dark);
+            background: #FFFFFF;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .manual-sms-textarea::placeholder { color: #94A3B8; }
+        .manual-sms-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 179, 126, 0.14);
+        }
+
+        .manual-code-preview {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            border: 1px solid rgba(0, 179, 126, 0.28);
+            font-size: 0.76rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        .manual-code-preview.visible { display: flex; }
+        .manual-code-preview code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        .manual-wait-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 11px;
+            padding: 8px 4px 4px;
+        }
+        .manual-wait-box.visible { display: flex; }
+        .manual-wait-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .manual-wait-desc {
+            font-size: 0.81rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .manual-code-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 99px;
+            background: var(--primary-soft);
+            border: 1px solid rgba(0, 179, 126, 0.28);
+            color: var(--primary-dark);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .manual-code-badge code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+        .manual-wait-tip {
+            width: 100%;
+            text-align: left;
+            padding: 11px 12px;
+            border-radius: 11px;
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            font-size: 0.77rem;
+            color: var(--text-body);
+            line-height: 1.48;
+        }
+        .manual-wait-actions {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .manual-reject-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 11px;
+            padding: 8px 4px 4px;
+        }
+        .manual-reject-box.visible { display: flex; }
+        .manual-reject-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #FEE2E2;
+            color: #DC2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .manual-reject-reason {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #B91C1C;
+            font-size: 0.8rem;
+            line-height: 1.45;
         }
 
         /* M-PESA PAYMENT SECTION */
@@ -842,6 +1099,64 @@
         body[data-theme="dark_cyber"] .platform-footer { color: #64748B; }
         body[data-theme="dark_cyber"] .pkg-skeleton-card { background: #1E293B; border-color: #334155; }
         body[data-theme="dark_cyber"] .pkg-skel-pill, body[data-theme="dark_cyber"] .pkg-skel-line { background: #334155; }
+
+        /* DARK CYBER OVERRIDES FOR MANUAL FALLBACK MODAL */
+        body[data-theme="dark_cyber"] .btn-manual-secondary {
+            background: #1E293B;
+            border-color: #334155;
+            color: #E2E8F0;
+        }
+        body[data-theme="dark_cyber"] .btn-manual-secondary:hover {
+            border-color: var(--primary);
+            color: #FFFFFF;
+            background: #263348;
+        }
+        body[data-theme="dark_cyber"] .stk-delay-banner,
+        body[data-theme="dark_cyber"] .manual-alert-banner {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.38);
+            color: #FDE68A;
+        }
+        body[data-theme="dark_cyber"] .manual-step-box {
+            background: #1E293B;
+            border-color: #334155;
+        }
+        body[data-theme="dark_cyber"] .manual-step-title { color: #6EE7B7; }
+        body[data-theme="dark_cyber"] .manual-step-desc,
+        body[data-theme="dark_cyber"] .manual-recipient-note { color: #CBD5E1; }
+        body[data-theme="dark_cyber"] .manual-copy-box {
+            background: #0F172A;
+            border-color: #475569;
+        }
+        body[data-theme="dark_cyber"] .manual-copy-label { color: #94A3B8; }
+        body[data-theme="dark_cyber"] .manual-copy-val { color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .manual-sms-textarea {
+            background: #1E293B;
+            border-color: #334155;
+            color: #FFFFFF;
+        }
+        body[data-theme="dark_cyber"] .manual-code-preview,
+        body[data-theme="dark_cyber"] .manual-code-badge {
+            background: rgba(0, 179, 126, 0.14);
+            border-color: rgba(0, 179, 126, 0.35);
+            color: #6EE7B7;
+        }
+        body[data-theme="dark_cyber"] .manual-wait-title { color: #FFFFFF; }
+        body[data-theme="dark_cyber"] .manual-wait-desc { color: #94A3B8; }
+        body[data-theme="dark_cyber"] .manual-wait-tip {
+            background: #1E293B;
+            border-color: #334155;
+            color: #CBD5E1;
+        }
+        body[data-theme="dark_cyber"] .manual-reject-icon {
+            background: rgba(239, 68, 68, 0.18);
+            color: #F87171;
+        }
+        body[data-theme="dark_cyber"] .manual-reject-reason {
+            background: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #FCA5A5;
+        }
 
         /* =========================================================
            FESTIVE SEASON LAYER — ADAPTS TO SELECTED PORTAL THEME
@@ -1241,8 +1556,8 @@
 
                     <!-- CLASSIC VOUCHER TOGGLE ROW -->
                     <div class="classic-voucher-bar">
-                        <span>Already have a voucher code?</span>
-                        <button type="button" class="voucher-toggle-link" id="toggleVoucherBtn">Voucher &rarr;</button>
+                        <span>Already have a voucher or M-Pesa code?</span>
+                        <button type="button" class="voucher-toggle-link" id="toggleVoucherBtn">Reconnect &rarr;</button>
                     </div>
                 </div>
 
@@ -1321,6 +1636,142 @@
                     </div>
 
                     <button class="btn btn-primary" id="btnPay">Pay with M-Pesa</button>
+
+                    <!-- SHOWN ONLY IF ISP ENABLED MANUAL FALLBACK -->
+                    <button type="button" class="btn-manual-secondary" id="btnSwitchManual" style="display: none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+                        </svg>
+                        <span>Pay Manually via M-Pesa</span>
+                    </button>
+
+                    <!-- AUTO-DETECTED STK DELAY PROMPT (HIDDEN BY DEFAULT) -->
+                    <div class="stk-delay-banner" id="stkDelayBanner">
+                        <span id="stkDelayText">Taking longer than usual? No M-Pesa prompt yet? Switch to manual M-Pesa payment and paste your confirmation SMS.</span>
+                        <button type="button" class="btn btn-dark" id="btnDelaySwitchManual" style="padding: 10px 12px; font-size: 0.82rem;">Pay Manually Instead &rarr;</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM MANUAL M-PESA FALLBACK MODAL -->
+    <div class="mpesa-modal-overlay" id="manualPayModalOverlay" role="dialog" aria-modal="true" aria-labelledby="manualPayModalTitle">
+        <div class="mpesa-modal-card">
+            <div class="portal-accent-bar"></div>
+            <div class="mpesa-modal-body">
+                <div class="mpesa-modal-header">
+                    <h2 class="mpesa-modal-title" id="manualPayModalTitle">Manual M-Pesa Payment</h2>
+                    <button type="button" class="mpesa-modal-close" id="closeManualPayModal" aria-label="Close manual payment">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- AUTO-TRIGGERED REASON BANNER -->
+                <div class="manual-alert-banner" id="manualTriggerBanner">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="manualTriggerReason">M-Pesa STK prompt failed or timed out. Follow the steps below to complete payment manually.</span>
+                </div>
+
+                <div class="modal-pkg-summary">
+                    <div>
+                        <div class="modal-pkg-label">Selected Plan</div>
+                        <div class="modal-pkg-name" id="manualPkgName">Wi-Fi Plan</div>
+                    </div>
+                    <div class="modal-pkg-price" id="manualPkgPrice">KES 0</div>
+                </div>
+
+                <!-- VIEW 1: INSTRUCTIONS + PASTE SMS -->
+                <div id="manualPayFormView">
+                    <div class="manual-step-box">
+                        <div class="manual-step-title">Step 1: Send Exact Amount via M-Pesa</div>
+                        <div class="manual-step-desc" id="manualStep1Desc">Go to M-Pesa and pay the exact package amount to the details below:</div>
+
+                        <div class="manual-copy-box">
+                            <div class="manual-copy-meta">
+                                <div class="manual-copy-label" id="manualCopyNumberLabel">Till Number</div>
+                                <div class="manual-copy-val" id="manualCopyNumberVal">--</div>
+                            </div>
+                            <button type="button" class="btn-copy-pill" id="btnCopyManualNumber">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+
+                        <div class="manual-copy-box" id="manualCopyAccountRow" style="display: none;">
+                            <div class="manual-copy-meta">
+                                <div class="manual-copy-label">Account Number</div>
+                                <div class="manual-copy-val" id="manualCopyAccountVal">--</div>
+                            </div>
+                            <button type="button" class="btn-copy-pill" id="btnCopyManualAccount">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+
+                        <div class="manual-recipient-note" id="manualRecipientNote">
+                            Confirm recipient name: <strong id="manualRecipientName"></strong>
+                        </div>
+                    </div>
+
+                    <div class="label-row">
+                        <label for="manualPhoneInput" class="field-label">Step 2: Your Phone Number (for SMS voucher)</label>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                        </span>
+                        <input type="tel" id="manualPhoneInput" placeholder="07XXXXXXXX" inputmode="tel" autocomplete="tel">
+                    </div>
+
+                    <div class="label-row">
+                        <label for="manualSmsInput" class="field-label">Paste Full M-Pesa Confirmation SMS</label>
+                    </div>
+                    <textarea id="manualSmsInput" class="manual-sms-textarea" placeholder="Paste the full M-Pesa message here (e.g. SGF7K9L2M1 Confirmed. Ksh20.00 paid to...)"></textarea>
+
+                    <div class="manual-code-preview" id="manualCodePreview">
+                        <span>M-Pesa Code Detected:</span>
+                        <code id="manualDetectedCode">--</code>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" id="btnSubmitManualPay" style="margin-top: 12px;">Submit M-Pesa Message</button>
+                    <button type="button" class="btn-manual-secondary" id="btnBackToStk">Back to M-Pesa STK Push</button>
+                </div>
+
+                <!-- VIEW 2: WAITING FOR ISP APPROVAL -->
+                <div class="manual-wait-box" id="manualPayWaitView">
+                    <div class="pkg-spinner-ring"></div>
+                    <div class="manual-wait-title">Waiting for Confirmation</div>
+                    <div class="manual-code-badge">
+                        <span>M-Pesa Code:</span>
+                        <code id="manualSubmittedCode">--</code>
+                    </div>
+                    <div class="manual-wait-desc">
+                        Your M-Pesa message has been received. Confirmation usually takes <strong>1–2 minutes</strong>. Keep this page open to connect automatically.
+                    </div>
+                    <div class="manual-wait-tip">
+                        <strong>Tip:</strong> Once approved (in 1–2 mins), you will connect automatically here—or you can tap <strong>Reconnect</strong> anytime using either your <strong>M-Pesa code</strong> or the <strong>SMS voucher</strong> sent to your phone.
+                    </div>
+                    <div class="manual-wait-actions">
+                        <button type="button" class="btn btn-dark" id="btnManualGoReconnect">Use M-Pesa Code / Voucher to Reconnect</button>
+                        <a href="#" class="btn-manual-secondary" id="manualSupportCallBtn" style="display: none; text-decoration: none; margin-top: 0;">Call Support</a>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: REJECTED / RETRY -->
+                <div class="manual-reject-box" id="manualPayRejectedView">
+                    <div class="manual-reject-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    </div>
+                    <div class="manual-wait-title">Payment Not Confirmed</div>
+                    <div class="manual-reject-reason" id="manualRejectReasonText">Payment could not be confirmed. Please check your M-Pesa SMS and try again.</div>
+                    <button type="button" class="btn btn-primary" id="btnManualRetry">Check &amp; Resubmit SMS</button>
                 </div>
             </div>
         </div>
@@ -1392,7 +1843,7 @@
             if (toggleVoucherBtn && voucherSection) {
                 toggleVoucherBtn.addEventListener('click', () => {
                     const isOpen = voucherSection.classList.toggle('open');
-                    toggleVoucherBtn.innerHTML = isOpen ? 'Hide Voucher' : 'Voucher &rarr;';
+                    toggleVoucherBtn.innerHTML = isOpen ? 'Hide Reconnect' : 'Reconnect &rarr;';
                     if (isOpen) {
                         voucherSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         const vInput = document.getElementById('voucherInput');
@@ -1408,7 +1859,7 @@
 
                     if (document.body.dataset.theme === 'classic' && voucherSection && voucherSection.classList.contains('open')) {
                         voucherSection.classList.remove('open');
-                        if (toggleVoucherBtn) toggleVoucherBtn.innerHTML = 'Voucher &rarr;';
+                        if (toggleVoucherBtn) toggleVoucherBtn.innerHTML = 'Reconnect &rarr;';
                     }
 
                     const nameEl = pkgBtn.querySelector('.pkg-name');

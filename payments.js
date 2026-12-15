@@ -63,6 +63,15 @@ document.addEventListener("DOMContentLoaded", () => {
         return false;
     }
 
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
     window.showToast = function (message, type = "success") {
         const container = document.getElementById("toastContainer");
         const toast = document.createElement("div");
@@ -74,6 +83,27 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => toast.classList.add("show"), 10);
         setTimeout(() => { toast.classList.remove("show"); setTimeout(() => toast.remove(), 300); }, 3500);
     };
+
+    // --- MODE SWITCHER (M-PESA LEDGER vs MANUAL PAYMENTS) ---
+    const ledgerSection = document.getElementById("ledgerSection");
+    const manualPaymentsSection = document.getElementById("manualPaymentsSection");
+    const modeButtons = document.querySelectorAll("#paymentsModeSwitcher .mode-btn");
+
+    modeButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            modeButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const mode = btn.dataset.mode;
+            if (mode === "manual") {
+                if (ledgerSection) ledgerSection.style.display = "none";
+                if (manualPaymentsSection) manualPaymentsSection.style.display = "flex";
+                loadManualPayments();
+            } else {
+                if (manualPaymentsSection) manualPaymentsSection.style.display = "none";
+                if (ledgerSection) ledgerSection.style.display = "flex";
+            }
+        });
+    });
 
     // --- PRESET CHIPS ---
     const topUpInput = document.getElementById("walletTopUpAmount");
@@ -364,14 +394,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
-    window.copyText = function (text) {
-        if (!text) return showToast("No voucher code to copy.", "error");
-        navigator.clipboard.writeText(text).then(() => showToast(`Voucher ${text} copied!`));
+    window.copyText = function (text, label = "Voucher") {
+        if (!text) return showToast(`No ${label.toLowerCase()} code to copy.`, "error");
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} ${text} copied!`));
     };
 
-    document.querySelectorAll(".filter-btn").forEach(btn => {
+    const ledgerFilterBtns = document.querySelectorAll("#ledgerFilterTabs .filter-btn");
+    ledgerFilterBtns.forEach(btn => {
         btn.addEventListener("click", (e) => {
-            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            ledgerFilterBtns.forEach(b => b.classList.remove("active"));
             e.target.classList.add("active");
             currentFilter = e.target.dataset.filter;
             renderPayments();
@@ -379,12 +410,343 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.getElementById("searchPayments").addEventListener("input", renderPayments);
+
+    // --- ERASE FAILED PAYMENTS MODAL ---
+    const clearFailedModal = document.getElementById("clearFailedModal");
+    const clearFailedRangeInput = document.getElementById("clearFailedRange");
+    const clearFailedRangeCards = document.querySelectorAll("#clearFailedRangeGrid .range-card");
+    const confirmClearFailedBtn = document.getElementById("confirmClearFailedBtn");
+
+    function closeClearFailedModal() {
+        if (clearFailedModal) clearFailedModal.classList.remove("active");
+    }
+
+    clearFailedRangeCards.forEach(card => {
+        card.addEventListener("click", () => {
+            clearFailedRangeCards.forEach(c => c.classList.remove("active"));
+            card.classList.add("active");
+            if (clearFailedRangeInput) clearFailedRangeInput.value = card.dataset.range || "7d";
+        });
+    });
+
+    document.getElementById("btnOpenClearFailed")?.addEventListener("click", () => {
+        if (clearFailedModal) clearFailedModal.classList.add("active");
+    });
+    document.getElementById("closeClearFailedBtn")?.addEventListener("click", closeClearFailedModal);
+    document.getElementById("cancelClearFailedBtn")?.addEventListener("click", closeClearFailedModal);
+    clearFailedModal?.addEventListener("click", (e) => {
+        if (e.target === clearFailedModal) closeClearFailedModal();
+    });
+
+    confirmClearFailedBtn?.addEventListener("click", async () => {
+        const range = (clearFailedRangeInput?.value || "7d").trim();
+        const origHtml = confirmClearFailedBtn.innerHTML;
+        confirmClearFailedBtn.disabled = true;
+        confirmClearFailedBtn.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Erasing...`;
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: confirmClearFailedBtn });
+
+        try {
+            const res = await fetch(`${API_ADMIN}/payments-ledger/failed?range=${encodeURIComponent(range)}`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Failed to erase failed payments.");
+
+            closeClearFailedModal();
+            showToast(data.message || "Failed payments erased.", "success");
+            loadPayments();
+        } catch (err) {
+            showToast(err.message || "Failed to erase failed payments.", "error");
+        } finally {
+            confirmClearFailedBtn.disabled = false;
+            confirmClearFailedBtn.innerHTML = origHtml;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: confirmClearFailedBtn });
+        }
+    });
+
+    // --- MANUAL M-PESA PAYMENTS APPROVAL QUEUE ---
+    let allManualPayments = [];
+    let manualFilter = "all";
+
+    function renderMatchBadge(item) {
+        const ms = String(item.match_status || "review").toLowerCase();
+        if (ms === "verified_match") {
+            return `<span class="match-pill verified"><i data-lucide="check-circle" width="11"></i> Amount &amp; Name Matched</span>`;
+        }
+        if (ms === "amount_mismatch") {
+            const parsedAmt = item.parsed_amount !== null && item.parsed_amount !== undefined
+                ? `KES ${Number(item.parsed_amount).toLocaleString()}`
+                : "Short";
+            return `<span class="match-pill danger"><i data-lucide="alert-triangle" width="11"></i> Amount Mismatch (${parsedAmt})</span>`;
+        }
+        if (ms === "name_mismatch") {
+            return `<span class="match-pill warn"><i data-lucide="alert-circle" width="11"></i> Check Recipient Name</span>`;
+        }
+        return `<span class="match-pill warn"><i data-lucide="eye" width="11"></i> Manual Review</span>`;
+    }
+
+    function updateManualKPIs(counts) {
+        const c = counts || { pending: 0, approved: 0, rejected: 0, total: 0 };
+        const pendingEl = document.getElementById("manual-kpi-pending");
+        const approvedEl = document.getElementById("manual-kpi-approved");
+        const rejectedEl = document.getElementById("manual-kpi-rejected");
+        const totalEl = document.getElementById("manual-kpi-total");
+        const badgeEl = document.getElementById("manualPendingBadge");
+
+        if (pendingEl) pendingEl.textContent = Number(c.pending || 0).toLocaleString();
+        if (approvedEl) approvedEl.textContent = Number(c.approved || 0).toLocaleString();
+        if (rejectedEl) rejectedEl.textContent = Number(c.rejected || 0).toLocaleString();
+        if (totalEl) totalEl.textContent = Number(c.total || 0).toLocaleString();
+
+        if (badgeEl) {
+            const pCount = Number(c.pending || 0);
+            badgeEl.textContent = pCount > 99 ? "99+" : String(pCount);
+            badgeEl.style.display = pCount > 0 ? "inline-flex" : "none";
+        }
+    }
+
+    async function loadManualPayments() {
+        try {
+            const res = await fetch(`${API_ADMIN}/manual-payments`, {
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            if (!res.ok) throw new Error("Failed to fetch manual payments");
+
+            const data = await res.json();
+            allManualPayments = Array.isArray(data.items) ? data.items : [];
+            updateManualKPIs(data.counts);
+            renderManualPayments();
+        } catch (err) {
+            console.error("Failed to fetch manual payments:", err);
+        }
+    }
+
+    function renderManualPayments() {
+        const tbody = document.getElementById("manual-payments-tbody");
+        if (!tbody) return;
+        const term = (document.getElementById("searchManualPayments")?.value || "").trim().toLowerCase();
+
+        const filtered = allManualPayments.filter(item => {
+            const stat = String(item.status || "pending").toLowerCase();
+            if (manualFilter !== "all" && stat !== manualFilter) return false;
+            if (term) {
+                return (
+                    (item.mpesa_code || "").toLowerCase().includes(term) ||
+                    (item.phone || "").toLowerCase().includes(term) ||
+                    (item.raw_sms || "").toLowerCase().includes(term) ||
+                    (item.package_name || "").toLowerCase().includes(term) ||
+                    (item.voucher_code || "").toLowerCase().includes(term) ||
+                    (item.router_identity || "").toLowerCase().includes(term)
+                );
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 32px;">No manual M-Pesa submissions found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(item => {
+            const stat = String(item.status || "pending").toLowerCase();
+            const statusClass = stat === "approved" ? "status-success" : stat === "pending" ? "status-pending" : "status-failed";
+            const statusExtra = stat === "approved" && item.voucher_code
+                ? `<div style="margin-top:5px;"><span class="code-pill" style="color:var(--primary);background:var(--primary-light);border-color:var(--primary-light);">${escapeHtml(item.voucher_code)}</span></div>`
+                : (stat === "rejected" && item.rejection_reason
+                    ? `<div style="font-size:0.7rem;color:var(--red);margin-top:4px;max-width:150px;">${escapeHtml(item.rejection_reason)}</div>`
+                    : "");
+
+            const siteSub = item.router_identity
+                ? `Site: ${escapeHtml(item.router_identity)}`
+                : (item.mac_address ? `MAC: ${escapeHtml(item.mac_address)}` : "Hotspot Portal");
+
+            const parsedAmtLine = (item.parsed_amount !== null && item.parsed_amount !== undefined)
+                ? `<div style="font-size:0.72rem;color:var(--text-muted);">SMS Amt: KES ${Number(item.parsed_amount).toLocaleString()}</div>`
+                : "";
+
+            const actionsHtml = stat === "pending"
+                ? `<div class="manual-action-row">
+                       <button type="button" class="btn-approve-sm" onclick="openApproveManualModal('${escapeHtml(item.id)}')"><i data-lucide="check" width="13"></i> Approve</button>
+                       <button type="button" class="btn-reject-sm" onclick="openRejectManualModal('${escapeHtml(item.id)}')"><i data-lucide="x" width="13"></i> Reject</button>
+                   </div>`
+                : (stat === "approved" && item.voucher_code
+                    ? `<button type="button" class="action-btn" onclick="copyText('${escapeHtml(item.voucher_code)}', 'Voucher')" title="Copy Issued Voucher"><i data-lucide="copy" width="15"></i></button>`
+                    : `<span style="font-size:0.74rem;color:var(--text-muted);">Reviewed</span>`);
+
+            return `
+                <tr>
+                    <td data-label="Submitted" style="font-weight: 500;">${formatDate(item.created_at)}</td>
+                    <td data-label="Customer">
+                        <div style="font-weight: 600;">${escapeHtml(item.phone || "Unknown")}</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);">${siteSub}</div>
+                    </td>
+                    <td data-label="Plan">
+                        <div style="font-weight: 600;">${escapeHtml(item.package_name || "Wi-Fi Plan")}</div>
+                        <div style="font-size: 0.76rem; color: var(--text-dark); font-weight: 600;">KES ${Number(item.expected_amount || 0).toLocaleString()}</div>
+                        ${parsedAmtLine}
+                    </td>
+                    <td data-label="M-Pesa Code">
+                        <div><span class="code-pill">${escapeHtml(item.mpesa_code || "--")}</span></div>
+                        ${renderMatchBadge(item)}
+                    </td>
+                    <td data-label="M-Pesa SMS">
+                        <div class="sms-snippet">${escapeHtml(item.raw_sms || "")}</div>
+                        <button type="button" class="btn-link-sms" onclick="openManualSmsModal('${escapeHtml(item.id)}')"><i data-lucide="maximize-2" width="11"></i> View Full SMS</button>
+                    </td>
+                    <td data-label="Status">
+                        <span class="status-pill ${statusClass}">${stat.toUpperCase()}</span>
+                        ${statusExtra}
+                    </td>
+                    <td data-label="Actions" style="text-align: right;">${actionsHtml}</td>
+                </tr>
+            `;
+        }).join("");
+
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: tbody });
+    }
+
+    const manualFilterBtns = document.querySelectorAll("#manualFilterTabs .filter-btn");
+    manualFilterBtns.forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            manualFilterBtns.forEach(b => b.classList.remove("active"));
+            e.target.classList.add("active");
+            manualFilter = e.target.dataset.filter || "all";
+            renderManualPayments();
+        });
+    });
+
+    document.getElementById("searchManualPayments")?.addEventListener("input", renderManualPayments);
+
+    // --- MANUAL APPROVE / REJECT / FULL SMS MODALS ---
+    const manualApproveModal = document.getElementById("manualApproveModal");
+    const manualRejectModal = document.getElementById("manualRejectModal");
+    const manualSmsModal = document.getElementById("manualSmsModal");
+
+    window.openManualSmsModal = function (id) {
+        const item = allManualPayments.find(x => String(x.id) === String(id));
+        if (!item || !manualSmsModal) return;
+        const body = document.getElementById("manualSmsModalBody");
+        if (body) body.textContent = item.raw_sms || "No SMS content.";
+        manualSmsModal.classList.add("active");
+    };
+
+    window.openApproveManualModal = function (id) {
+        const item = allManualPayments.find(x => String(x.id) === String(id));
+        if (!item || !manualApproveModal) return;
+        document.getElementById("approveManualId").value = item.id;
+        const summary = document.getElementById("approveManualSummary");
+        if (summary) {
+            summary.innerHTML = `
+                <div class="approve-summary-row"><span>Customer Phone</span><span>${escapeHtml(item.phone)}</span></div>
+                <div class="approve-summary-row"><span>Package</span><span>${escapeHtml(item.package_name || "Wi-Fi Plan")}</span></div>
+                <div class="approve-summary-row"><span>Expected Amount</span><span>KES ${Number(item.expected_amount || 0).toLocaleString()}</span></div>
+                <div class="approve-summary-row"><span>M-Pesa Code</span><span style="font-family:monospace;">${escapeHtml(item.mpesa_code)}</span></div>
+                ${item.parsed_recipient ? `<div class="approve-summary-row"><span>Parsed Recipient</span><span>${escapeHtml(item.parsed_recipient)}</span></div>` : ""}
+            `;
+        }
+        manualApproveModal.classList.add("active");
+    };
+
+    window.openRejectManualModal = function (id) {
+        const item = allManualPayments.find(x => String(x.id) === String(id));
+        if (!item || !manualRejectModal) return;
+        document.getElementById("rejectManualId").value = item.id;
+        const codeEl = document.getElementById("rejectManualCode");
+        if (codeEl) codeEl.textContent = item.mpesa_code || "--";
+        const reasonInput = document.getElementById("rejectManualReason");
+        if (reasonInput) reasonInput.value = "";
+        manualRejectModal.classList.add("active");
+    };
+
+    document.getElementById("closeManualSmsBtn")?.addEventListener("click", () => manualSmsModal.classList.remove("active"));
+    document.getElementById("okManualSmsBtn")?.addEventListener("click", () => manualSmsModal.classList.remove("active"));
+    manualSmsModal?.addEventListener("click", (e) => { if (e.target === manualSmsModal) manualSmsModal.classList.remove("active"); });
+
+    document.getElementById("closeManualApproveBtn")?.addEventListener("click", () => manualApproveModal.classList.remove("active"));
+    document.getElementById("cancelManualApproveBtn")?.addEventListener("click", () => manualApproveModal.classList.remove("active"));
+    manualApproveModal?.addEventListener("click", (e) => { if (e.target === manualApproveModal) manualApproveModal.classList.remove("active"); });
+
+    document.getElementById("closeManualRejectBtn")?.addEventListener("click", () => manualRejectModal.classList.remove("active"));
+    document.getElementById("cancelManualRejectBtn")?.addEventListener("click", () => manualRejectModal.classList.remove("active"));
+    manualRejectModal?.addEventListener("click", (e) => { if (e.target === manualRejectModal) manualRejectModal.classList.remove("active"); });
+
+    const confirmManualApproveBtn = document.getElementById("confirmManualApproveBtn");
+    confirmManualApproveBtn?.addEventListener("click", async () => {
+        const id = document.getElementById("approveManualId")?.value;
+        if (!id) return;
+        const origHtml = confirmManualApproveBtn.innerHTML;
+        confirmManualApproveBtn.disabled = true;
+        confirmManualApproveBtn.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Approving...`;
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: confirmManualApproveBtn });
+
+        try {
+            const res = await fetch(`${API_ADMIN}/manual-payments/${encodeURIComponent(id)}/approve`, {
+                method: "POST",
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Failed to approve manual payment.");
+
+            manualApproveModal.classList.remove("active");
+            showToast(data.message || "Manual payment approved & user connected!", "success");
+            loadManualPayments();
+            loadPayments();
+        } catch (err) {
+            showToast(err.message || "Approval failed.", "error");
+        } finally {
+            confirmManualApproveBtn.disabled = false;
+            confirmManualApproveBtn.innerHTML = origHtml;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: confirmManualApproveBtn });
+        }
+    });
+
+    const confirmManualRejectBtn = document.getElementById("confirmManualRejectBtn");
+    confirmManualRejectBtn?.addEventListener("click", async () => {
+        const id = document.getElementById("rejectManualId")?.value;
+        if (!id) return;
+        const reason = (document.getElementById("rejectManualReason")?.value || "").trim();
+        const origHtml = confirmManualRejectBtn.innerHTML;
+        confirmManualRejectBtn.disabled = true;
+        confirmManualRejectBtn.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Rejecting...`;
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: confirmManualRejectBtn });
+
+        try {
+            const res = await fetch(`${API_ADMIN}/manual-payments/${encodeURIComponent(id)}/reject`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${ispToken}`
+                },
+                body: JSON.stringify({ reason })
+            });
+            if (checkAuthError(res)) return;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Failed to reject manual payment.");
+
+            manualRejectModal.classList.remove("active");
+            showToast(data.message || "Manual payment rejected.", "success");
+            loadManualPayments();
+        } catch (err) {
+            showToast(err.message || "Rejection failed.", "error");
+        } finally {
+            confirmManualRejectBtn.disabled = false;
+            confirmManualRejectBtn.innerHTML = origHtml;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: confirmManualRejectBtn });
+        }
+    });
+
     document.getElementById("btnRefreshAll").addEventListener("click", () => {
         loadBillingStatus();
         loadPayments();
+        loadManualPayments();
         showToast("Payments & wallet refreshed.");
     });
 
     loadBillingStatus();
     loadPayments();
+    loadManualPayments();
 });

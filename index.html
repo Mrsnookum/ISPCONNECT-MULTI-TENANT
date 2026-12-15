@@ -3,15 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ISPConnect | Smart Wi-Fi. Simple Billing.</title>
-    <meta name="title" content="ISPConnect — Automate Your ISP Hotspot & PPPoE Billing">
-    <meta name="description" content="Automate your MikroTik Wi-Fi hotspot and PPPoE home/fiber subscribers, collect M-Pesa payments, send SMS vouchers, and scale your Kenyan ISP with ISPConnect Cloud or Enterprise.">
+    <title>ISPConnect | MikroTik Hotspot &amp; PPPoE Billing System in Kenya</title>
+    <meta name="title" content="ISPConnect — MikroTik Hotspot & PPPoE Billing System in Kenya">
+    <meta name="description" content="Automated MikroTik Wi-Fi hotspot and PPPoE billing system in Kenya. Collect instant M-Pesa STK Push & manual payments, send SMS vouchers, and manage up to 5 routers for KES 1,300/month flat.">
+    <meta name="keywords" content="ISP billing system Kenya, WiFi billing system Kenya, MikroTik hotspot billing system Kenya, PPPoE billing system Kenya, M-Pesa WiFi billing, MikroTik M-Pesa integration, hotspot voucher system Kenya">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ispconnect.co.ke/">
 
     <!-- Open Graph / WhatsApp / Facebook -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ISPConnect Kenya">
+    <meta property="og:locale" content="en_KE">
     <meta property="og:url" content="https://ispconnect.co.ke/">
-    <meta property="og:title" content="ISPConnect — Automate Your ISP Hotspot & PPPoE Billing">
-    <meta property="og:description" content="Automate your MikroTik Wi-Fi hotspot and PPPoE home/fiber subscribers, collect M-Pesa payments, send SMS vouchers, and scale your Kenyan ISP with ISPConnect Cloud or Enterprise.">
+    <meta property="og:title" content="ISPConnect — MikroTik Hotspot & PPPoE Billing System in Kenya">
+    <meta property="og:description" content="Automate your MikroTik Wi-Fi hotspot and PPPoE home/fiber subscribers, collect M-Pesa payments, send SMS vouchers, and scale your Kenyan ISP from KES 1,300/month flat.">
     <meta property="og:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&h=630&fit=crop&q=80&fm=jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
@@ -20,9 +25,95 @@
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://ispconnect.co.ke/">
-    <meta name="twitter:title" content="ISPConnect — Automate Your ISP Hotspot & PPPoE Billing">
-    <meta name="twitter:description" content="Automate your MikroTik Wi-Fi hotspot and PPPoE home/fiber subscribers, collect M-Pesa payments, send SMS vouchers, and scale your Kenyan ISP with ISPConnect Cloud or Enterprise.">
+    <meta name="twitter:title" content="ISPConnect — MikroTik Hotspot & PPPoE Billing System in Kenya">
+    <meta name="twitter:description" content="Automate your MikroTik Wi-Fi hotspot and PPPoE subscribers, collect M-Pesa STK Push payments, and send SMS vouchers from KES 1,300/month flat.">
     <meta name="twitter:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&h=630&fit=crop&q=80&fm=jpg">
+
+    <!-- Structured Data (Organization, SoftwareApplication & FAQPage) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://ispconnect.co.ke/#organization",
+          "name": "ISPConnect Kenya",
+          "url": "https://ispconnect.co.ke/",
+          "logo": "https://ispconnect.co.ke/favicon.jpg",
+          "email": "support@ispconnect.co.ke",
+          "telephone": "+254712153539",
+          "areaServed": {
+            "@type": "Country",
+            "name": "Kenya"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "ISPConnect",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web, MikroTik RouterOS",
+          "url": "https://ispconnect.co.ke/",
+          "description": "Cloud and Enterprise MikroTik Hotspot and PPPoE ISP billing system for Kenya with automated M-Pesa STK Push, Manual M-Pesa fallback, FreeRADIUS, and Telegram/SMS alerts.",
+          "offers": {
+            "@type": "Offer",
+            "price": "1300",
+            "priceCurrency": "KES",
+            "priceValidUntil": "2027-12-31",
+            "availability": "https://schema.org/InStock",
+            "url": "https://ispconnect.co.ke/pricing.html"
+          },
+          "provider": {
+            "@id": "https://ispconnect.co.ke/#organization"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Do I need a public IP address on my MikroTik?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Your MikroTik initiates outbound connections to our RADIUS and provisioning endpoints, working smoothly behind NAT and CGNAT (Starlink, Faiba, Safaricom, Zuku). Only the backend server needs a public IP."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Where does the M-Pesa money go when customers pay?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Customer payments settle directly into your own connected Till, Paybill, or PayHero account. ISPConnect listens for payment confirmation and immediately activates the user's voucher on MikroTik."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does PPPoE billing work for home/apartment subscribers?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Each PPPoE subscriber costs KES 30 when onboarded and on each monthly renewal. You can either top up your PPPoE Wallet and activate or renew in one click, or choose Pay via M-Pesa to trigger an instant KES 30 STK Push and activate automatically on confirmation."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is the difference between ISPConnect Cloud and Enterprise?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "On ISPConnect Cloud (KES 1,300/month, includes up to 5 routers; +KES 250/mo per extra router), we host and maintain the servers, database, FreeRADIUS, and updates for you. With Enterprise, you purchase full ownership of the single-ISP system deployed on your own infrastructure with no monthly fees to ISPConnect."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Will the setup script overwrite my existing MikroTik configuration?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. The provisioning script targets only the hotspot/PPPoE interface, walled garden, and RADIUS client settings needed for billing without wiping your WAN or core routing rules."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
@@ -307,7 +398,7 @@
     <section class="hero-section" id="home">
         <div class="container hero">
             <div class="hero-content reveal">
-                <div class="hero-tag"><span class="pulse-dot"></span> Built for Kenyan MikroTik Hotspots & PPPoE ISPs</div>
+                <div class="hero-tag"><span class="pulse-dot"></span> Built for Kenyan MikroTik Hotspots &amp; PPPoE ISPs</div>
                 <h1>Smart Wi-Fi.<br><span>Simple Billing.</span></h1>
                 <p>Automate your MikroTik hotspot and PPPoE subscribers, collect instant M-Pesa STK Push payments, deliver SMS vouchers, and track revenue in real time — on our managed Cloud or your own dedicated Enterprise server.</p>
                 <div class="hero-actions">
@@ -327,7 +418,7 @@
                 </div>
             </div>
             <div class="hero-visual reveal reveal-delay-1">
-                <img src="Hero.png" alt="ISPConnect Dashboard and Mobile Captive Portal">
+                <img src="Hero.png" alt="ISPConnect MikroTik Hotspot and PPPoE Billing Dashboard and Mobile Captive Portal">
             </div>
         </div>
     </section>
@@ -346,15 +437,15 @@
     <section class="section" id="pppoe">
         <div class="container">
             <div class="section-header reveal">
-                <span class="section-tag">PPPoE & Home Internet</span>
-                <h2>Run Hotspot & PPPoE Subscribers Together</h2>
+                <span class="section-tag">PPPoE &amp; Home Internet</span>
+                <h2>Run Hotspot &amp; PPPoE Subscribers Together</h2>
                 <p>Provision home and apartment PPPoE routers via FreeRADIUS with live speed updates, online tracking, and flexible KES 30 onboarding or monthly renewal.</p>
             </div>
 
             <div class="pppoe-banner reveal">
                 <div>
                     <span class="badge badge-dark">New: PPPoE Management</span>
-                    <h3>Cloud FreeRADIUS Control for Home & Apartment Routers</h3>
+                    <h3>Cloud FreeRADIUS Control for Home &amp; Apartment Routers</h3>
                     <p>Create PPPoE plans separately from Hotspot packages, assign static or pooled IPs, push live CoA rate-limit changes or disconnects, and activate subscribers via your PPPoE Wallet or instant M-Pesa STK Push.</p>
                     <a href="register.html" class="btn btn-primary">
                         Try PPPoE Billing
@@ -362,12 +453,12 @@
                     </a>
                 </div>
                 <div class="pppoe-rate-card">
-                    <div class="pppoe-rate-tag">PPPoE Activation & Renewal</div>
+                    <div class="pppoe-rate-tag">PPPoE Activation &amp; Renewal</div>
                     <div class="pppoe-rate-price">KES 30 <span>/ user per cycle</span></div>
                     <ul class="pppoe-rate-list">
                         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Pay via PPPoE Wallet:</strong> Top up once and activate or renew in 1 click</span></li>
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Pay & Activate via M-Pesa:</strong> Instant KES 30 STK Push when onboarding</span></li>
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Live RADIUS & CoA:</strong> Instant credentials, speed caps, and disconnects</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Pay &amp; Activate via M-Pesa:</strong> Instant KES 30 STK Push when onboarding</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Live RADIUS &amp; CoA:</strong> Instant credentials, speed caps, and disconnects</span></li>
                     </ul>
                 </div>
             </div>
@@ -380,12 +471,12 @@
                 </div>
                 <div class="pppoe-step-card reveal reveal-delay-1">
                     <div class="pppoe-step-num">2</div>
-                    <h4>Add Subscriber & Pay KES 30</h4>
+                    <h4>Add Subscriber &amp; Pay KES 30</h4>
                     <p>Enter subscriber credentials and choose <strong>PPPoE Wallet</strong> for instant activation or <strong>Pay via M-Pesa</strong> for a direct KES 30 STK Push.</p>
                 </div>
                 <div class="pppoe-step-card reveal reveal-delay-2">
                     <div class="pppoe-step-num">3</div>
-                    <h4>Monitor, Renew & Enforce</h4>
+                    <h4>Monitor, Renew &amp; Enforce</h4>
                     <p>Track online status, assigned IPs, and upcoming expiries, then renew each month for KES 30 or suspend overdue accounts immediately.</p>
                 </div>
             </div>
@@ -430,7 +521,7 @@
                         <div class="step-number">3</div>
                         <div class="step-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg></div>
                     </div>
-                    <h3>Customers Pay & Connect</h3>
+                    <h3>Customers Pay &amp; Connect</h3>
                     <p>Users join your Wi-Fi, tap a package, enter their M-Pesa PIN, and connect automatically.</p>
                     <div class="step-footer-row">
                         <span class="badge badge-purple">Instant</span>
@@ -442,7 +533,7 @@
                         <div class="step-number">4</div>
                         <div class="step-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
                     </div>
-                    <h3>Monitor & Scale</h3>
+                    <h3>Monitor &amp; Scale</h3>
                     <p>Track active sessions, daily revenue, router heartbeats, and customer history from any phone.</p>
                     <div class="step-footer-row">
                         <span class="badge badge-green">Real-Time</span>
@@ -465,7 +556,7 @@
                 <div class="feature-card reveal">
                     <div class="feature-icon-lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg></div>
                     <h3>Automated M-Pesa STK Push</h3>
-                    <p>Seamless PayHero & Daraja integration with active transaction-status verification so paying users never stay stuck.</p>
+                    <p>Seamless PayHero &amp; Daraja integration with active transaction-status verification so paying users never stay stuck.</p>
                 </div>
                 <div class="feature-card reveal reveal-delay-1">
                     <div class="feature-icon-lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
@@ -474,8 +565,8 @@
                 </div>
                 <div class="feature-card reveal reveal-delay-2">
                     <div class="feature-icon-lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></div>
-                    <h3>Automated SMS Vouchers & Alerts</h3>
-                    <p>Deliver instant access codes and receive low-balance or router outage alerts via your prepaid SMS wallet.</p>
+                    <h3>Automated SMS Vouchers &amp; Alerts</h3>
+                    <p>Deliver instant access codes and receive low-balance or router outage alerts via Telegram or your prepaid SMS wallet.</p>
                 </div>
                 <div class="feature-card reveal">
                     <div class="feature-icon-lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></div>
@@ -484,12 +575,12 @@
                 </div>
                 <div class="feature-card reveal reveal-delay-1">
                     <div class="feature-icon-lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg></div>
-                    <h3>Real-Time Analytics & Reconnect</h3>
+                    <h3>Real-Time Analytics &amp; Reconnect</h3>
                     <p>Track revenue, active sessions, and MAC-bound vouchers — plus instant M-Pesa receipt reconnection for returning users.</p>
                 </div>
                 <div class="feature-card reveal reveal-delay-2">
                     <div class="feature-icon-lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
-                    <h3>Precision Speed & Expiry Control</h3>
+                    <h3>Precision Speed &amp; Expiry Control</h3>
                     <p>FreeRADIUS automatically enforces upload/download limits, device caps, data limits, and instant expiry disconnection.</p>
                 </div>
             </div>
@@ -544,12 +635,12 @@
                     </div>
                     <div class="pricing-body">
                         <ul class="pricing-list">
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>5 MikroTik Routers Included</strong> (+KES 250/mo per extra router) & unlimited customers</span></li>
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Hotspot & PPPoE Support</strong> — KES 30 per PPPoE onboarding or monthly renewal via wallet or M-Pesa</span></li>
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Zero Server Management</strong> — cloud hosting, SSL & FreeRADIUS included</span></li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>5 MikroTik Routers Included</strong> (+KES 250/mo per extra router) &amp; unlimited customers</span></li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Hotspot &amp; PPPoE Support</strong> — KES 30 per PPPoE onboarding or monthly renewal via wallet or M-Pesa</span></li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Zero Server Management</strong> — cloud hosting, SSL &amp; FreeRADIUS included</span></li>
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Automated M-Pesa STK Push</strong> directly to your Till/Paybill via PayHero</span></li>
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Custom Captive Portal</strong> branding & support phone number</span></li>
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Prepaid SMS, Payment & PPPoE Wallets</strong> with low-balance alerts</span></li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Custom Captive Portal</strong> branding &amp; support phone number</span></li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Prepaid SMS, Payment &amp; PPPoE Wallets</strong> with low-balance alerts</span></li>
                         </ul>
                         <div class="pricing-note">
                             <strong>Transparent billing:</strong> Test free for 14 days. Base plan covers up to 5 routers (+KES 250/mo per additional router). Pay-as-you-go SMS credits, tiered transaction wallet fees, and KES 30/cycle PPPoE activations/renewals apply as you use them.
@@ -577,7 +668,7 @@
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>100% System Ownership</strong> — complete codebase deployed exclusively for your ISP</span></li>
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>No Monthly Platform Fee</strong> — zero recurring SaaS fees to ISPConnect</span></li>
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>100% White-Label Brand</strong> — your custom domain, logo, and captive portal footer</span></li>
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Dedicated Setup & Handover</strong> — we install FastAPI, FreeRADIUS, database & MikroTik link</span></li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Dedicated Setup &amp; Handover</strong> — we install FastAPI, FreeRADIUS, database &amp; MikroTik link</span></li>
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg><span><strong>Custom Feature Tailoring</strong> — request bespoke workflows for your network</span></li>
                         </ul>
                         <div class="pricing-note">
@@ -685,12 +776,12 @@
                     <p>Smart Wi-Fi. Simple Billing. Automated MikroTik hotspot and PPPoE billing, M-Pesa STK Push, and SMS vouchers built for Kenyan ISPs.</p>
                 </div>
                 <div class="footer-links">
-                    <h4>Platform</h4>
+                    <h4>Solutions</h4>
                     <ul>
-                        <li><a href="#pppoe">PPPoE Billing</a></li>
-                        <li><a href="#how-it-works">How It Works</a></li>
-                        <li><a href="#features">Features</a></li>
-                        <li><a href="#pricing">Cloud & Enterprise</a></li>
+                        <li><a href="mikrotik-hotspot-billing.html">MikroTik Hotspot Billing</a></li>
+                        <li><a href="pppoe-billing-kenya.html">PPPoE Billing Kenya</a></li>
+                        <li><a href="mpesa-wifi-billing-kenya.html">M-Pesa Wi-Fi Billing</a></li>
+                        <li><a href="pricing.html">Pricing &amp; Plans</a></li>
                         <li><a href="register.html">Start Free Trial</a></li>
                     </ul>
                 </div>
@@ -714,7 +805,7 @@
             </div>
             <div class="footer-bottom">
                 <span>&copy; 2026 ISPConnect Kenya. All rights reserved.</span>
-                <span>Secure MikroTik & M-Pesa Automation</span>
+                <span>Secure MikroTik &amp; M-Pesa Automation</span>
             </div>
         </div>
     </footer>

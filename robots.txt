@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Block private admin & captive portal runtime pages from Google Search
+Disallow: /dashboard.html
+Disallow: /mikrotik.html
+Disallow: /customers.html
+Disallow: /packages.html
+Disallow: /voucher.html
+Disallow: /payments.html
+Disallow: /subscriptions.html
+Disallow: /sessions.html
+Disallow: /reports.html
+Disallow: /sms.html
+Disallow: /settings.html
+Disallow: /portal.html
+
+Sitemap: https://ispconnect.co.ke/sitemap.xml

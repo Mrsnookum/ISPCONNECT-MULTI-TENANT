@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-Pesa Wi-Fi Billing System in Kenya (STK Push + Manual Fallback) | ISPConnect</title>
+    <meta name="description" content="Accept automated M-Pesa STK Push and manual Till/Paybill/Pochi Wi-Fi payments in Kenya. Direct settlement to your account, SMS vouchers, and 1-tap Telegram approval.">
+    <meta name="keywords" content="M-Pesa WiFi billing Kenya, MikroTik M-Pesa STK push, PayHero WiFi billing Kenya, WiFi Till payment system Kenya, manual M-Pesa hotspot approval">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ispconnect.co.ke/mpesa-wifi-billing-kenya.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ISPConnect Kenya">
+    <meta property="og:locale" content="en_KE">
+    <meta property="og:url" content="https://ispconnect.co.ke/mpesa-wifi-billing-kenya.html">
+    <meta property="og:title" content="M-Pesa Wi-Fi Billing System in Kenya | ISPConnect">
+    <meta property="og:description" content="Direct M-Pesa STK Push settlement plus built-in Manual M-Pesa SMS fallback with 1-tap Telegram and dashboard approval.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&h=630&fit=crop&q=80&fm=jpg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="M-Pesa Wi-Fi Billing System in Kenya | ISPConnect">
+    <meta name="twitter:description" content="Never lose a Wi-Fi sale to STK delays. Automated M-Pesa STK Push + Manual M-Pesa SMS fallback for Kenyan ISPs.">
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&h=630&fit=crop&q=80&fm=jpg">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "ISPConnect M-Pesa Wi-Fi Billing",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, MikroTik RouterOS",
+      "url": "https://ispconnect.co.ke/mpesa-wifi-billing-kenya.html",
+      "description": "Kenyan M-Pesa Wi-Fi billing software with direct PayHero/Daraja STK Push settlement, Manual M-Pesa SMS fallback, and 1-tap Telegram approval.",
+      "offers": {
+        "@type": "Offer",
+        "price": "1300",
+        "priceCurrency": "KES",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
+    <style>
+        :root{--primary:#10B981;--primary-dark:#059669;--primary-soft:#ECFDF5;--bg:#F8FAFC;--card:#FFFFFF;--dark:#0F172A;--text:#111827;--muted:#64748B;--border:#E2E8F0;--shadow:0 10px 25px -5px rgba(15,23,42,0.07),0 4px 10px -4px rgba(15,23,42,0.04);}
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;}
+        html{scroll-behavior:smooth;overflow-x:hidden;}
+        body{background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+        a{text-decoration:none;color:inherit;} ul{list-style:none;}
+        .container{width:100%;max-width:1140px;margin:0 auto;padding:0 20px;}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:10px;font-weight:600;cursor:pointer;transition:all 0.2s ease;border:1.5px solid transparent;font-size:0.94rem;white-space:nowrap;}
+        .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(16,185,129,0.28);}
+        .btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);}
+        .btn-outline{background:#fff;color:var(--text);border-color:var(--border);}
+        .btn-outline:hover{border-color:var(--primary);color:var(--primary-dark);background:var(--primary-soft);}
+        .btn-ghost{background:transparent;color:var(--text);}
+        .btn-ghost:hover{color:var(--primary);}
+        nav{position:fixed;top:0;left:0;width:100%;background:rgba(255,255,255,0.92);backdrop-filter:blur(14px);z-index:100;border-bottom:1px solid rgba(226,232,240,0.8);}
+        .nav-container{display:flex;justify-content:space-between;align-items:center;height:70px;gap:12px;width:100%;padding:0 32px;}
+        .logo{font-size:1.32rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:9px;letter-spacing:-0.025em;}
+        .logo-icon{width:32px;height:32px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;}
+        .nav-actions{display:flex;align-items:center;gap:12px;}
+        .hero{padding:118px 0 64px;background:radial-gradient(circle at 80% 20%,rgba(16,185,129,0.12),transparent 45%);}
+        .breadcrumb{font-size:0.82rem;color:var(--muted);margin-bottom:16px;font-weight:500;}
+        .breadcrumb a:hover{color:var(--primary-dark);}
+        .tag{display:inline-block;padding:5px 13px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:16px;}
+        .hero h1{font-size:clamp(2rem,4.2vw,3.2rem);font-weight:800;line-height:1.12;letter-spacing:-0.03em;margin-bottom:18px;max-width:840px;}
+        .hero h1 span{color:var(--primary-dark);}
+        .hero p{font-size:1.06rem;color:var(--muted);max-width:680px;margin-bottom:28px;}
+        .hero-actions{display:flex;flex-wrap:wrap;gap:12px;}
+        .section{padding:68px 0;}
+        .section-white{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+        .section-title{font-size:clamp(1.55rem,3vw,2.15rem);font-weight:800;letter-spacing:-0.025em;margin-bottom:12px;}
+        .section-sub{color:var(--muted);max-width:660px;margin-bottom:36px;font-size:0.98rem;}
+        .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:var(--shadow);}
+        .card h3{font-size:1.08rem;font-weight:700;margin-bottom:8px;}
+        .card p{font-size:0.91rem;color:var(--muted);}
+        .cta-box{background:linear-gradient(135deg,#0F172A 0%,#064E3B 100%);color:#fff;border-radius:22px;padding:42px 32px;text-align:center;}
+        .cta-box h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:12px;}
+        .cta-box p{color:#CBD5E1;max-width:580px;margin:0 auto 26px;font-size:0.96rem;}
+        footer{background:var(--dark);color:#94A3B8;padding:56px 0 28px;}
+        .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:36px;margin-bottom:36px;}
+        .footer-grid h4{color:#fff;margin-bottom:14px;font-size:0.95rem;}
+        .footer-grid li{margin-bottom:9px;font-size:0.88rem;}
+        .footer-grid a:hover{color:#fff;}
+        .footer-bottom{padding-top:22px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.84rem;}
+        @media (max-width:900px){.grid-3,.footer-grid{grid-template-columns:1fr;}}
+        @media (max-width:640px){.nav-container{padding:0 16px;height:64px;}.hero{padding:96px 0 48px;}.section{padding:48px 0;}.hero-actions{flex-direction:column;}.hero-actions .btn{width:100%;}}
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg></span>
+                ISPConnect
+            </a>
+            <div class="nav-actions">
+                <a href="register.html" class="btn btn-ghost" style="padding:9px 12px;">Login</a>
+                <a href="register.html" class="btn btn-primary" style="padding:10px 18px;">Start Free Trial</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; M-Pesa Wi-Fi Billing Kenya</div>
+            <span class="tag">Direct M-Pesa Automation</span>
+            <h1>M-Pesa Wi-Fi Billing With <span>Direct Settlement</span> &amp; Manual Fallback</h1>
+            <p>Collect hotspot payments directly into your own Till, Paybill, or Pochi la Biashara. ISPConnect pairs instant PayHero M-Pesa STK Push with an automatic Manual M-Pesa SMS fallback so you never lose a customer when Safaricom STK is slow.</p>
+            <div class="hero-actions">
+                <a href="register.html" class="btn btn-primary">Start 14-Day Free Trial &rarr;</a>
+                <a href="pricing.html" class="btn btn-outline">Compare Flat-Fee Pricing</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="section section-white">
+        <div class="container">
+            <h2 class="section-title">Built to Recover Every Single M-Pesa Sale</h2>
+            <p class="section-sub">Zero middleman holding your money, zero fake M-Pesa codes, and instant customer reconnection.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>100% Direct Settlement</h3>
+                    <p>Money goes straight from your customer's phone into your own Till, Paybill, or PayHero wallet — no waiting days for payouts.</p>
+                </div>
+                <div class="card">
+                    <h3>Automatic Manual M-Pesa Fallback</h3>
+                    <p>If an STK Push fails or times out, the captive portal guides the user to pay manually and paste their M-Pesa confirmation SMS.</p>
+                </div>
+                <div class="card">
+                    <h3>1-Tap Telegram &amp; Dashboard Approval</h3>
+                    <p>ISPConnect parses the 10-character M-Pesa code, checks amount and recipient name, blocks duplicate codes, and lets you approve in 1 tap.</p>
+                </div>
+                <div class="card">
+                    <h3>Per-Router Payment Routing</h3>
+                    <p>Running multiple sites or partners? Route M-Pesa payments from each MikroTik router to its own dedicated PayHero channel.</p>
+                </div>
+                <div class="card">
+                    <h3>Active Callback Self-Healing</h3>
+                    <p>If a webhook is delayed, ISPConnect actively verifies the transaction status with PayHero so paying users connect without calling support.</p>
+                </div>
+                <div class="card">
+                    <h3>Reconnect With M-Pesa Receipt</h3>
+                    <p>Customers who switch devices or lose their session can reconnect anytime using either their SMS voucher or their 10-character M-Pesa code.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="cta-box">
+                <h2>Stop Losing Wi-Fi Sales to Failed STK Pushes</h2>
+                <p>Connect your M-Pesa Till or Paybill to ISPConnect in minutes and keep 100% of your hotspot revenue.</p>
+                <a href="register.html" class="btn btn-primary">Start 14-Day Free Trial &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>ISPConnect Kenya</h4>
+                    <p style="font-size:0.88rem;max-width:340px;">Automated MikroTik Hotspot and PPPoE ISP billing software built for Kenyan Wi-Fi providers.</p>
+                </div>
+                <div>
+                    <h4>Solutions</h4>
+                    <ul>
+                        <li><a href="mikrotik-hotspot-billing.html">MikroTik Hotspot Billing</a></li>
+                        <li><a href="pppoe-billing-kenya.html">PPPoE Billing Kenya</a></li>
+                        <li><a href="mpesa-wifi-billing-kenya.html">M-Pesa Wi-Fi Billing</a></li>
+                        <li><a href="pricing.html">Pricing &amp; Plans</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="https://wa.me/254712153539" target="_blank" rel="noopener">WhatsApp: +254 712 153 539</a></li>
+                        <li><a href="mailto:support@ispconnect.co.ke">support@ispconnect.co.ke</a></li>
+                        <li><a href="index.html">Back to Homepage</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 ISPConnect Kenya. All rights reserved.</span>
+                <span>MikroTik &amp; M-Pesa Automation</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

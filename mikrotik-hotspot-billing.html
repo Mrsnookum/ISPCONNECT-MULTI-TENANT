@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MikroTik Hotspot Billing System in Kenya | ISPConnect</title>
+    <meta name="description" content="Automate your MikroTik Wi-Fi hotspot in Kenya with instant M-Pesa STK Push, SMS vouchers, captive portal branding, and FreeRADIUS speed caps. KES 1,300/month flat for up to 5 routers.">
+    <meta name="keywords" content="MikroTik hotspot billing system Kenya, MikroTik WiFi billing Kenya, MikroTik M-Pesa hotspot setup, hotspot voucher system Kenya, captive portal MikroTik Kenya">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ispconnect.co.ke/mikrotik-hotspot-billing.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ISPConnect Kenya">
+    <meta property="og:locale" content="en_KE">
+    <meta property="og:url" content="https://ispconnect.co.ke/mikrotik-hotspot-billing.html">
+    <meta property="og:title" content="MikroTik Hotspot Billing System in Kenya | ISPConnect">
+    <meta property="og:description" content="Launch an automated MikroTik Wi-Fi hotspot with M-Pesa STK Push, manual M-Pesa fallback, and FreeRADIUS for KES 1,300/month flat (up to 5 routers).">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&h=630&fit=crop&q=80&fm=jpg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MikroTik Hotspot Billing System in Kenya | ISPConnect">
+    <meta name="twitter:description" content="Automate MikroTik Wi-Fi hotspots in Kenya with M-Pesa STK Push, SMS vouchers, and FreeRADIUS from KES 1,300/month flat.">
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&h=630&fit=crop&q=80&fm=jpg">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "ISPConnect MikroTik Hotspot Billing",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, MikroTik RouterOS",
+      "url": "https://ispconnect.co.ke/mikrotik-hotspot-billing.html",
+      "description": "Cloud MikroTik Hotspot billing system in Kenya with M-Pesa STK Push, Manual M-Pesa fallback, custom captive portal, and FreeRADIUS automation.",
+      "offers": {
+        "@type": "Offer",
+        "price": "1300",
+        "priceCurrency": "KES",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
+    <style>
+        :root{--primary:#10B981;--primary-dark:#059669;--primary-soft:#ECFDF5;--accent:#2563EB;--bg:#F8FAFC;--card:#FFFFFF;--dark:#0F172A;--text:#111827;--muted:#64748B;--border:#E2E8F0;--shadow:0 10px 25px -5px rgba(15,23,42,0.07),0 4px 10px -4px rgba(15,23,42,0.04);}
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;}
+        html{scroll-behavior:smooth;overflow-x:hidden;}
+        body{background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+        a{text-decoration:none;color:inherit;} ul{list-style:none;}
+        .container{width:100%;max-width:1140px;margin:0 auto;padding:0 20px;}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:10px;font-weight:600;cursor:pointer;transition:all 0.2s ease;border:1.5px solid transparent;font-size:0.94rem;white-space:nowrap;}
+        .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(16,185,129,0.28);}
+        .btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);}
+        .btn-outline{background:#fff;color:var(--text);border-color:var(--border);}
+        .btn-outline:hover{border-color:var(--primary);color:var(--primary-dark);background:var(--primary-soft);}
+        .btn-ghost{background:transparent;color:var(--text);}
+        .btn-ghost:hover{color:var(--primary);}
+        nav{position:fixed;top:0;left:0;width:100%;background:rgba(255,255,255,0.92);backdrop-filter:blur(14px);z-index:100;border-bottom:1px solid rgba(226,232,240,0.8);}
+        .nav-container{display:flex;justify-content:space-between;align-items:center;height:70px;gap:12px;width:100%;padding:0 32px;}
+        .logo{font-size:1.32rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:9px;letter-spacing:-0.025em;}
+        .logo-icon{width:32px;height:32px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;}
+        .nav-actions{display:flex;align-items:center;gap:12px;}
+        .hero{padding:118px 0 64px;background:radial-gradient(circle at 80% 20%,rgba(16,185,129,0.12),transparent 45%);}
+        .breadcrumb{font-size:0.82rem;color:var(--muted);margin-bottom:16px;font-weight:500;}
+        .breadcrumb a:hover{color:var(--primary-dark);}
+        .tag{display:inline-block;padding:5px 13px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:16px;}
+        .hero h1{font-size:clamp(2rem,4.2vw,3.2rem);font-weight:800;line-height:1.12;letter-spacing:-0.03em;margin-bottom:18px;max-width:820px;}
+        .hero h1 span{color:var(--primary-dark);}
+        .hero p{font-size:1.06rem;color:var(--muted);max-width:680px;margin-bottom:28px;}
+        .hero-actions{display:flex;flex-wrap:wrap;gap:12px;}
+        .section{padding:68px 0;}
+        .section-white{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+        .section-title{font-size:clamp(1.55rem,3vw,2.15rem);font-weight:800;letter-spacing:-0.025em;margin-bottom:12px;}
+        .section-sub{color:var(--muted);max-width:660px;margin-bottom:36px;font-size:0.98rem;}
+        .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+        .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:var(--shadow);}
+        .card h3{font-size:1.08rem;font-weight:700;margin-bottom:8px;}
+        .card p{font-size:0.91rem;color:var(--muted);}
+        .step-num{width:30px;height:30px;border-radius:8px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:0.85rem;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;}
+        .cta-box{background:linear-gradient(135deg,#0F172A 0%,#064E3B 100%);color:#fff;border-radius:22px;padding:42px 32px;text-align:center;}
+        .cta-box h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:12px;}
+        .cta-box p{color:#CBD5E1;max-width:580px;margin:0 auto 26px;font-size:0.96rem;}
+        footer{background:var(--dark);color:#94A3B8;padding:56px 0 28px;}
+        .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:36px;margin-bottom:36px;}
+        .footer-grid h4{color:#fff;margin-bottom:14px;font-size:0.95rem;}
+        .footer-grid li{margin-bottom:9px;font-size:0.88rem;}
+        .footer-grid a:hover{color:#fff;}
+        .footer-bottom{padding-top:22px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.84rem;}
+        @media (max-width:900px){.grid-3,.grid-2,.footer-grid{grid-template-columns:1fr;}}
+        @media (max-width:640px){.nav-container{padding:0 16px;height:64px;}.hero{padding:96px 0 48px;}.section{padding:48px 0;}.hero-actions{flex-direction:column;}.hero-actions .btn{width:100%;}}
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg></span>
+                ISPConnect
+            </a>
+            <div class="nav-actions">
+                <a href="register.html" class="btn btn-ghost" style="padding:9px 12px;">Login</a>
+                <a href="register.html" class="btn btn-primary" style="padding:10px 18px;">Start Free Trial</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; MikroTik Hotspot Billing Kenya</div>
+            <span class="tag">MikroTik Hotspot Automation</span>
+            <h1>MikroTik Hotspot Billing System Built for <span>Kenyan ISPs</span></h1>
+            <p>Turn any MikroTik router into a 24/7 self-service Wi-Fi business. Customers connect to your hotspot, pick a package, pay via M-Pesa STK Push or manual M-Pesa fallback, and get online automatically — with zero revenue commission.</p>
+            <div class="hero-actions">
+                <a href="register.html" class="btn btn-primary">Start 14-Day Free Trial &rarr;</a>
+                <a href="pricing.html" class="btn btn-outline">View Flat KES 1,300/mo Pricing</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="section section-white">
+        <div class="container">
+            <h2 class="section-title">Why Kenyan Hotspot Owners Choose ISPConnect</h2>
+            <p class="section-sub">Engineered for apartments, hostels, shopping centers, and rural WISPs running MikroTik RouterOS behind Starlink, Faiba, or Safaricom.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Works Behind CGNAT &amp; Starlink</h3>
+                    <p>No static public IP required. Your MikroTik connects securely over WireGuard/RADIUS to ISPConnect Cloud in under 10 minutes.</p>
+                </div>
+                <div class="card">
+                    <h3>Custom Branded Captive Portal</h3>
+                    <p>Choose from Classic, Modern Grid, or Dark Cyber portal themes with your ISP logo, brand colors, festive promos, and support phone.</p>
+                </div>
+                <div class="card">
+                    <h3>Precision FreeRADIUS Control</h3>
+                    <p>Automatically enforce upload/download speed limits, simultaneous device caps, data caps, and instant session disconnection on expiry.</p>
+                </div>
+                <div class="card">
+                    <h3>M-Pesa STK Push + Manual Fallback</h3>
+                    <p>Collect directly to your Till or Paybill. If Safaricom STK delays, customers paste their M-Pesa SMS and you approve in 1 tap from Telegram or Dashboard.</p>
+                </div>
+                <div class="card">
+                    <h3>MAC Auto-Reconnect &amp; Vouchers</h3>
+                    <p>Returning devices reconnect automatically without re-entering codes, or users can log back in anytime with their M-Pesa receipt or SMS voucher.</p>
+                </div>
+                <div class="card">
+                    <h3>Instant Router Outage Alerts</h3>
+                    <p>Get free real-time Telegram alerts the moment a MikroTik goes offline or recovers, showing downtime duration and affected users.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">How to Set Up MikroTik Hotspot Billing in 4 Steps</h2>
+            <p class="section-sub">No manual firewall hunting — ISPConnect generates your exact RouterOS provisioning script.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="step-num">1</span>
+                    <h3>Create Your ISPConnect Workspace</h3>
+                    <p>Sign up for your 14-day free trial, add your PayHero/M-Pesa credentials, and configure your hotspot packages (hourly, daily, weekly, or monthly).</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">2</span>
+                    <h3>Paste the Provisioning Script in WinBox</h3>
+                    <p>Copy your one-click RouterOS script into MikroTik Terminal. Walled garden, RADIUS client, and captive portal redirect configure automatically.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">3</span>
+                    <h3>Customers Pay &amp; Connect Instantly</h3>
+                    <p>Users join your Wi-Fi, tap a plan, enter their M-Pesa PIN, and FreeRADIUS authorizes their device immediately with your exact speed limit.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">4</span>
+                    <h3>Track Revenue &amp; Scale Up to 5 Routers</h3>
+                    <p>Monitor live sessions, daily M-Pesa collections, and router health from your phone or Telegram bot — all included in your flat KES 1,300/month plan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top:0;">
+        <div class="container">
+            <div class="cta-box">
+                <h2>Ready to Automate Your MikroTik Hotspot?</h2>
+                <p>Keep 100% of your hotspot revenue. Start your 14-day free trial today and connect up to 5 routers for KES 1,300/month flat.</p>
+                <a href="register.html" class="btn btn-primary">Create Free Account &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>ISPConnect Kenya</h4>
+                    <p style="font-size:0.88rem;max-width:340px;">Automated MikroTik Hotspot and PPPoE ISP billing software built for Kenyan Wi-Fi providers.</p>
+                </div>
+                <div>
+                    <h4>Solutions</h4>
+                    <ul>
+                        <li><a href="mikrotik-hotspot-billing.html">MikroTik Hotspot Billing</a></li>
+                        <li><a href="pppoe-billing-kenya.html">PPPoE Billing Kenya</a></li>
+                        <li><a href="mpesa-wifi-billing-kenya.html">M-Pesa Wi-Fi Billing</a></li>
+                        <li><a href="pricing.html">Pricing &amp; Plans</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="https://wa.me/254712153539" target="_blank" rel="noopener">WhatsApp: +254 712 153 539</a></li>
+                        <li><a href="mailto:support@ispconnect.co.ke">support@ispconnect.co.ke</a></li>
+                        <li><a href="index.html">Back to Homepage</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 ISPConnect Kenya. All rights reserved.</span>
+                <span>MikroTik &amp; M-Pesa Automation</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

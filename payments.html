@@ -69,6 +69,48 @@
         .page-header p { color: var(--text-muted); font-size: 0.85rem; }
         .btn-refresh { background: var(--blue); color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 
+        /* MODE SWITCHER (M-PESA LEDGER vs MANUAL PAYMENTS) */
+        .mode-switcher {
+            display: inline-flex;
+            align-items: center;
+            background: #E2E8F0;
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+            width: fit-content;
+            max-width: 100%;
+        }
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 9px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .mode-btn:hover { color: var(--text-dark); }
+        .mode-btn.active {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            box-shadow: var(--shadow-sm);
+        }
+        .mode-badge {
+            background: var(--red);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 99px;
+            line-height: 1.2;
+        }
+        .section-stack { display: flex; flex-direction: column; gap: 20px; }
+
         /* 2x2 KPI GRID */
         .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
         .kpi-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; }
@@ -78,6 +120,7 @@
         .kpi-icon.blue { background: var(--blue-light); color: var(--blue); }
         .kpi-icon.purple { background: var(--purple-light); color: var(--purple); }
         .kpi-icon.amber { background: var(--amber-light); color: var(--amber); }
+        .kpi-icon.red { background: var(--red-light); color: var(--red); }
         .kpi-tag { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
         .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
         .kpi-value { font-size: 1.35rem; font-weight: 700; color: var(--text-dark); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -97,14 +140,206 @@
         .topup-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
         .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .form-group label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-        .form-group input { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none; background: var(--card-bg); color: var(--text-dark); }
-        .form-group input:focus { border-color: var(--blue); }
+        .form-group input, .form-group textarea { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none; background: var(--card-bg); color: var(--text-dark); }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--blue); }
 
         .btn-primary { background: var(--blue); color: #fff; border: none; padding: 12px 22px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; height: 43px; }
         .btn-primary:hover { background: #0056b3; }
         .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
         .btn-green { background: var(--primary); }
         .btn-green:hover { background: #00996B; }
+        .btn-danger-outline {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-danger-outline:hover { background: #FEE2E2; border-color: #FCA5A5; }
+        .btn-danger {
+            background: var(--red);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-danger:hover { background: #DC2626; }
+        .btn-danger:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        /* MANUAL PAYMENTS TABLE ELEMENTS */
+        .match-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 99px;
+            margin-top: 5px;
+        }
+        .match-pill.verified { background: var(--primary-light); color: #047857; }
+        .match-pill.warn { background: var(--amber-light); color: #B45309; }
+        .match-pill.danger { background: var(--red-light); color: #DC2626; }
+        .sms-snippet {
+            max-width: 240px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .btn-link-sms {
+            background: transparent;
+            border: none;
+            color: var(--blue);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 0 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-link-sms:hover { text-decoration: underline; }
+        .manual-action-row { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+        .btn-approve-sm {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-approve-sm:hover { background: #00996B; }
+        .btn-reject-sm {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-reject-sm:hover { background: #FEE2E2; }
+
+        /* CUSTOM ACTION MODALS */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(3px);
+            z-index: 9950;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.active { display: flex; }
+        .modal-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 450px;
+            padding: 22px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .modal-title { font-size: 1.02rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .modal-close { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; border-radius: 6px; }
+        .modal-close:hover { background: #F1F5F9; color: var(--text-dark); }
+        .modal-desc { font-size: 0.83rem; color: var(--text-muted); line-height: 1.5; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+        .btn-cancel {
+            background: #F1F5F9;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-cancel:hover { background: #E2E8F0; }
+
+        .range-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .range-card {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+            background: #FFFFFF;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .range-card:hover { border-color: #94A3B8; background: #F8FAFC; }
+        .range-card.active { border-color: var(--red); background: #FEF2F2; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12); }
+        .range-card-title { font-size: 0.82rem; font-weight: 700; color: var(--text-dark); }
+        .range-card-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+        .safe-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #F0FDF9;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            font-size: 0.76rem;
+            line-height: 1.4;
+        }
+        .sms-full-box {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            color: var(--text-dark);
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .approve-summary-box {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.82rem;
+        }
+        .approve-summary-row { display: flex; justify-content: space-between; gap: 10px; }
+        .approve-summary-row span:first-child { color: var(--text-muted); }
+        .approve-summary-row span:last-child { font-weight: 600; color: var(--text-dark); }
 
         /* TOOLBAR & TABLE */
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -157,12 +392,17 @@
             .header { padding: 12px 16px; }
             .dashboard-container { padding: 16px 14px 32px; gap: 16px; }
             .page-header h1 { font-size: 1.3rem; }
+            .mode-switcher { width: 100%; }
+            .mode-btn { flex: 1; justify-content: center; padding: 9px 10px; font-size: 0.8rem; }
             .kpi-grid { gap: 10px; }
             .kpi-card { padding: 14px 12px; gap: 10px; }
             .kpi-value { font-size: 1.15rem; }
             .card { padding: 16px; }
             .topup-grid { grid-template-columns: 1fr; }
             .search-box { max-width: none; }
+            .range-grid { grid-template-columns: 1fr; }
+            .modal-actions { flex-direction: column-reverse; }
+            .modal-actions button { width: 100%; }
             .toast-container { left: 14px; right: 14px; bottom: 14px; max-width: none; }
 
             table, thead, tbody, th, td, tr { display: block; width: 100%; }
@@ -225,144 +465,350 @@
                 <div class="page-header">
                     <div class="page-eyebrow">Billing & Ledger</div>
                     <h1>Payments & Wallet</h1>
-                    <p>Manage your transaction fee wallet, monthly subscription, and customer M-Pesa ledger.</p>
+                    <p>Manage your transaction fee wallet, monthly subscription, customer M-Pesa ledger, and manual fallback approvals.</p>
                 </div>
                 <button class="btn-refresh" id="btnRefreshAll"><i data-lucide="refresh-cw" width="15"></i> Refresh</button>
             </div>
 
-            <!-- 2x2 RESPONSIVE KPI GRID -->
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-top">
-                        <div class="kpi-icon blue"><i data-lucide="wallet" width="18"></i></div>
-                        <span class="kpi-tag">Tx Wallet</span>
+            <!-- MODE SWITCHER (M-PESA LEDGER vs MANUAL PAYMENTS) -->
+            <div class="mode-switcher" id="paymentsModeSwitcher">
+                <button type="button" class="mode-btn active" data-mode="ledger">
+                    <i data-lucide="file-text" width="16"></i> M-Pesa &amp; Wallet
+                </button>
+                <button type="button" class="mode-btn" data-mode="manual">
+                    <i data-lucide="smartphone" width="16"></i> Manual Payments
+                    <span class="mode-badge" id="manualPendingBadge" style="display: none;">0</span>
+                </button>
+            </div>
+
+            <!-- SECTION 1: EXISTING M-PESA LEDGER & WALLET -->
+            <div id="ledgerSection" class="section-stack">
+                <!-- 2x2 RESPONSIVE KPI GRID -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon blue"><i data-lucide="wallet" width="18"></i></div>
+                            <span class="kpi-tag">Tx Wallet</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Payment Wallet</div>
+                            <div class="kpi-value" id="kpi-wallet">KES 0.00</div>
+                            <div class="kpi-sub" id="kpi-wallet-sub">For customer tx fees</div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="kpi-label">Payment Wallet</div>
-                        <div class="kpi-value" id="kpi-wallet">KES 0.00</div>
-                        <div class="kpi-sub" id="kpi-wallet-sub">For customer tx fees</div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon purple"><i data-lucide="calendar-check" width="18"></i></div>
+                            <span class="kpi-tag">Monthly Plan</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Subscription</div>
+                            <div class="kpi-value" id="kpi-sub-status">Active</div>
+                            <div class="kpi-sub" id="kpi-sub-expiry">KES 1,300 / month</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon green"><i data-lucide="trending-up" width="18"></i></div>
+                            <span class="kpi-tag">Revenue</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Total Revenue</div>
+                            <div class="kpi-value" id="kpi-revenue">KES 0</div>
+                            <div class="kpi-sub">Completed customer sales</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon amber"><i data-lucide="receipt" width="18"></i></div>
+                            <span class="kpi-tag">Volume</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Transactions</div>
+                            <div class="kpi-value" id="kpi-transactions">0</div>
+                            <div class="kpi-sub" id="kpi-failed">0 pending / failed</div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="kpi-card">
-                    <div class="kpi-top">
-                        <div class="kpi-icon purple"><i data-lucide="calendar-check" width="18"></i></div>
-                        <span class="kpi-tag">Monthly Plan</span>
+                <!-- PAYMENT WALLET TOP-UP CARD -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title"><i data-lucide="coins" width="18"></i> Top Up Payment Wallet</h2>
+                            <div class="card-subtitle">Used to cover M-Pesa transaction fees when your customers buy Wi-Fi packages.</div>
+                        </div>
+                        <button type="button" class="btn-primary btn-green" id="btnOpenRenew" style="height: 38px; padding: 0 16px; font-size: 0.8rem;">
+                            <i data-lucide="shield-check" width="15"></i> Pay Monthly Fee (KES 1,300)
+                        </button>
                     </div>
-                    <div>
-                        <div class="kpi-label">Subscription</div>
-                        <div class="kpi-value" id="kpi-sub-status">Active</div>
-                        <div class="kpi-sub" id="kpi-sub-expiry">KES 1,300 / month</div>
+
+                    <div class="warning-banner">
+                        <i data-lucide="alert-triangle" width="18" style="flex-shrink: 0; margin-top: 1px;"></i>
+                        <span><strong>Important Notice:</strong> All Payment Wallet deposits are strictly for platform transaction fees and are <strong>non-withdrawable and non-refundable</strong>. Minimum deposit is <strong>KES 100</strong>.</span>
                     </div>
+
+                    <div class="preset-row" id="presetRow">
+                        <button type="button" class="preset-chip active" data-amount="100">KES 100</button>
+                        <button type="button" class="preset-chip" data-amount="250">KES 250</button>
+                        <button type="button" class="preset-chip" data-amount="500">KES 500</button>
+                        <button type="button" class="preset-chip" data-amount="1000">KES 1,000</button>
+                        <button type="button" class="preset-chip" data-amount="2500">KES 2,500</button>
+                    </div>
+
+                    <form id="formWalletTopUp" class="topup-grid">
+                        <div class="form-group">
+                            <label>Deposit Amount (KES)</label>
+                            <input type="number" id="walletTopUpAmount" value="100" min="100" step="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>M-Pesa Phone (Optional)</label>
+                            <input type="tel" id="walletTopUpPhone" placeholder="e.g. 0712345678 (uses default if blank)">
+                        </div>
+                        <button type="submit" class="btn-primary" id="btnWalletTopUp">
+                            <i data-lucide="credit-card" width="16"></i> Deposit via M-Pesa
+                        </button>
+                    </form>
                 </div>
 
-                <div class="kpi-card">
-                    <div class="kpi-top">
-                        <div class="kpi-icon green"><i data-lucide="trending-up" width="18"></i></div>
-                        <span class="kpi-tag">Revenue</span>
+                <!-- PAYMENTS LEDGER CARD -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title"><i data-lucide="list" width="18"></i> Customer Payments Ledger</h2>
+                            <div class="card-subtitle">Real-time audit log of all M-Pesa transactions and generated vouchers.</div>
+                        </div>
+                        <button type="button" class="btn-danger-outline" id="btnOpenClearFailed">
+                            <i data-lucide="trash-2" width="15"></i> Erase Failed Payments
+                        </button>
                     </div>
-                    <div>
-                        <div class="kpi-label">Total Revenue</div>
-                        <div class="kpi-value" id="kpi-revenue">KES 0</div>
-                        <div class="kpi-sub">Completed customer sales</div>
-                    </div>
-                </div>
 
-                <div class="kpi-card">
-                    <div class="kpi-top">
-                        <div class="kpi-icon amber"><i data-lucide="receipt" width="18"></i></div>
-                        <span class="kpi-tag">Volume</span>
+                    <div class="toolbar">
+                        <div class="filter-tabs" id="ledgerFilterTabs">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="completed">Completed</button>
+                            <button class="filter-btn" data-filter="failed">Failed / Pending</button>
+                        </div>
+                        <div class="search-box">
+                            <i data-lucide="search" width="15" color="#94A3B8"></i>
+                            <input type="text" id="searchPayments" placeholder="Search M-Pesa code, phone, voucher...">
+                        </div>
                     </div>
-                    <div>
-                        <div class="kpi-label">Transactions</div>
-                        <div class="kpi-value" id="kpi-transactions">0</div>
-                        <div class="kpi-sub" id="kpi-failed">0 pending / failed</div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Customer Phone</th>
+                                    <th>M-Pesa Code</th>
+                                    <th>Voucher Code</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payments-tbody">
+                                <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Loading payments...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
 
-            <!-- PAYMENT WALLET TOP-UP CARD -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title"><i data-lucide="coins" width="18"></i> Top Up Payment Wallet</h2>
-                        <div class="card-subtitle">Used to cover M-Pesa transaction fees when your customers buy Wi-Fi packages.</div>
+            <!-- SECTION 2: MANUAL M-PESA PAYMENTS APPROVAL QUEUE -->
+            <div id="manualPaymentsSection" class="section-stack" style="display: none;">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon amber"><i data-lucide="clock" width="18"></i></div>
+                            <span class="kpi-tag">Action Needed</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Pending Approval</div>
+                            <div class="kpi-value" id="manual-kpi-pending">0</div>
+                            <div class="kpi-sub">Waiting for verification</div>
+                        </div>
                     </div>
-                    <button type="button" class="btn-primary btn-green" id="btnOpenRenew" style="height: 38px; padding: 0 16px; font-size: 0.8rem;">
-                        <i data-lucide="shield-check" width="15"></i> Pay Monthly Fee (KES 1,300)
-                    </button>
-                </div>
 
-                <div class="warning-banner">
-                    <i data-lucide="alert-triangle" width="18" style="flex-shrink: 0; margin-top: 1px;"></i>
-                    <span><strong>Important Notice:</strong> All Payment Wallet deposits are strictly for platform transaction fees and are <strong>non-withdrawable and non-refundable</strong>. Minimum deposit is <strong>KES 100</strong>.</span>
-                </div>
-
-                <div class="preset-row" id="presetRow">
-                    <button type="button" class="preset-chip active" data-amount="100">KES 100</button>
-                    <button type="button" class="preset-chip" data-amount="250">KES 250</button>
-                    <button type="button" class="preset-chip" data-amount="500">KES 500</button>
-                    <button type="button" class="preset-chip" data-amount="1000">KES 1,000</button>
-                    <button type="button" class="preset-chip" data-amount="2500">KES 2,500</button>
-                </div>
-
-                <form id="formWalletTopUp" class="topup-grid">
-                    <div class="form-group">
-                        <label>Deposit Amount (KES)</label>
-                        <input type="number" id="walletTopUpAmount" value="100" min="100" step="1" required>
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon green"><i data-lucide="check-circle-2" width="18"></i></div>
+                            <span class="kpi-tag">Connected</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Approved</div>
+                            <div class="kpi-value" id="manual-kpi-approved">0</div>
+                            <div class="kpi-sub">Vouchers issued &amp; logged</div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>M-Pesa Phone (Optional)</label>
-                        <input type="tel" id="walletTopUpPhone" placeholder="e.g. 0712345678 (uses default if blank)">
-                    </div>
-                    <button type="submit" class="btn-primary" id="btnWalletTopUp">
-                        <i data-lucide="credit-card" width="16"></i> Deposit via M-Pesa
-                    </button>
-                </form>
-            </div>
 
-            <!-- PAYMENTS LEDGER CARD -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title"><i data-lucide="list" width="18"></i> Customer Payments Ledger</h2>
-                        <div class="card-subtitle">Real-time audit log of all M-Pesa transactions and generated vouchers.</div>
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon red"><i data-lucide="x-circle" width="18"></i></div>
+                            <span class="kpi-tag">Declined</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Rejected</div>
+                            <div class="kpi-value" id="manual-kpi-rejected">0</div>
+                            <div class="kpi-sub">Invalid or unverified SMS</div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="toolbar">
-                    <div class="filter-tabs">
-                        <button class="filter-btn active" data-filter="all">All</button>
-                        <button class="filter-btn" data-filter="completed">Completed</button>
-                        <button class="filter-btn" data-filter="failed">Failed / Pending</button>
-                    </div>
-                    <div class="search-box">
-                        <i data-lucide="search" width="15" color="#94A3B8"></i>
-                        <input type="text" id="searchPayments" placeholder="Search M-Pesa code, phone, voucher...">
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon blue"><i data-lucide="inbox" width="18"></i></div>
+                            <span class="kpi-tag">All Time</span>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Total Submissions</div>
+                            <div class="kpi-value" id="manual-kpi-total">0</div>
+                            <div class="kpi-sub">Manual fallback requests</div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Date & Time</th>
-                                <th>Customer Phone</th>
-                                <th>M-Pesa Code</th>
-                                <th>Voucher Code</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                                <th style="text-align: right;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="payments-tbody">
-                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Loading payments...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title"><i data-lucide="smartphone" width="18"></i> Manual M-Pesa Approvals</h2>
+                            <div class="card-subtitle">Verify pasted M-Pesa confirmation messages and issue a voucher + M-Pesa reconnect code in one click.</div>
+                        </div>
+                        <a href="settings.html" style="font-size: 0.78rem; font-weight: 600; color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                            <i data-lucide="settings" width="14"></i> Fallback Settings
+                        </a>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="filter-tabs" id="manualFilterTabs">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="pending">Pending</button>
+                            <button class="filter-btn" data-filter="approved">Approved</button>
+                            <button class="filter-btn" data-filter="rejected">Rejected</button>
+                        </div>
+                        <div class="search-box">
+                            <i data-lucide="search" width="15" color="#94A3B8"></i>
+                            <input type="text" id="searchManualPayments" placeholder="Search M-Pesa code, phone, SMS...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Submitted</th>
+                                    <th>Customer &amp; Site</th>
+                                    <th>Plan &amp; Amount</th>
+                                    <th>M-Pesa Code</th>
+                                    <th>Pasted M-Pesa SMS</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manual-payments-tbody">
+                                <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 28px;">Loading manual payments...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     </main>
+
+    <!-- ERASE FAILED PAYMENTS MODAL -->
+    <div class="modal-backdrop" id="clearFailedModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title"><i data-lucide="trash-2" width="18" color="#EF4444"></i> Erase Failed Payments</div>
+                <button type="button" class="modal-close" id="closeClearFailedBtn"><i data-lucide="x" width="18"></i></button>
+            </div>
+            <div class="modal-desc">Choose which failed or cancelled STK push records you want to remove from your ledger.</div>
+
+            <input type="hidden" id="clearFailedRange" value="7d">
+            <div class="range-grid" id="clearFailedRangeGrid">
+                <button type="button" class="range-card active" data-range="7d">
+                    <div class="range-card-title">Last 7 Days</div>
+                    <div class="range-card-sub">Failed attempts this week</div>
+                </button>
+                <button type="button" class="range-card" data-range="30d">
+                    <div class="range-card-title">Last 30 Days</div>
+                    <div class="range-card-sub">Failed attempts this month</div>
+                </button>
+                <button type="button" class="range-card" data-range="older_30d">
+                    <div class="range-card-title">Older than 30 Days</div>
+                    <div class="range-card-sub">Keep recent logs, wipe old</div>
+                </button>
+                <button type="button" class="range-card" data-range="all">
+                    <div class="range-card-title">All Failed</div>
+                    <div class="range-card-sub">Clear every failed attempt</div>
+                </button>
+            </div>
+
+            <div class="safe-note">
+                <i data-lucide="shield-check" width="16" style="flex-shrink: 0; margin-top: 1px;"></i>
+                <span><strong>Safe cleanup:</strong> Only <strong>failed/cancelled</strong> attempts are deleted. Completed revenue, active vouchers, pending STK pushes, customers, and wallets are never touched.</span>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelClearFailedBtn">Cancel</button>
+                <button type="button" class="btn-danger" id="confirmClearFailedBtn"><i data-lucide="trash-2" width="15"></i> Erase Failed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPROVE MANUAL PAYMENT MODAL -->
+    <div class="modal-backdrop" id="manualApproveModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title"><i data-lucide="check-circle-2" width="18" color="#00B37E"></i> Approve Manual Payment</div>
+                <button type="button" class="modal-close" id="closeManualApproveBtn"><i data-lucide="x" width="18"></i></button>
+            </div>
+            <div class="modal-desc">Confirm you received this M-Pesa payment. ISPConnect will issue a voucher, unlock the customer's device, send SMS, and log the sale.</div>
+            <input type="hidden" id="approveManualId">
+            <div class="approve-summary-box" id="approveManualSummary"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelManualApproveBtn">Cancel</button>
+                <button type="button" class="btn-primary btn-green" id="confirmManualApproveBtn" style="height: 40px;"><i data-lucide="check" width="15"></i> Approve &amp; Connect User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REJECT MANUAL PAYMENT MODAL -->
+    <div class="modal-backdrop" id="manualRejectModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title"><i data-lucide="x-circle" width="18" color="#EF4444"></i> Reject Manual Payment</div>
+                <button type="button" class="modal-close" id="closeManualRejectBtn"><i data-lucide="x" width="18"></i></button>
+            </div>
+            <div class="modal-desc">Rejecting <strong id="rejectManualCode">--</strong> will notify the customer on the portal and allow them to re-submit if they made a mistake.</div>
+            <input type="hidden" id="rejectManualId">
+            <div class="form-group">
+                <label>Reason (Shown to Customer)</label>
+                <textarea id="rejectManualReason" rows="3" maxlength="180" placeholder="e.g. M-Pesa payment not received yet or amount is short."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelManualRejectBtn">Cancel</button>
+                <button type="button" class="btn-danger" id="confirmManualRejectBtn"><i data-lucide="x" width="15"></i> Reject Submission</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULL SMS VIEWER MODAL -->
+    <div class="modal-backdrop" id="manualSmsModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title"><i data-lucide="message-square-text" width="18" color="#007BFF"></i> Customer M-Pesa SMS</div>
+                <button type="button" class="modal-close" id="closeManualSmsBtn"><i data-lucide="x" width="18"></i></button>
+            </div>
+            <div class="sms-full-box" id="manualSmsModalBody"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="okManualSmsBtn">Close</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MONTHLY SUBSCRIPTION PAYWALL MODAL -->
     <div class="paywall-backdrop" id="paywallModal">

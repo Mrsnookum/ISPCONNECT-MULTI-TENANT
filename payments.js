@@ -500,10 +500,22 @@ document.addEventListener("DOMContentLoaded", () => {
         if (rejectedEl) rejectedEl.textContent = Number(c.rejected || 0).toLocaleString();
         if (totalEl) totalEl.textContent = Number(c.total || 0).toLocaleString();
 
+        const pCount = Number(c.pending || 0);
+        const badgeLabel = pCount > 99 ? "99+" : String(pCount);
+
         if (badgeEl) {
-            const pCount = Number(c.pending || 0);
-            badgeEl.textContent = pCount > 99 ? "99+" : String(pCount);
+            badgeEl.textContent = badgeLabel;
             badgeEl.style.display = pCount > 0 ? "inline-flex" : "none";
+        }
+        const globalSidebarBadge = document.getElementById("ispSidebarMpBadge");
+        if (globalSidebarBadge) {
+            globalSidebarBadge.textContent = badgeLabel;
+            globalSidebarBadge.classList.toggle("visible", pCount > 0);
+        }
+        const globalBellBadge = document.getElementById("ispBellBadge");
+        if (globalBellBadge) {
+            globalBellBadge.textContent = badgeLabel;
+            globalBellBadge.classList.toggle("visible", pCount > 0);
         }
     }
 
@@ -748,5 +760,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadBillingStatus();
     loadPayments();
-    loadManualPayments();
+
+    // Auto-open Manual Payments tab when navigated via ?tab=manual (from Bell, Popup, or Telegram)
+    if (new URLSearchParams(window.location.search).get("tab") === "manual") {
+        const manualTabBtn = document.querySelector('#paymentsModeSwitcher .mode-btn[data-mode="manual"]');
+        if (manualTabBtn) {
+            manualTabBtn.click();
+        } else {
+            loadManualPayments();
+        }
+    } else {
+        loadManualPayments();
+    }
+
+    // Keep Payments ledger & Manual queue synced when updated from global bell or pre-show popup
+    window.addEventListener("isp:manual-payments-updated", () => {
+        loadManualPayments();
+        loadPayments();
+    });
 });

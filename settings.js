@@ -955,6 +955,284 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // --- WHATSAPP SELF-SERVICE BOT ---
+    const WHATSAPP_API_BASE = 'https://api.ispconnect.co.ke/api/admin/whatsapp';
+    const waNavPill = document.getElementById('waNavPill');
+    const waStatusCard = document.getElementById('waStatusCard');
+    const waStatusBadge = document.getElementById('waStatusBadge');
+    const waStatusTitle = document.getElementById('waStatusTitle');
+    const waStatusSub = document.getElementById('waStatusSub');
+    const btnConnectWa = document.getElementById('btnConnectWa');
+    const btnDisconnectWa = document.getElementById('btnDisconnectWa');
+    const waQrCard = document.getElementById('waQrCard');
+    const waQrImg = document.getElementById('waQrImg');
+    const waQrLoading = document.getElementById('waQrLoading');
+    const waWarmupMeta = document.getElementById('waWarmupMeta');
+    const formWhatsapp = document.getElementById('formWhatsapp');
+    const waBotEnabled = document.getElementById('waBotEnabled');
+    const waAutoExpiry = document.getElementById('waAutoExpiry');
+    const waSendReceipts = document.getElementById('waSendReceipts');
+    const waTestBox = document.getElementById('waTestBox');
+    const waTestPhone = document.getElementById('waTestPhone');
+    const btnTestWa = document.getElementById('btnTestWa');
+    let waPollTimer = null;
+
+    function stopWaPolling() {
+        if (waPollTimer) {
+            clearInterval(waPollTimer);
+            waPollTimer = null;
+        }
+    }
+
+    function showWaQr(qrDataUri) {
+        if (!waQrCard) return;
+        waQrCard.classList.add('visible');
+        if (qrDataUri && waQrImg && waQrLoading) {
+            waQrImg.src = qrDataUri;
+            waQrImg.style.display = 'block';
+            waQrLoading.style.display = 'none';
+        } else if (waQrImg && waQrLoading) {
+            waQrImg.style.display = 'none';
+            waQrLoading.style.display = 'flex';
+        }
+    }
+
+    function hideWaQr() {
+        if (waQrCard) waQrCard.classList.remove('visible');
+        if (waQrImg) {
+            waQrImg.src = '';
+            waQrImg.style.display = 'none';
+        }
+        if (waQrLoading) waQrLoading.style.display = 'flex';
+    }
+
+    function renderWhatsappStatus(data, syncPrefs = true) {
+        const status = String((data && data.status) || 'DISCONNECTED').toUpperCase();
+        const isConnected = Boolean(data && data.connected) || status === 'WORKING';
+        const isPendingQr = status === 'SCAN_QR_CODE' || status === 'STARTING';
+        const phoneNum = (data && data.phone_number) ? `+${String(data.phone_number).replace(/^\+/, '')}` : '';
+
+        if (waNavPill) {
+            waNavPill.textContent = isConnected ? 'ON' : 'OFF';
+            waNavPill.classList.toggle('connected', isConnected);
+        }
+        if (waStatusCard) waStatusCard.classList.toggle('connected', isConnected);
+        if (waStatusBadge) {
+            if (isConnected) waStatusBadge.textContent = 'Connected';
+            else if (isPendingQr) waStatusBadge.textContent = 'Waiting for QR Scan';
+            else waStatusBadge.textContent = 'Not Connected';
+            waStatusBadge.classList.toggle('connected', isConnected);
+        }
+        if (waStatusTitle) {
+            waStatusTitle.textContent = isConnected && phoneNum
+                ? `Business WhatsApp (${phoneNum})`
+                : 'Business WhatsApp';
+        }
+        if (waStatusSub) {
+            if (isConnected) {
+                waStatusSub.textContent = 'Active. RENEW bot, expiry reminders & M-Pesa receipts are running at KES 0.';
+            } else if (isPendingQr) {
+                waStatusSub.textContent = 'Scan the QR code below using WhatsApp → Linked Devices.';
+            } else {
+                waStatusSub.textContent = 'Click Connect WhatsApp and scan the QR code with your business phone to link.';
+            }
+        }
+
+        if (btnConnectWa) btnConnectWa.style.display = isConnected ? 'none' : 'inline-flex';
+        if (btnDisconnectWa) btnDisconnectWa.style.display = (isConnected || isPendingQr) ? 'inline-flex' : 'none';
+        if (waTestBox) waTestBox.classList.toggle('visible', isConnected);
+
+        if (isConnected) {
+            hideWaQr();
+        } else if (isPendingQr) {
+            showWaQr(data && data.qr_code ? data.qr_code : null);
+        } else {
+            hideWaQr();
+        }
+
+        if (waWarmupMeta && data) {
+            const sent = Number(data.daily_sent_count || 0);
+            const limit = Number(data.warmup_limit || 25);
+            waWarmupMeta.textContent = isConnected
+                ? `Today's automated expiry alerts: ${sent} / ${limit} daily warm-up limit.`
+                : '';
+        }
+
+        if (syncPrefs && data) {
+            if (waBotEnabled) waBotEnabled.checked = data.bot_enabled !== false;
+            if (waAutoExpiry) waAutoExpiry.checked = data.auto_expiry_alerts !== false;
+            if (waSendReceipts) waSendReceipts.checked = data.send_receipts !== false;
+        }
+    }
+
+    async function loadWhatsappStatus(syncPrefs = true) {
+        try {
+            const res = await fetch(`${WHATSAPP_API_BASE}/status`, {
+                headers: { "Authorization": `Bearer ${ispToken}` }
+            });
+            if (checkAuthError(res)) return null;
+            if (!res.ok) return null;
+            const data = await res.json();
+            renderWhatsappStatus(data, syncPrefs);
+            return data;
+        } catch (err) {
+            console.error("Failed to load WhatsApp status", err);
+            return null;
+        }
+    }
+
+    function startWaPolling() {
+        stopWaPolling();
+        let tries = 0;
+        waPollTimer = setInterval(async () => {
+            tries++;
+            const data = await loadWhatsappStatus(false);
+            if (data && (data.connected || String(data.status).toUpperCase() === 'WORKING')) {
+                stopWaPolling();
+                showToast("WhatsApp connected successfully!", "success");
+            } else if (tries >= 45) {
+                stopWaPolling();
+                showToast("QR code session timed out. Click Connect WhatsApp to generate a fresh QR.", "error");
+            }
+        }, 3000);
+    }
+
+    if (btnConnectWa) {
+        btnConnectWa.addEventListener('click', async () => {
+            const origHtml = btnConnectWa.innerHTML;
+            btnConnectWa.disabled = true;
+            btnConnectWa.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Starting...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnConnectWa });
+
+            try {
+                showWaQr(null);
+                const res = await fetch(`${WHATSAPP_API_BASE}/connect`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Could not start WhatsApp session.");
+
+                if (data.qr_code) {
+                    showWaQr(data.qr_code);
+                }
+                if (btnDisconnectWa) btnDisconnectWa.style.display = 'inline-flex';
+                showToast(data.message || "Scan the QR code with WhatsApp → Linked Devices.", "success");
+                startWaPolling();
+            } catch (err) {
+                hideWaQr();
+                showToast(err.message || "Failed to start WhatsApp connection.", "error");
+            } finally {
+                btnConnectWa.disabled = false;
+                btnConnectWa.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnConnectWa });
+            }
+        });
+    }
+
+    if (btnDisconnectWa) {
+        btnDisconnectWa.addEventListener('click', async () => {
+            const origHtml = btnDisconnectWa.innerHTML;
+            btnDisconnectWa.disabled = true;
+            btnDisconnectWa.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Disconnecting...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnDisconnectWa });
+
+            stopWaPolling();
+            try {
+                const res = await fetch(`${WHATSAPP_API_BASE}/disconnect`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Disconnect failed.");
+                hideWaQr();
+                showToast(data.message || "WhatsApp disconnected.", "success");
+                loadWhatsappStatus(true);
+            } catch (err) {
+                showToast(err.message || "Failed to disconnect WhatsApp.", "error");
+            } finally {
+                btnDisconnectWa.disabled = false;
+                btnDisconnectWa.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnDisconnectWa });
+            }
+        });
+    }
+
+    if (formWhatsapp) {
+        formWhatsapp.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveWhatsapp');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" width="16" class="spin"></i> Saving...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btn });
+
+            try {
+                const res = await fetch(`${WHATSAPP_API_BASE}/preferences`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ispToken}`
+                    },
+                    body: JSON.stringify({
+                        bot_enabled: Boolean(waBotEnabled.checked),
+                        auto_expiry_alerts: Boolean(waAutoExpiry.checked),
+                        send_receipts: Boolean(waSendReceipts.checked)
+                    })
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Failed to save WhatsApp preferences.");
+                showToast(data.message || "WhatsApp bot preferences saved.", "success");
+            } catch (err) {
+                showToast(err.message || "Failed to save WhatsApp preferences.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btn });
+            }
+        });
+    }
+
+    if (btnTestWa) {
+        btnTestWa.addEventListener('click', async () => {
+            const origHtml = btnTestWa.innerHTML;
+            btnTestWa.disabled = true;
+            btnTestWa.innerHTML = `<i data-lucide="loader-2" width="15" class="spin"></i> Sending...`;
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnTestWa });
+
+            try {
+                const phoneVal = (waTestPhone?.value || '').trim();
+                const res = await fetch(`${WHATSAPP_API_BASE}/test`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ispToken}`
+                    },
+                    body: JSON.stringify({ phone: phoneVal || null })
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Failed to send test WhatsApp message.");
+                showToast(data.message || "Test WhatsApp message sent!", "success");
+            } catch (err) {
+                showToast(err.message || "Failed to send test WhatsApp message.", "error");
+            } finally {
+                btnTestWa.disabled = false;
+                btnTestWa.innerHTML = origHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: btnTestWa });
+            }
+        });
+    }
+
     loadTelegramStatus();
+    loadWhatsappStatus(true).then((data) => {
+        const st = String((data && data.status) || '').toUpperCase();
+        if (st === 'SCAN_QR_CODE' || st === 'STARTING') {
+            startWaPolling();
+        }
+    });
     loadSettings();
 });

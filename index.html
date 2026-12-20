@@ -172,6 +172,26 @@
         .hero-visual img{width:100%;max-width:680px;height:auto;filter:drop-shadow(0 24px 38px rgba(15,23,42,0.14));animation:floatY 6s ease-in-out infinite;}
         @keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
 
+        /* WORKS WITH ANIMATED MARQUEE STRIP */
+        .works-with-strip{background:#fff;border-top:1px solid var(--border);padding:26px 0 24px;overflow:hidden;}
+        .works-with-label{text-align:center;font-size:0.74rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;padding-inline:16px;}
+        .marquee-viewport{position:relative;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 0%,black 8%,black 92%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,black 8%,black 92%,transparent 100%);}
+        .marquee-track{display:flex;width:max-content;animation:marqueeScroll 28s linear infinite;will-change:transform;}
+        .marquee-viewport:hover .marquee-track{animation-play-state:paused;}
+        .marquee-group{display:flex;align-items:center;gap:clamp(1.75rem,3.5vw,3.5rem);padding-right:clamp(1.75rem,3.5vw,3.5rem);}
+        .partner-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:138px;padding:8px 14px;border-radius:12px;transition:transform 0.2s ease,background 0.2s ease;}
+        .partner-item:hover{transform:translateY(-2px);background:#F8FAFC;}
+        .partner-brand{display:inline-flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:800;letter-spacing:-0.02em;color:var(--dark);white-space:nowrap;}
+        .partner-sub{font-size:0.74rem;font-weight:500;color:var(--muted);white-space:nowrap;}
+        .brand-mikrotik{color:#0F172A;letter-spacing:0.06em;font-size:0.96rem;}
+        .brand-safaricom{color:#16A34A;}
+        .brand-airtel{color:#DC2626;}
+        .brand-payhero{color:#1D4ED8;}
+        .brand-telegram{color:#0284C7;}
+        .brand-openwrt{color:#0F766E;}
+        @keyframes marqueeScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+        @media (prefers-reduced-motion:reduce){.marquee-track{animation:none;flex-wrap:wrap;justify-content:center;width:100%;}.marquee-group[aria-hidden="true"]{display:none;}}
+
         /* STATS STRIP */
         .stats-strip{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:28px 0;}
         .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center;}
@@ -364,6 +384,7 @@
             .nav-actions{gap:8px;}
             .nav-actions .btn{padding:9px 14px;font-size:0.84rem;}
             .footer-bottom{justify-content:center;text-align:center;}
+            .marquee-track{animation-duration:22s;}
         }
         @media (max-width:420px){
             .logo{font-size:1.05rem;}
@@ -422,6 +443,119 @@
             </div>
         </div>
     </section>
+
+    <!-- WORKS WITH ANIMATED LOGO MARQUEE -->
+    <div class="works-with-strip" aria-label="Compatible hardware and payment networks">
+        <div class="works-with-label">Works Seamlessly With Your Existing Hardware &amp; Networks</div>
+        <div class="marquee-viewport">
+            <div class="marquee-track">
+                <!-- SET 1 -->
+                <div class="marquee-group">
+                    <div class="partner-item">
+                        <span class="partner-brand brand-mikrotik">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="14" width="20" height="7" rx="2"></rect><path d="M6 17.5h.01M10 17.5h.01M16 10a4 4 0 0 0-8 0M12 2v3"></path></svg>
+                            MIKROTIK
+                        </span>
+                        <span class="partner-sub">MikroTik RouterOS</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-safaricom">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg>
+                            M-PESA
+                        </span>
+                        <span class="partner-sub">Safaricom Till &amp; Paybill</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"></path><path d="M4 10c6-4 12-4 16 0"></path><circle cx="19" cy="18" r="2"></circle></svg>
+                            STARLINK
+                        </span>
+                        <span class="partner-sub">Works Behind CGNAT</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-airtel">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                            airtel 5G
+                        </span>
+                        <span class="partner-sub">Airtel 5G / Fiber</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-payhero">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                            PayHero
+                        </span>
+                        <span class="partner-sub">PayHero Kenya</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-telegram">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            Telegram
+                        </span>
+                        <span class="partner-sub">Free Outage Alerts</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-openwrt">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12a4 4 0 0 1 8 0"></path><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            OpenWrt &amp; APs
+                        </span>
+                        <span class="partner-sub">TP-Link, Netis &amp; UniFi</span>
+                    </div>
+                </div>
+                <!-- SET 2 (DUPLICATE FOR SEAMLESS LOOP) -->
+                <div class="marquee-group" aria-hidden="true">
+                    <div class="partner-item">
+                        <span class="partner-brand brand-mikrotik">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="14" width="20" height="7" rx="2"></rect><path d="M6 17.5h.01M10 17.5h.01M16 10a4 4 0 0 0-8 0M12 2v3"></path></svg>
+                            MIKROTIK
+                        </span>
+                        <span class="partner-sub">MikroTik RouterOS</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-safaricom">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg>
+                            M-PESA
+                        </span>
+                        <span class="partner-sub">Safaricom Till &amp; Paybill</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"></path><path d="M4 10c6-4 12-4 16 0"></path><circle cx="19" cy="18" r="2"></circle></svg>
+                            STARLINK
+                        </span>
+                        <span class="partner-sub">Works Behind CGNAT</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-airtel">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                            airtel 5G
+                        </span>
+                        <span class="partner-sub">Airtel 5G / Fiber</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-payhero">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                            PayHero
+                        </span>
+                        <span class="partner-sub">PayHero Kenya</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-telegram">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            Telegram
+                        </span>
+                        <span class="partner-sub">Free Outage Alerts</span>
+                    </div>
+                    <div class="partner-item">
+                        <span class="partner-brand brand-openwrt">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12a4 4 0 0 1 8 0"></path><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            OpenWrt &amp; APs
+                        </span>
+                        <span class="partner-sub">TP-Link, Netis &amp; UniFi</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- TRUST STATS STRIP -->
     <div class="stats-strip">

@@ -162,6 +162,72 @@
         .tg-cmd-item code { display: inline-block; font-family: monospace; font-weight: 700; color: var(--blue); margin-right: 6px; }
         @media (max-width: 640px) { .tg-cmd-list { grid-template-columns: 1fr; } }
 
+        /* WHATSAPP BOT TAB */
+        .wa-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #DCFCE7;
+            color: #16A34A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .wa-qr-card {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            padding: 22px 18px;
+            border: 1.5px dashed #86EFAC;
+            border-radius: 14px;
+            background: #F0FDF4;
+            margin-bottom: 20px;
+        }
+        .wa-qr-card.visible { display: flex; }
+        .wa-qr-img-wrap {
+            width: 228px;
+            height: 228px;
+            background: #FFFFFF;
+            border: 1px solid #BBF7D0;
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .wa-qr-img-wrap img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+        .wa-qr-title { font-size: 0.9rem; font-weight: 700; color: #14532D; }
+        .wa-qr-steps { font-size: 0.78rem; color: #166534; max-width: 420px; line-height: 1.45; }
+        .wa-warning-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            margin-bottom: 20px;
+        }
+        .wa-test-box {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            background: #F8FAFC;
+            margin-top: 20px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .wa-test-box.visible { display: flex; }
+        .wa-test-box h4 { font-size: 0.8rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 6px; }
+
         /* MANUAL M-PESA FALLBACK TAB */
         .manual-master-card {
             display: flex;
@@ -648,6 +714,7 @@
                     <button class="tab-btn active" data-target="tab-branding"><i data-lucide="palette" width="16"></i> Portal Branding</button>
                     <button class="tab-btn" data-target="tab-festive"><i data-lucide="sparkles" width="16"></i> Festive &amp; Offers <span class="tab-pill" id="festiveNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-telegram"><i data-lucide="send" width="16"></i> Telegram Alerts <span class="tab-pill" id="telegramNavPill">OFF</span></button>
+                    <button class="tab-btn" data-target="tab-whatsapp"><i data-lucide="message-circle" width="16"></i> WhatsApp Bot <span class="tab-pill" id="waNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-payhero"><i data-lucide="credit-card" width="16"></i> PayHero (M-Pesa)</button>
                     <button class="tab-btn" data-target="tab-manual-pay"><i data-lucide="smartphone" width="16"></i> Manual Fallback <span class="tab-pill" id="manualPayNavPill">OFF</span></button>
                     <button class="tab-btn" data-target="tab-business"><i data-lucide="building" width="16"></i> Business Profile</button>
@@ -927,6 +994,108 @@
                             <div class="tg-cmd-list">
                                 <div class="tg-cmd-item"><code>/today</code> Check live today's M-Pesa revenue &amp; sales</div>
                                 <div class="tg-cmd-item"><code>/routers</code> View online/offline status &amp; CPU of all routers</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WHATSAPP BOT TAB -->
+                    <div class="tab-pane" id="tab-whatsapp">
+                        <div class="pane-header">
+                            <div>
+                                <h2>WhatsApp Self-Service Bot</h2>
+                                <p>Let customers renew Wi-Fi packages via M-Pesa STK Push directly on WhatsApp, receive instant receipts &amp; codes, and get automated expiry alerts at KES 0.</p>
+                            </div>
+                        </div>
+
+                        <div class="tg-status-card" id="waStatusCard">
+                            <div class="tg-status-left">
+                                <div class="wa-icon-box"><i data-lucide="message-circle" width="20"></i></div>
+                                <div>
+                                    <span class="tg-badge" id="waStatusBadge">Not Connected</span>
+                                    <div class="tg-title" id="waStatusTitle">Business WhatsApp</div>
+                                    <div class="tg-sub" id="waStatusSub">Click Connect WhatsApp and scan the QR code with your business phone to link.</div>
+                                </div>
+                            </div>
+                            <div class="tg-actions">
+                                <button type="button" class="btn-primary" id="btnConnectWa"><i data-lucide="qr-code" width="15"></i> Connect WhatsApp</button>
+                                <button type="button" class="btn-outline" id="btnDisconnectWa" style="display:none; color:#DC2626; border-color:#FECACA;"><i data-lucide="unlink" width="15"></i> Disconnect</button>
+                            </div>
+                        </div>
+
+                        <div class="wa-qr-card" id="waQrCard">
+                            <div class="wa-qr-title">Scan with WhatsApp to Connect</div>
+                            <div class="wa-qr-img-wrap" id="waQrWrap">
+                                <img id="waQrImg" src="" alt="WhatsApp QR Code" style="display:none;">
+                                <div id="waQrLoading" style="font-size:0.78rem; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; gap:8px;">
+                                    <i data-lucide="loader-2" width="24" class="spin"></i>
+                                    <span>Generating QR code...</span>
+                                </div>
+                            </div>
+                            <div class="wa-qr-steps" id="waQrSteps">
+                                Open WhatsApp on your business phone &rarr; <strong>Menu / Settings</strong> &rarr; <strong>Linked Devices</strong> &rarr; <strong>Link a Device</strong>. Refreshes automatically.
+                            </div>
+                        </div>
+
+                        <div class="wa-warning-note">
+                            <i data-lucide="shield-alert" width="17" style="flex-shrink:0; margin-top:1px;"></i>
+                            <div>
+                                <strong>Anti-Ban Protection Active:</strong> Use a dedicated business WhatsApp SIM (not your personal number). Outbound expiry alerts use human typing delays and an automatic 7-day warm-up cap.
+                                <span id="waWarmupMeta" style="display:block; margin-top:4px; font-weight:600;"></span>
+                            </div>
+                        </div>
+
+                        <form id="formWhatsapp">
+                            <div class="tg-toggle-list">
+                                <div class="tg-toggle-row">
+                                    <div>
+                                        <h4>Enable RENEW Self-Service Bot</h4>
+                                        <p>When a customer replies <strong>RENEW</strong> (any case), the bot lists your active Hotspot plans, asks for their M-Pesa number, and triggers STK Push.</p>
+                                    </div>
+                                    <label class="switch-toggle emerald">
+                                        <input type="checkbox" id="waBotEnabled" checked>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="tg-toggle-row">
+                                    <div>
+                                        <h4>Auto Wi-Fi Expiry Alerts</h4>
+                                        <p>Sends a reminder 15 mins before short Hotspot plans expire (or 24 hrs before Weekly/Monthly plans) with a 1-word <strong>RENEW</strong> prompt.</p>
+                                    </div>
+                                    <label class="switch-toggle emerald">
+                                        <input type="checkbox" id="waAutoExpiry" checked>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="tg-toggle-row">
+                                    <div>
+                                        <h4>WhatsApp Payment Receipts &amp; Access Codes</h4>
+                                        <p>Instantly sends the M-Pesa reference, Wi-Fi voucher code, and expiry time to the customer's WhatsApp after payment confirms.</p>
+                                    </div>
+                                    <label class="switch-toggle emerald">
+                                        <input type="checkbox" id="waSendReceipts" checked>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnSaveWhatsapp"><i data-lucide="save" width="16"></i> Save Bot Preferences</button>
+                        </form>
+
+                        <div class="wa-test-box" id="waTestBox">
+                            <h4><i data-lucide="send" width="14"></i> Send Test WhatsApp Message</h4>
+                            <div class="input-action-wrap">
+                                <input type="text" id="waTestPhone" placeholder="e.g. 0712345678 (leave blank to use Business Support Phone)" style="padding:10px 14px; border:1px solid var(--border); border-radius:10px; font-size:0.85rem; background:#fff;">
+                                <button type="button" class="btn-outline" id="btnTestWa"><i data-lucide="message-square" width="15"></i> Send Test</button>
+                            </div>
+                        </div>
+
+                        <div class="tg-commands-box">
+                            <h4><i data-lucide="bot" width="14"></i> Customer Self-Service Flow</h4>
+                            <div class="tg-cmd-list">
+                                <div class="tg-cmd-item"><code>RENEW</code> Lists active Hotspot packages numbered 1, 2, 3...</div>
+                                <div class="tg-cmd-item"><code>1</code> / <code>2</code> Selects plan, asks M-Pesa number &amp; sends STK Push</div>
                             </div>
                         </div>
                     </div>

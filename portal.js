@@ -22,7 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
         star: `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
         checkCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#10B981"/><path d="m8 12.2 2.6 2.6 5.4-5.6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
         info: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
-        alert: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 12px;display:block;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+        alert: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 12px;display:block;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+        volOn: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
+        volOff: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
     };
 
     function escapeHtml(str) {
@@ -545,6 +547,525 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.dataset.theme = chosen;
     }
 
+    // =========================================================
+    // SPONSORED PORTAL ADS (ROTATING BANNERS + STRICT VIDEO MODAL)
+    // =========================================================
+    const portalAdsStack = document.getElementById('portalAdsStack');
+    const rewardAdCard = document.getElementById('rewardAdCard');
+    const rewardAdTitle = document.getElementById('rewardAdTitle');
+    const rewardAdSub = document.getElementById('rewardAdSub');
+    const rewardAdPill = document.getElementById('rewardAdPill');
+
+    const sponsoredBannerCard = document.getElementById('sponsoredBannerCard');
+    const bannerAdImg = document.getElementById('bannerAdImg');
+    const bannerAdDots = document.getElementById('bannerAdDots');
+    const bannerAdAdvertiser = document.getElementById('bannerAdAdvertiser');
+    const bannerAdTitle = document.getElementById('bannerAdTitle');
+    const bannerAdCta = document.getElementById('bannerAdCta');
+
+    const adVideoModalOverlay = document.getElementById('adVideoModalOverlay');
+    const adProgressFill = document.getElementById('adProgressFill');
+    const adModalSponsor = document.getElementById('adModalSponsor');
+    const adModalTitle = document.getElementById('adModalTitle');
+    const btnCloseAdModal = document.getElementById('btnCloseAdModal');
+    const adPhoneGateView = document.getElementById('adPhoneGateView');
+    const adGateRewardText = document.getElementById('adGateRewardText');
+    const adGateDurationText = document.getElementById('adGateDurationText');
+    const adPhoneInput = document.getElementById('adPhoneInput');
+    const btnAdStartWithPhone = document.getElementById('btnAdStartWithPhone');
+    const btnAdSkipPhone = document.getElementById('btnAdSkipPhone');
+    const adPlayerView = document.getElementById('adPlayerView');
+    const adVideoMount = document.getElementById('adVideoMount');
+    const adCountdownPill = document.getElementById('adCountdownPill');
+    const btnAdMute = document.getElementById('btnAdMute');
+    const adPausedOverlay = document.getElementById('adPausedOverlay');
+    const btnAdResume = document.getElementById('btnAdResume');
+    const adForfeitBox = document.getElementById('adForfeitBox');
+    const btnAdKeepWatching = document.getElementById('btnAdKeepWatching');
+    const btnAdConfirmExit = document.getElementById('btnAdConfirmExit');
+    const adUnlockView = document.getElementById('adUnlockView');
+    const adUnlockTitle = document.getElementById('adUnlockTitle');
+    const adUnlockSub = document.getElementById('adUnlockSub');
+    const btnAdConnectNow = document.getElementById('btnAdConnectNow');
+    const btnAdSponsorCta = document.getElementById('btnAdSponsorCta');
+
+    let portalBanners = [];
+    let currentBannerIdx = 0;
+    let bannerRotateTimer = null;
+
+    let activeRewardAd = null;
+    let rewardEligible = false;
+    let rewardHasPhone = false;
+    let currentWatchToken = null;
+    let currentVideoEl = null;
+    let watchRequiredSecs = 15;
+    let watchedSecs = 0;
+    let lastTickMs = 0;
+    let watchTickTimer = null;
+    let adModalPhase = 'idle'; // idle | phone_gate | watching | claiming | unlocked
+    let unlockedAdCreds = null;
+
+    function trackAdClickBeacon(adId) {
+        if (!adId) return;
+        const url = `${API_BASE}/ads/${encodeURIComponent(adId)}/click`;
+        try {
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(url);
+                return;
+            }
+        } catch (e) {}
+        fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
+    }
+
+    function renderBannerAt(index) {
+        if (!portalBanners.length || !sponsoredBannerCard) return;
+        currentBannerIdx = index % portalBanners.length;
+        const b = portalBanners[currentBannerIdx];
+
+        if (bannerAdImg) {
+            bannerAdImg.style.opacity = '0.25';
+            setTimeout(() => {
+                bannerAdImg.src = b.media_url;
+                bannerAdImg.alt = b.advertiser_name || 'Sponsored';
+                bannerAdImg.style.opacity = '1';
+            }, 120);
+        }
+        if (bannerAdAdvertiser) bannerAdAdvertiser.textContent = b.advertiser_name || 'Local Partner';
+        if (bannerAdTitle) bannerAdTitle.textContent = b.title || '';
+
+        if (bannerAdCta) {
+            if (b.cta_url) {
+                bannerAdCta.href = b.cta_url;
+                bannerAdCta.textContent = b.cta_text || 'Learn More';
+                bannerAdCta.style.display = 'inline-block';
+                if (!b.cta_url.startsWith('tel:') && !b.cta_url.startsWith('mailto:')) {
+                    bannerAdCta.target = '_blank';
+                    bannerAdCta.rel = 'noopener';
+                } else {
+                    bannerAdCta.removeAttribute('target');
+                    bannerAdCta.removeAttribute('rel');
+                }
+            } else {
+                bannerAdCta.style.display = 'none';
+            }
+        }
+
+        if (bannerAdDots) {
+            bannerAdDots.innerHTML = portalBanners.length > 1
+                ? portalBanners.map((_, i) => `<span class="banner-dot ${i === currentBannerIdx ? 'active' : ''}"></span>`).join('')
+                : '';
+        }
+    }
+
+    if (bannerAdCta) {
+        bannerAdCta.addEventListener('click', () => {
+            const b = portalBanners[currentBannerIdx];
+            if (b) trackAdClickBeacon(b.id);
+        });
+    }
+
+    function formatCooldownShort(secs) {
+        const s = Math.max(0, Number(secs || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.max(1, Math.floor((s % 3600) / 60));
+        return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function renderRewardAdCard(ad, eligible, cooldownSecs) {
+        if (!rewardAdCard) return;
+        if (!ad) {
+            rewardAdCard.classList.remove('visible');
+            return;
+        }
+        const mins = Number(ad.reward_minutes || 15);
+        const dur = Number(ad.duration_seconds || 15);
+
+        if (rewardAdTitle) rewardAdTitle.textContent = `Get ${mins} Mins Free Wi-Fi`;
+        if (rewardAdSub) {
+            rewardAdSub.textContent = eligible
+                ? `Watch a ${dur}s ad by ${ad.advertiser_name}`
+                : `Already claimed · Available again in ${formatCooldownShort(cooldownSecs)}`;
+        }
+        if (rewardAdPill) {
+            rewardAdPill.textContent = eligible ? 'Watch Ad' : formatCooldownShort(cooldownSecs);
+        }
+        rewardAdCard.classList.toggle('cooldown', !eligible);
+        rewardAdCard.classList.add('visible');
+    }
+
+    async function loadPortalAds() {
+        try {
+            const params = new URLSearchParams({ tenant_id: tenantId });
+            const mac = getCleanMac();
+            if (mac) params.set('mac', mac);
+
+            const res = await fetch(`${API_BASE}/ads?${params.toString()}`);
+            if (!res.ok) return;
+            const data = await res.json();
+
+            portalBanners = Array.isArray(data.banners) ? data.banners : [];
+            activeRewardAd = data.rewarded_ad || null;
+            rewardEligible = Boolean(data.reward_eligible);
+            rewardHasPhone = Boolean(data.has_phone);
+
+            const hasAny = portalBanners.length > 0 || Boolean(activeRewardAd);
+            if (portalAdsStack) portalAdsStack.classList.toggle('visible', hasAny);
+
+            if (portalBanners.length > 0 && sponsoredBannerCard) {
+                sponsoredBannerCard.classList.add('visible');
+                renderBannerAt(0);
+                if (bannerRotateTimer) clearInterval(bannerRotateTimer);
+                if (portalBanners.length > 1) {
+                    bannerRotateTimer = setInterval(() => {
+                        if (!document.hidden) renderBannerAt(currentBannerIdx + 1);
+                    }, 9000);
+                }
+            }
+
+            renderRewardAdCard(activeRewardAd, rewardEligible, data.cooldown_remaining_seconds || 0);
+        } catch (err) {
+            console.error("Portal ads load skipped:", err);
+        }
+    }
+
+    function stopWatchLoop() {
+        if (watchTickTimer) {
+            clearInterval(watchTickTimer);
+            watchTickTimer = null;
+        }
+    }
+
+    function destroyAdVideo() {
+        stopWatchLoop();
+        if (currentVideoEl) {
+            try {
+                currentVideoEl.pause();
+                currentVideoEl.removeAttribute('src');
+                currentVideoEl.load();
+            } catch (e) {}
+            currentVideoEl = null;
+        }
+        if (adVideoMount) adVideoMount.innerHTML = '';
+    }
+
+    function setAdModalView(phase) {
+        adModalPhase = phase;
+        if (adPhoneGateView) adPhoneGateView.style.display = phase === 'phone_gate' ? 'block' : 'none';
+        if (adPlayerView) adPlayerView.style.display = (phase === 'watching' || phase === 'claiming') ? 'block' : 'none';
+        if (adUnlockView) adUnlockView.classList.toggle('visible', phase === 'unlocked');
+        if (adForfeitBox) adForfeitBox.classList.remove('visible');
+        if (adPausedOverlay) adPausedOverlay.classList.remove('visible');
+    }
+
+    function closeAdModalClean() {
+        destroyAdVideo();
+        currentWatchToken = null;
+        adModalPhase = 'idle';
+        if (adProgressFill) adProgressFill.style.width = '0%';
+        if (adVideoModalOverlay) adVideoModalOverlay.classList.remove('active');
+    }
+
+    function updateAdHud() {
+        const rem = Math.max(0, Math.ceil(watchRequiredSecs - watchedSecs));
+        const pct = Math.min(100, (watchedSecs / Math.max(1, watchRequiredSecs)) * 100);
+        if (adProgressFill) adProgressFill.style.width = `${pct.toFixed(1)}%`;
+        if (adCountdownPill) {
+            adCountdownPill.textContent = rem > 0 ? `0:${String(rem).padStart(2, '0')} remaining` : 'Unlocking...';
+        }
+    }
+
+    async function completeAndClaimReward() {
+        if (adModalPhase !== 'watching') return;
+        adModalPhase = 'claiming';
+        stopWatchLoop();
+        if (adProgressFill) adProgressFill.style.width = '100%';
+        if (adCountdownPill) adCountdownPill.textContent = 'Unlocking Free Wi-Fi...';
+
+        const tokenToClaim = currentWatchToken;
+        destroyAdVideo();
+
+        try {
+            const res = await fetch(`${API_BASE}/ads/claim`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    watch_token: tokenToClaim,
+                    tenant_id: tenantId,
+                    mac: getCleanMac()
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || 'Could not unlock free Wi-Fi.');
+
+            unlockedAdCreds = data;
+            rewardEligible = false;
+            try { localStorage.setItem(STORAGE_VOUCHER_KEY, data.username); } catch (e) {}
+
+            if (adUnlockTitle) adUnlockTitle.textContent = `${data.reward_minutes || 15} Mins Free Wi-Fi Unlocked!`;
+            if (adUnlockSub) adUnlockSub.textContent = `Sponsored by ${data.sponsor_name || 'our local partner'}. Tap below to connect your device now.`;
+
+            if (btnAdSponsorCta) {
+                if (data.cta_url) {
+                    btnAdSponsorCta.href = data.cta_url;
+                    btnAdSponsorCta.textContent = data.cta_text || `Contact ${data.sponsor_name}`;
+                    btnAdSponsorCta.style.display = 'inline-flex';
+                    if (!data.cta_url.startsWith('tel:') && !data.cta_url.startsWith('mailto:')) {
+                        btnAdSponsorCta.target = '_blank';
+                        btnAdSponsorCta.rel = 'noopener';
+                    } else {
+                        btnAdSponsorCta.removeAttribute('target');
+                        btnAdSponsorCta.removeAttribute('rel');
+                    }
+                } else {
+                    btnAdSponsorCta.style.display = 'none';
+                }
+            }
+
+            setAdModalView('unlocked');
+            renderRewardAdCard(activeRewardAd, false, (activeRewardAd?.cooldown_hours || 6) * 3600);
+            showToast(`${data.reward_minutes || 15} mins free Wi-Fi unlocked!`, { success: true });
+        } catch (err) {
+            showToast(err.message || 'Could not verify ad completion.');
+            closeAdModalClean();
+        }
+    }
+
+    async function beginRewardedVideoPlayback(optionalPhone) {
+        if (!activeRewardAd) return;
+
+        if (btnAdStartWithPhone) {
+            btnAdStartWithPhone.disabled = true;
+            btnAdStartWithPhone.textContent = 'Starting Ad...';
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/ads/start`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    tenant_id: tenantId,
+                    ad_id: activeRewardAd.id,
+                    mac: getCleanMac(),
+                    phone: optionalPhone || ''
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || 'Unable to start sponsored video.');
+
+            currentWatchToken = data.watch_token;
+            watchRequiredSecs = Number(data.required_seconds || activeRewardAd.duration_seconds || 15);
+            watchedSecs = 0;
+
+            setAdModalView('watching');
+            updateAdHud();
+
+            // Inject <video> dynamically only on user tap (keeps portal.html initial load 0ms heavier)
+            destroyAdVideo();
+            const vid = document.createElement('video');
+            vid.src = activeRewardAd.media_url;
+            vid.playsInline = true;
+            vid.setAttribute('playsinline', '');
+            vid.setAttribute('webkit-playsinline', '');
+            vid.disablePictureInPicture = true;
+            vid.setAttribute('controlsList', 'nodownload noplaybackrate');
+            vid.preload = 'auto';
+            vid.muted = false;
+            currentVideoEl = vid;
+
+            let maxAllowedTime = 0;
+            vid.addEventListener('seeking', () => {
+                if (vid.currentTime > maxAllowedTime + 0.6) {
+                    vid.currentTime = maxAllowedTime;
+                }
+            });
+            vid.addEventListener('timeupdate', () => {
+                if (vid.currentTime > maxAllowedTime && vid.currentTime <= maxAllowedTime + 1.5) {
+                    maxAllowedTime = vid.currentTime;
+                }
+            });
+            vid.addEventListener('ended', () => {
+                if (adModalPhase === 'watching') {
+                    watchedSecs = Math.max(watchedSecs, watchRequiredSecs);
+                    completeAndClaimReward();
+                }
+            });
+
+            if (adVideoMount) adVideoMount.appendChild(vid);
+
+            const startPlay = async () => {
+                try {
+                    await vid.play();
+                    if (btnAdMute) btnAdMute.innerHTML = vid.muted ? ICONS.volOff : ICONS.volOn;
+                } catch (e) {
+                    // Fallback to muted playback if captive portal WebView blocks sound
+                    vid.muted = true;
+                    if (btnAdMute) btnAdMute.innerHTML = ICONS.volOff;
+                    try {
+                        await vid.play();
+                    } catch (_) {
+                        if (adPausedOverlay) adPausedOverlay.classList.add('visible');
+                    }
+                }
+            };
+            await startPlay();
+
+            lastTickMs = Date.now();
+            watchTickTimer = setInterval(() => {
+                if (adModalPhase !== 'watching' || !currentVideoEl) return;
+                const nowMs = Date.now();
+                const delta = (nowMs - lastTickMs) / 1000;
+                lastTickMs = nowMs;
+
+                if (!document.hidden && !currentVideoEl.paused && !currentVideoEl.ended && currentVideoEl.readyState >= 2) {
+                    watchedSecs += Math.min(delta, 0.5);
+                    updateAdHud();
+                    if (watchedSecs >= watchRequiredSecs) {
+                        completeAndClaimReward();
+                    }
+                }
+            }, 250);
+        } catch (err) {
+            showToast(err.message || 'Could not start sponsored ad.');
+            closeAdModalClean();
+        } finally {
+            if (btnAdStartWithPhone) {
+                btnAdStartWithPhone.disabled = false;
+                btnAdStartWithPhone.textContent = 'Watch Ad & Unlock Wi-Fi';
+            }
+        }
+    }
+
+    // Pause video & countdown if user switches apps/tabs
+    document.addEventListener('visibilitychange', () => {
+        if (adModalPhase === 'watching' && currentVideoEl) {
+            if (document.hidden) {
+                try { currentVideoEl.pause(); } catch (e) {}
+                if (adPausedOverlay) adPausedOverlay.classList.add('visible');
+            }
+        }
+    });
+
+    if (rewardAdCard) {
+        rewardAdCard.addEventListener('click', () => {
+            if (!activeRewardAd) return;
+            if (!rewardEligible) {
+                showToast("You already claimed free Wi-Fi recently. Please wait for the cooldown to finish.");
+                return;
+            }
+            if (adModalSponsor) adModalSponsor.textContent = `Sponsored by ${activeRewardAd.advertiser_name}`;
+            if (adModalTitle) adModalTitle.textContent = activeRewardAd.title || `Watch for ${activeRewardAd.reward_minutes} Mins Free Wi-Fi`;
+            if (adGateRewardText) adGateRewardText.textContent = `${activeRewardAd.reward_minutes || 15} Mins Free Wi-Fi`;
+            if (adGateDurationText) adGateDurationText.textContent = `${activeRewardAd.duration_seconds || 15}s Ad`;
+            if (adProgressFill) adProgressFill.style.width = '0%';
+
+            if (adVideoModalOverlay) adVideoModalOverlay.classList.add('active');
+
+            if (rewardHasPhone) {
+                beginRewardedVideoPlayback('');
+            } else {
+                setAdModalView('phone_gate');
+                if (adPhoneInput) {
+                    if (phoneInput && phoneInput.value.trim() && !adPhoneInput.value.trim()) {
+                        adPhoneInput.value = phoneInput.value.trim();
+                    }
+                    setTimeout(() => adPhoneInput.focus({ preventScroll: true }), 120);
+                }
+            }
+        });
+    }
+
+    if (btnAdStartWithPhone) {
+        btnAdStartWithPhone.addEventListener('click', () => {
+            const p = (adPhoneInput ? adPhoneInput.value : '').trim();
+            if (p && p.replace(/\D/g, '').length < 9) {
+                showToast("Enter a valid Kenyan phone number (e.g. 0712345678), or tap Skip.");
+                return;
+            }
+            beginRewardedVideoPlayback(p);
+        });
+    }
+
+    if (btnAdSkipPhone) {
+        btnAdSkipPhone.addEventListener('click', () => beginRewardedVideoPlayback(''));
+    }
+
+    if (btnAdMute) {
+        btnAdMute.addEventListener('click', () => {
+            if (!currentVideoEl) return;
+            currentVideoEl.muted = !currentVideoEl.muted;
+            btnAdMute.innerHTML = currentVideoEl.muted ? ICONS.volOff : ICONS.volOn;
+        });
+    }
+
+    if (btnAdResume) {
+        btnAdResume.addEventListener('click', () => {
+            if (!currentVideoEl) return;
+            if (adPausedOverlay) adPausedOverlay.classList.remove('visible');
+            if (adForfeitBox) adForfeitBox.classList.remove('visible');
+            lastTickMs = Date.now();
+            currentVideoEl.play().catch(() => {});
+        });
+    }
+
+    if (btnCloseAdModal) {
+        btnCloseAdModal.addEventListener('click', () => {
+            if (adModalPhase === 'watching') {
+                if (currentVideoEl) {
+                    try { currentVideoEl.pause(); } catch (e) {}
+                }
+                if (adForfeitBox) adForfeitBox.classList.add('visible');
+            } else if (adModalPhase !== 'claiming') {
+                closeAdModalClean();
+            }
+        });
+    }
+
+    if (btnAdKeepWatching) {
+        btnAdKeepWatching.addEventListener('click', () => {
+            if (adForfeitBox) adForfeitBox.classList.remove('visible');
+            if (adPausedOverlay) adPausedOverlay.classList.remove('visible');
+            if (currentVideoEl) {
+                lastTickMs = Date.now();
+                currentVideoEl.play().catch(() => {});
+            }
+        });
+    }
+
+    if (btnAdConfirmExit) {
+        btnAdConfirmExit.addEventListener('click', () => {
+            if (currentWatchToken) {
+                fetch(`${API_BASE}/ads/abandon`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ watch_token: currentWatchToken }),
+                    keepalive: true
+                }).catch(() => {});
+            }
+            closeAdModalClean();
+            showToast("Ad exited early — free Wi-Fi was not unlocked.");
+        });
+    }
+
+    if (btnAdSponsorCta) {
+        btnAdSponsorCta.addEventListener('click', () => {
+            if (activeRewardAd) trackAdClickBeacon(activeRewardAd.id);
+        });
+    }
+
+    if (btnAdConnectNow) {
+        btnAdConnectNow.addEventListener('click', () => {
+            if (!unlockedAdCreds || !unlockedAdCreds.username) return;
+            if (isPreview && !hasRouterLoginUrl) {
+                showToast(`Preview Mode: Free Wi-Fi code ${unlockedAdCreds.username} ready!`, { success: true });
+                closeAdModalClean();
+                return;
+            }
+            const u = encodeURIComponent(unlockedAdCreds.username);
+            const p = encodeURIComponent(unlockedAdCreds.password || unlockedAdCreds.username);
+            window.location.href = `${routerLoginUrl}&username=${u}&password=${p}`;
+        });
+    }
+
     // --- AUTO-CONNECT ACTIVE DEVICES (MAC + SAVED VOUCHER) ---
     async function attemptAutoConnect() {
         if (isPreview) return false;
@@ -1041,8 +1562,9 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (e) {}
     }
 
-    // --- FIRE ALL 3 IN PARALLEL (NO WATERFALL DELAY) ---
+    // --- FIRE ALL 4 IN PARALLEL (NO WATERFALL DELAY) ---
     loadPortalBranding();
     loadPackages(hadCachedPkgs);
+    loadPortalAds();
     attemptAutoConnect();
 });

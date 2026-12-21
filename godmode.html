@@ -355,6 +355,77 @@
 
         .action-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 
+        /* PORTAL ADS MANAGER STYLES */
+        .ad-thumb-row { display: flex; align-items: center; gap: 11px; }
+        .ad-thumb {
+            width: 52px; height: 36px; border-radius: 8px; object-fit: cover;
+            background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; color: var(--text-muted); overflow: hidden;
+        }
+        .ad-thumb img, .ad-thumb video { width: 100%; height: 100%; object-fit: cover; }
+        .ad-upload-box {
+            border: 1.5px dashed var(--border-strong); border-radius: 12px; padding: 14px;
+            background: var(--input-bg); text-align: center; cursor: pointer; transition: border-color 0.18s;
+            display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 10px;
+        }
+        .ad-upload-box:hover { border-color: var(--blue); }
+        .ad-media-preview {
+            display: none; width: 100%; max-height: 150px; border-radius: 10px; overflow: hidden;
+            border: 1px solid var(--border); background: #000; margin-bottom: 10px;
+        }
+        .ad-media-preview.show { display: block; }
+        .ad-media-preview img, .ad-media-preview video { width: 100%; max-height: 150px; object-fit: contain; display: block; }
+        .ad-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .ad-tenant-list {
+            max-height: 150px; overflow-y: auto; border: 1px solid var(--border-strong);
+            border-radius: 10px; background: var(--input-bg); padding: 8px 10px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .ad-tenant-opt {
+            display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text);
+            cursor: pointer; padding: 7px 8px; border-radius: 8px;
+        }
+        .ad-tenant-opt:hover { background: var(--surface-hover); }
+        .ad-tenant-opt input[type="checkbox"] {
+            width: 16px !important; height: 16px !important; margin: 0 !important;
+            padding: 0 !important; flex-shrink: 0; accent-color: var(--blue); cursor: pointer;
+        }
+        .ad-target-chip {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px;
+            font-size: 0.7rem; font-weight: 600; background: rgba(37,99,235,0.14); color: #60A5FA;
+        }
+        [data-theme="light"] .ad-target-chip { color: #2563EB; }
+
+        /* CUSTOM STYLED DROPDOWNS (NO NATIVE OS SELECT) */
+        .custom-dd { position: relative; width: 100%; }
+        .custom-dd-trigger {
+            width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: var(--input-bg); border: 1px solid var(--border-strong); color: var(--text);
+            padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 500;
+            cursor: pointer; text-align: left; transition: border-color 0.18s, box-shadow 0.18s;
+        }
+        .custom-dd-trigger:hover { border-color: var(--blue); }
+        .custom-dd.open .custom-dd-trigger {
+            border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+        .custom-dd-chevron { transition: transform 0.2s ease; color: var(--text-muted); flex-shrink: 0; }
+        .custom-dd.open .custom-dd-chevron { transform: rotate(180deg); color: var(--blue); }
+        .custom-dd-menu {
+            position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60;
+            background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(2, 6, 23, 0.28); padding: 6px;
+            display: none; flex-direction: column; gap: 2px;
+        }
+        .custom-dd.open .custom-dd-menu { display: flex; }
+        .custom-dd-opt {
+            width: 100%; border: none; background: transparent; color: var(--text);
+            padding: 9px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 500;
+            cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+            text-align: left; transition: background 0.15s;
+        }
+        .custom-dd-opt:hover { background: var(--surface-hover); }
+        .custom-dd-opt.selected { background: rgba(37, 99, 235, 0.14); color: var(--blue); font-weight: 600; }
+
         /* FORMS & MODALS */
         .field { margin-bottom: 14px; }
         .field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -375,6 +446,7 @@
             border-radius: 16px; padding: 22px; box-shadow: 0 25px 50px rgba(0,0,0,0.45);
             max-height: 90dvh; overflow-y: auto;
         }
+        .modal-box.wide { max-width: 560px; }
         .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .modal-head h3 { font-size: 1.05rem; font-weight: 700; }
         .modal-close { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; }
@@ -451,6 +523,7 @@
             .kpi-val { font-size: 1.22rem; }
             .kpi-spark { width: 52px; height: 24px; }
             .perf-footer { grid-template-columns: 1fr; gap: 8px; }
+            .ad-form-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -502,6 +575,7 @@
             <nav class="nav-list">
                 <button class="nav-btn active" data-view="overview"><i data-lucide="layout-dashboard" width="17"></i> Overview</button>
                 <button class="nav-btn" data-view="tenants"><i data-lucide="building-2" width="17"></i> ISPs &amp; Tenants <span class="nav-count" id="navTenantCount">0</span></button>
+                <button class="nav-btn" data-view="ads"><i data-lucide="megaphone" width="17"></i> Portal Ads <span class="nav-count" id="navAdsCount">0</span></button>
                 <button class="nav-btn" data-view="ledger"><i data-lucide="receipt" width="17"></i> Revenue Ledger</button>
                 <button class="nav-btn" data-view="broadcast"><i data-lucide="send" width="17"></i> SMS Broadcast</button>
                 <button class="nav-btn" data-view="routers"><i data-lucide="router" width="17"></i> Global Routers <span class="nav-count" id="navRouterCount">0</span></button>
@@ -765,6 +839,88 @@
                                     </tr>
                                 </thead>
                                 <tbody id="fullTenantsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 2B. PORTAL ADS VIEW ==================== -->
+                <section class="view-section" id="view-ads">
+                    <div class="page-head">
+                        <div>
+                            <div class="eyebrow">Monetization &amp; Local Sponsors</div>
+                            <h1 class="page-title">Portal <span>Ads Manager</span></h1>
+                            <p class="page-sub">Upload local business banners or 15–30s rewarded videos and push them to all or specific ISP portals.</p>
+                        </div>
+                        <div class="head-controls">
+                            <button class="btn btn-outline" id="refreshAdsBtn"><i data-lucide="refresh-cw" width="14"></i> Refresh</button>
+                            <button class="btn btn-primary" id="openCreateAdBtn"><i data-lucide="plus" width="15"></i> Create Ad Campaign</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card c1">
+                            <div class="kpi-top">
+                                <div class="kpi-icon" style="background: rgba(0,179,126,0.18); color: #10B981;"><i data-lucide="megaphone" width="19"></i></div>
+                                <span class="kpi-tag">Active Campaigns</span>
+                            </div>
+                            <div class="kpi-val" id="adsKpiActive">0</div>
+                            <div class="kpi-meta" id="adsKpiBreakdown">0 banners · 0 rewarded videos</div>
+                        </div>
+
+                        <div class="kpi-card c2">
+                            <div class="kpi-top">
+                                <div class="kpi-icon" style="background: rgba(37,99,235,0.18); color: #3B82F6;"><i data-lucide="eye" width="19"></i></div>
+                                <span class="kpi-tag">Total Views</span>
+                            </div>
+                            <div class="kpi-val" id="adsKpiImpressions">0</div>
+                            <div class="kpi-meta">Portal impressions across ISPs</div>
+                        </div>
+
+                        <div class="kpi-card c3">
+                            <div class="kpi-top">
+                                <div class="kpi-icon" style="background: rgba(139,92,246,0.18); color: #A78BFA;"><i data-lucide="play-circle" width="19"></i></div>
+                                <span class="kpi-tag">Video Completions</span>
+                            </div>
+                            <div class="kpi-val" id="adsKpiCompletions">0</div>
+                            <div class="kpi-meta" id="adsKpiCompRate">0% full-watch rate</div>
+                        </div>
+
+                        <div class="kpi-card c4">
+                            <div class="kpi-top">
+                                <div class="kpi-icon" style="background: rgba(245,158,11,0.18); color: #F59E0B;"><i data-lucide="mouse-pointer-click" width="19"></i></div>
+                                <span class="kpi-tag">Advertiser Clicks</span>
+                            </div>
+                            <div class="kpi-val" id="adsKpiClicks">0</div>
+                            <div class="kpi-meta">Call / WhatsApp CTA taps</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="filter-bar">
+                            <div class="pill-group" id="adsFilterPills">
+                                <button class="filter-pill active" data-filter="all">All Ads</button>
+                                <button class="filter-pill" data-filter="active">Active</button>
+                                <button class="filter-pill" data-filter="banner">Banners</button>
+                                <button class="filter-pill" data-filter="rewarded_video">Rewarded Videos</button>
+                            </div>
+                            <input type="text" class="inline-search" id="adsSearchInput" placeholder="Search advertiser, title, ISP...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Campaign &amp; Sponsor</th>
+                                        <th>Type &amp; Reward</th>
+                                        <th>Target ISPs</th>
+                                        <th>Performance</th>
+                                        <th>Status &amp; Expiry</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adsTableBody">
+                                    <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No portal ad campaigns yet. Click Create Ad Campaign to launch your first sponsor.</td></tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -1109,7 +1265,7 @@
         <nav class="mobile-bottom-nav">
             <button class="mob-nav-btn active" data-view="overview"><i data-lucide="layout-dashboard" width="19"></i> Overview</button>
             <button class="mob-nav-btn" data-view="tenants"><i data-lucide="building-2" width="19"></i> Tenants</button>
-            <button class="mob-nav-btn" data-view="ledger"><i data-lucide="receipt" width="19"></i> Ledger</button>
+            <button class="mob-nav-btn" data-view="ads"><i data-lucide="megaphone" width="19"></i> Ads</button>
             <button class="mob-nav-btn" id="mobileMoreBtn"><i data-lucide="menu" width="19"></i> More</button>
         </nav>
     </div>
@@ -1126,6 +1282,122 @@
         </div>
         <div class="drawer-body" id="alertDrawerBody"></div>
     </aside>
+
+    <!-- CUSTOM MODAL: CREATE / EDIT PORTAL AD -->
+    <div class="modal-backdrop" id="adModal">
+        <div class="modal-box wide">
+            <div class="modal-head">
+                <h3 id="adModalTitle">Create Portal Ad Campaign</h3>
+                <button class="modal-close" data-close-modal="adModal"><i data-lucide="x" width="18"></i></button>
+            </div>
+            <form id="adModalForm">
+                <input type="hidden" id="adEditId">
+                <div class="ad-form-grid">
+                    <div class="field">
+                        <label>Advertiser / Business Name</label>
+                        <input type="text" id="adAdvertiser" placeholder="e.g. Kisii Gas Express" required>
+                    </div>
+                    <div class="field">
+                        <label>Ad Format</label>
+                        <input type="hidden" id="adType" value="banner">
+                        <div class="custom-dd" data-dd-target="adType">
+                            <button type="button" class="custom-dd-trigger">
+                                <span class="custom-dd-label">Banner Ad (Image)</span>
+                                <i data-lucide="chevron-down" width="16" class="custom-dd-chevron"></i>
+                            </button>
+                            <div class="custom-dd-menu">
+                                <button type="button" class="custom-dd-opt selected" data-value="banner">Banner Ad (Image)</button>
+                                <button type="button" class="custom-dd-opt" data-value="rewarded_video">Rewarded Video (Free Wi-Fi)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Headline / Promo Text</label>
+                    <input type="text" id="adTitle" placeholder="e.g. Fast 6kg & 13kg Gas Delivery in Kisii — Free Delivery!" required>
+                </div>
+
+                <div class="field">
+                    <label>Ad Creative (Upload to VPS or Paste URL)</label>
+                    <div class="ad-upload-box" id="adUploadBox">
+                        <input type="file" id="adMediaFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+                        <i data-lucide="upload-cloud" width="22" color="#3B82F6"></i>
+                        <div id="adUploadLabel" style="font-size:0.8rem;font-weight:600;">Click to upload Banner (JPG/PNG/WEBP) or Video (MP4)</div>
+                        <div style="font-size:0.7rem;color:var(--text-muted);">Hosted directly on api.ispconnect.co.ke — loads pre-login with zero Walled Garden risk</div>
+                    </div>
+                    <div class="ad-media-preview" id="adMediaPreview"></div>
+                    <input type="url" id="adMediaUrl" placeholder="https://api.ispconnect.co.ke/uploads/ads/..." required>
+                </div>
+
+                <div class="ad-form-grid">
+                    <div class="field">
+                        <label>CTA Button Text</label>
+                        <input type="text" id="adCtaText" placeholder="e.g. Call to Order Gas" value="Contact Advertiser">
+                    </div>
+                    <div class="field">
+                        <label>CTA Action (tel: or WhatsApp/Web URL)</label>
+                        <input type="text" id="adCtaUrl" placeholder="tel:+254790422965 or https://wa.me/254...">
+                    </div>
+                </div>
+
+                <div id="adVideoSettingsWrap" style="display:none;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+                    <div style="font-size:0.74rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">Rewarded Free Wi-Fi Settings</div>
+                    <div class="ad-form-grid">
+                        <div class="field" style="margin-bottom:10px;">
+                            <label>Video Watch Duration (Secs)</label>
+                            <input type="number" id="adDuration" min="5" max="60" value="15">
+                        </div>
+                        <div class="field" style="margin-bottom:10px;">
+                            <label>Free Wi-Fi Reward (Mins)</label>
+                            <input type="number" id="adRewardMins" min="5" max="180" value="15">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label>Speed Limit (MikroTik)</label>
+                            <input type="text" id="adRateLimit" value="2M/2M" placeholder="2M/2M">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label>User Cooldown (Hours)</label>
+                            <input type="number" id="adCooldownHours" min="1" max="72" value="6">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ad-form-grid">
+                    <div class="field">
+                        <label>Target ISPs</label>
+                        <input type="hidden" id="adTargetMode" value="all">
+                        <div class="custom-dd" data-dd-target="adTargetMode">
+                            <button type="button" class="custom-dd-trigger">
+                                <span class="custom-dd-label">All ISPs on ISPConnect</span>
+                                <i data-lucide="chevron-down" width="16" class="custom-dd-chevron"></i>
+                            </button>
+                            <div class="custom-dd-menu">
+                                <button type="button" class="custom-dd-opt selected" data-value="all">All ISPs on ISPConnect</button>
+                                <button type="button" class="custom-dd-opt" data-value="specific">Select Specific ISPs</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Auto-Expire Date (Optional)</label>
+                        <input type="datetime-local" id="adExpiresAt">
+                    </div>
+                </div>
+
+                <div class="field" id="adTargetTenantsWrap" style="display:none;">
+                    <label>Choose Target ISPs</label>
+                    <div class="ad-tenant-list" id="adTenantChecklist"></div>
+                </div>
+
+                <label class="check-row"><input type="checkbox" id="adIsActive" checked> Campaign Active (Visible on selected portals immediately)</label>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-close-modal="adModal">Cancel</button>
+                    <button type="submit" class="btn btn-emerald" id="adSubmitBtn"><i data-lucide="save" width="14"></i> Save Ad Campaign</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- CUSTOM MODAL: WALLET ADJUSTMENT -->
     <div class="modal-backdrop" id="walletModal">

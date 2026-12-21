@@ -9,9 +9,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentView = "overview";
     let tenantStatusFilter = "all";
     let ledgerTypeFilter = "all";
+    let adsFilter = "all";
 
     let cachedOverview = null;
     let cachedTenants = [];
+    let cachedAds = [];
     let cachedLedger = [];
     let cachedRouters = [];
     let cachedAudit = [];
@@ -62,6 +64,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const h = Math.floor(s / 3600);
         const m = Math.floor((s % 3600) / 60);
         return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function toDatetimeLocalVal(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        const pad = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     function showToast(msg, type = "success") {
@@ -245,6 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll(".mob-nav-btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
         closeSidebar();
 
+        if (viewName === "ads") loadAds();
         if (viewName === "ledger" && !cachedLedger.length) loadLedger();
         if (viewName === "routers" && !cachedRouters.length) loadRouters();
         if (viewName === "audit" && !cachedAudit.length) loadAuditLogs();
@@ -280,7 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================================================
     async function refreshEverything() {
         try {
-            await Promise.all([loadOverview(), loadTenants(), loadLedger(), loadRouters(), loadAuditLogs(), loadSupportTeam()]);
+            await Promise.all([loadOverview(), loadTenants(), loadAds(), loadLedger(), loadRouters(), loadAuditLogs(), loadSupportTeam()]);
         } catch (err) {
             if (err.message !== "Unauthorized") showToast(err.message, "error");
         }
@@ -353,6 +364,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (currentView === "tenants") {
             document.getElementById("tenantSearchInput").value = q;
             renderTenantsTables();
+        } else if (currentView === "ads") {
+            const adsInp = document.getElementById("adsSearchInput");
+            if (adsInp) adsInp.value = q;
+            renderAdsTable();
         } else if (currentView === "ledger") {
             document.getElementById("ledgerSearchInput").value = q;
             renderLedgerTable();
@@ -931,6 +946,395 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.disabled = false;
         }
     });
+
+    // =========================================================
+    // 6B. PORTAL ADS MANAGER (LOCAL SPONSORS & REWARDED VIDEOS)
+    // =========================================================
+    async function loadAds() {
+        try {
+            const data = await apiFetch("/ads");
+            cachedAds = data.ads || [];
+            const cnt = document.getElementById("navAdsCount");
+            if (cnt) cnt.textContent = String(cachedAds.length);
+            renderAdsKpis();
+            renderAdsTable();
+        } catch (_) {
+            // Silently ignore on initial load if ads_api is not yet mounted
+        }
+    }
+
+    function renderAdsKpis() {
+        const activeAds = cachedAds.filter(a => a.is_active && !a.is_expired);
+        const banners = activeAds.filter(a => a.ad_type === "banner").length;
+        const videos = activeAds.filter(a => a.ad_type === "rewarded_video").length;
+        const totalImpr = cachedAds.reduce((sum, a) => sum + Number(a.impressions || 0), 0);
+        const totalClicks = cachedAds.reduce((sum, a) => sum + Number(a.clicks || 0), 0);
+        const totalStarts = cachedAds.reduce((sum, a) => sum + Number(a.starts || 0), 0);
+        const totalComps = cachedAds.reduce((sum, a) => sum + Number(a.completions || 0), 0);
+        const compRate = totalStarts > 0 ? Math.round((totalComps / totalStarts) * 100) : 0;
+
+        const elActive = document.getElementById("adsKpiActive");
+        const elBreak = document.getElementById("adsKpiBreakdown");
+        const elImpr = document.getElementById("adsKpiImpressions");
+        const elComp = document.getElementById("adsKpiCompletions");
+        const elRate = document.getElementById("adsKpiCompRate");
+        const elClicks = document.getElementById("adsKpiClicks");
+
+        if (elActive) elActive.textContent = String(activeAds.length);
+        if (elBreak) elBreak.textContent = `${banners} banner${banners === 1 ? "" : "s"} · ${videos} rewarded video${videos === 1 ? "" : "s"}`;
+        if (elImpr) elImpr.textContent = totalImpr.toLocaleString();
+        if (elComp) elComp.textContent = totalComps.toLocaleString();
+        if (elRate) elRate.textContent = `${compRate}% full-watch rate (${totalStarts.toLocaleString()} starts)`;
+        if (elClicks) elClicks.textContent = totalClicks.toLocaleString();
+    }
+
+    function renderAdsTable() {
+        const body = document.getElementById("adsTableBody");
+        if (!body) return;
+
+        const q = (document.getElementById("adsSearchInput")?.value || "").trim().toLowerCase();
+        const filtered = cachedAds.filter(a => {
+            const matchFilter =
+                adsFilter === "all" ||
+                (adsFilter === "active" && a.is_active && !a.is_expired) ||
+                (adsFilter === "banner" && a.ad_type === "banner") ||
+                (adsFilter === "rewarded_video" && a.ad_type === "rewarded_video");
+            const targetsStr = (a.target_tenant_names || []).join(" ").toLowerCase();
+            const matchQuery = !q ||
+                (a.advertiser_name || "").toLowerCase().includes(q) ||
+                (a.title || "").toLowerCase().includes(q) ||
+                targetsStr.includes(q);
+            return matchFilter && matchQuery;
+        });
+
+        body.innerHTML = filtered.length ? filtered.map(a => {
+            const isVideo = a.ad_type === "rewarded_video";
+            const thumb = isVideo
+                ? `<div class="ad-thumb"><i data-lucide="film" width="18"></i></div>`
+                : `<div class="ad-thumb"><img src="${escapeHtml(a.media_url)}" alt="" loading="lazy"></div>`;
+
+            const targetNames = a.target_tenant_names || [];
+            const targetHtml = a.target_mode === "all"
+                ? `<span class="ad-target-chip">All ISPs</span>`
+                : targetNames.slice(0, 2).map(n => `<span class="ad-target-chip">${escapeHtml(n)}</span>`).join(" ") +
+                  (targetNames.length > 2 ? ` <span class="isp-meta">+${targetNames.length - 2} more</span>` : "");
+
+            const perfHtml = isVideo
+                ? `<div><strong>${Number(a.completions || 0).toLocaleString()}</strong> watched · <strong>${Number(a.clicks || 0).toLocaleString()}</strong> clicks</div>
+                   <div class="isp-meta">${Number(a.impressions || 0).toLocaleString()} views · ${a.completion_rate_pct || 0}% completion</div>`
+                : `<div><strong>${Number(a.impressions || 0).toLocaleString()}</strong> views · <strong>${Number(a.clicks || 0).toLocaleString()}</strong> clicks</div>
+                   <div class="isp-meta">${a.ctr_pct || 0}% CTR</div>`;
+
+            const statusCls = a.is_expired ? "st-suspended" : a.is_active ? "st-active" : "st-pending";
+            const statusLbl = a.is_expired ? "Expired" : a.is_active ? "Live" : "Paused";
+
+            return `
+                <tr>
+                    <td>
+                        <div class="ad-thumb-row">
+                            ${thumb}
+                            <div class="isp-cell">
+                                <span class="isp-name">${escapeHtml(a.advertiser_name)}</span>
+                                <span class="isp-meta" style="max-width:230px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.title)}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="mini-pill ${isVideo ? "pill-amber" : "pill-blue"}">${isVideo ? "Rewarded Video" : "Banner"}</span>
+                        <div class="isp-meta" style="margin-top:4px;">${isVideo ? `${a.duration_seconds}s ad → ${a.reward_minutes}m Wi-Fi (${a.cooldown_hours}h cd)` : escapeHtml(a.cta_text || "Banner")}</div>
+                    </td>
+                    <td>${targetHtml}</td>
+                    <td>${perfHtml}</td>
+                    <td>
+                        <span class="status-badge ${statusCls}"><span class="dot"></span>${statusLbl}</span>
+                        <div class="isp-meta" style="margin-top:4px;">${a.expires_at ? `Exp: ${fmtDate(a.expires_at)}` : "No expiry"}</div>
+                    </td>
+                    <td>
+                        <div class="action-row">
+                            <button class="btn btn-outline btn-sm" onclick="window.__gmEditAd('${escapeHtml(a.id)}')">Edit</button>
+                            <button class="btn ${a.is_active ? "btn-outline" : "btn-emerald"} btn-sm" onclick="window.__gmToggleAd('${escapeHtml(a.id)}')">${a.is_active ? "Pause" : "Resume"}</button>
+                            <button class="btn btn-danger btn-sm" onclick="window.__gmDeleteAd('${escapeHtml(a.id)}', this)" title="Delete Campaign"><i data-lucide="trash-2" width="13"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:26px;">No portal ad campaigns match the current filter.</td></tr>`;
+
+        lucide.createIcons({ root: body });
+    }
+
+    document.getElementById("adsFilterPills")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-filter]");
+        if (!btn) return;
+        adsFilter = btn.dataset.filter;
+        document.querySelectorAll("#adsFilterPills button").forEach(b => b.classList.toggle("active", b === btn));
+        renderAdsTable();
+    });
+    document.getElementById("adsSearchInput")?.addEventListener("input", renderAdsTable);
+    document.getElementById("refreshAdsBtn")?.addEventListener("click", async () => {
+        await loadAds();
+        showToast("Portal ads refreshed.");
+    });
+
+    // Ad Modal Controls
+    const adTypeEl = document.getElementById("adType");
+    const adTargetModeEl = document.getElementById("adTargetMode");
+    const adMediaUrlEl = document.getElementById("adMediaUrl");
+    const adMediaPreviewEl = document.getElementById("adMediaPreview");
+    const adUploadBoxEl = document.getElementById("adUploadBox");
+    const adMediaFileEl = document.getElementById("adMediaFile");
+    const adUploadLabelEl = document.getElementById("adUploadLabel");
+
+    function setCustomDdValue(targetId, value) {
+        const hiddenInput = document.getElementById(targetId);
+        if (hiddenInput) hiddenInput.value = value;
+        const dd = document.querySelector(`.custom-dd[data-dd-target="${targetId}"]`);
+        if (!dd) return;
+        const opts = dd.querySelectorAll(".custom-dd-opt");
+        let matchedLabel = "";
+        opts.forEach(opt => {
+            const isMatch = opt.dataset.value === value;
+            opt.classList.toggle("selected", isMatch);
+            if (isMatch) matchedLabel = opt.textContent.trim();
+        });
+        const lbl = dd.querySelector(".custom-dd-label");
+        if (lbl && matchedLabel) lbl.textContent = matchedLabel;
+    }
+
+    document.querySelectorAll(".custom-dd").forEach(dd => {
+        const trigger = dd.querySelector(".custom-dd-trigger");
+        const targetId = dd.dataset.ddTarget;
+        trigger?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const wasOpen = dd.classList.contains("open");
+            document.querySelectorAll(".custom-dd.open").forEach(o => o.classList.remove("open"));
+            if (!wasOpen) dd.classList.add("open");
+        });
+        dd.querySelectorAll(".custom-dd-opt").forEach(opt => {
+            opt.addEventListener("click", () => {
+                setCustomDdValue(targetId, opt.dataset.value);
+                dd.classList.remove("open");
+                syncAdModalFields();
+            });
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".custom-dd")) {
+            document.querySelectorAll(".custom-dd.open").forEach(o => o.classList.remove("open"));
+        }
+    });
+
+    function syncAdModalFields() {
+        const isVideo = adTypeEl?.value === "rewarded_video";
+        const videoWrap = document.getElementById("adVideoSettingsWrap");
+        if (videoWrap) videoWrap.style.display = isVideo ? "block" : "none";
+
+        const isSpecific = adTargetModeEl?.value === "specific";
+        const tenantsWrap = document.getElementById("adTargetTenantsWrap");
+        if (tenantsWrap) tenantsWrap.style.display = isSpecific ? "block" : "none";
+    }
+
+    function renderAdMediaPreview(url, forceType) {
+        if (!adMediaPreviewEl) return;
+        const cleanUrl = (url || "").trim();
+        if (!cleanUrl) {
+            adMediaPreviewEl.classList.remove("show");
+            adMediaPreviewEl.innerHTML = "";
+            return;
+        }
+        const isVid = forceType === "video" || /\.(mp4|webm)(\?.*)?$/i.test(cleanUrl);
+        adMediaPreviewEl.innerHTML = isVid
+            ? `<video src="${escapeHtml(cleanUrl)}" controls playsinline muted></video>`
+            : `<img src="${escapeHtml(cleanUrl)}" alt="Ad preview">`;
+        adMediaPreviewEl.classList.add("show");
+    }
+
+    function populateAdTenantChecklist(selectedIds = []) {
+        const listEl = document.getElementById("adTenantChecklist");
+        if (!listEl) return;
+        const selSet = new Set((selectedIds || []).map(String));
+        if (!cachedTenants.length) {
+            listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);padding:6px;">No ISPs loaded yet.</div>`;
+            return;
+        }
+        listEl.innerHTML = cachedTenants.map(t => `
+            <label class="ad-tenant-opt">
+                <input type="checkbox" class="ad-tenant-cb" value="${escapeHtml(t.id)}" ${selSet.has(String(t.id)) ? "checked" : ""}>
+                <span><strong>${escapeHtml(t.business_name)}</strong> <span style="color:var(--text-muted);font-size:0.72rem;">(${escapeHtml(t.status)})</span></span>
+            </label>
+        `).join("");
+    }
+
+    adTypeEl?.addEventListener("change", syncAdModalFields);
+    adTargetModeEl?.addEventListener("change", syncAdModalFields);
+    adMediaUrlEl?.addEventListener("input", () => renderAdMediaPreview(adMediaUrlEl.value));
+
+    adUploadBoxEl?.addEventListener("click", () => adMediaFileEl?.click());
+    adMediaFileEl?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const origLabel = adUploadLabelEl?.textContent || "";
+        if (adUploadLabelEl) adUploadLabelEl.textContent = `Uploading ${file.name}...`;
+
+        try {
+            const fd = new FormData();
+            fd.append("file", file);
+            const res = await fetch(`${API_GM}/ads/upload`, {
+                method: "POST",
+                headers: gmToken ? { Authorization: `Bearer ${gmToken}` } : {},
+                body: fd
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Upload failed");
+
+            if (adMediaUrlEl) adMediaUrlEl.value = data.media_url;
+            if (data.media_type === "video" && adTypeEl) {
+                setCustomDdValue("adType", "rewarded_video");
+                syncAdModalFields();
+            } else if (data.media_type === "image" && adTypeEl && !document.getElementById("adEditId").value) {
+                setCustomDdValue("adType", "banner");
+                syncAdModalFields();
+            }
+            renderAdMediaPreview(data.media_url, data.media_type);
+            showToast("Creative uploaded & optimized on VPS!");
+        } catch (err) {
+            showToast(err.message || "Media upload failed.", "error");
+        } finally {
+            if (adUploadLabelEl) adUploadLabelEl.textContent = origLabel;
+            adMediaFileEl.value = "";
+        }
+    });
+
+    document.getElementById("openCreateAdBtn")?.addEventListener("click", () => {
+        document.getElementById("adModalForm")?.reset();
+        document.getElementById("adEditId").value = "";
+        document.getElementById("adModalTitle").textContent = "Create Portal Ad Campaign";
+        document.getElementById("adCtaText").value = "Contact Advertiser";
+        document.getElementById("adDuration").value = "15";
+        document.getElementById("adRewardMins").value = "15";
+        document.getElementById("adRateLimit").value = "2M/2M";
+        document.getElementById("adCooldownHours").value = "6";
+        document.getElementById("adIsActive").checked = true;
+        setCustomDdValue("adType", "banner");
+        setCustomDdValue("adTargetMode", "all");
+        renderAdMediaPreview("");
+        populateAdTenantChecklist([]);
+        syncAdModalFields();
+        document.getElementById("adModal")?.classList.add("open");
+    });
+
+    window.__gmEditAd = (adId) => {
+        const ad = cachedAds.find(a => a.id === adId);
+        if (!ad) return;
+        document.getElementById("adEditId").value = ad.id;
+        document.getElementById("adModalTitle").textContent = `Edit Campaign — ${ad.advertiser_name}`;
+        document.getElementById("adAdvertiser").value = ad.advertiser_name || "";
+        setCustomDdValue("adType", ad.ad_type || "banner");
+        document.getElementById("adTitle").value = ad.title || "";
+        document.getElementById("adMediaUrl").value = ad.media_url || "";
+        document.getElementById("adCtaText").value = ad.cta_text || "Contact Advertiser";
+        document.getElementById("adCtaUrl").value = ad.cta_url || "";
+        document.getElementById("adDuration").value = String(ad.duration_seconds || 15);
+        document.getElementById("adRewardMins").value = String(ad.reward_minutes || 15);
+        document.getElementById("adRateLimit").value = ad.reward_rate_limit || "2M/2M";
+        document.getElementById("adCooldownHours").value = String(ad.cooldown_hours || 6);
+        setCustomDdValue("adTargetMode", ad.target_mode || "all");
+        document.getElementById("adExpiresAt").value = toDatetimeLocalVal(ad.expires_at);
+        document.getElementById("adIsActive").checked = Boolean(ad.is_active);
+        renderAdMediaPreview(ad.media_url);
+        populateAdTenantChecklist(ad.target_tenant_ids || []);
+        syncAdModalFields();
+        document.getElementById("adModal")?.classList.add("open");
+    };
+
+    document.getElementById("adModalForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("adEditId").value.trim();
+        const targetMode = document.getElementById("adTargetMode").value;
+        const selectedTenants = Array.from(document.querySelectorAll(".ad-tenant-cb:checked")).map(cb => cb.value);
+
+        if (targetMode === "specific" && !selectedTenants.length) {
+            showToast("Select at least one ISP for specific targeting.", "error");
+            return;
+        }
+
+        const rawExp = document.getElementById("adExpiresAt").value.trim();
+        const payload = {
+            advertiser_name: document.getElementById("adAdvertiser").value.trim(),
+            title: document.getElementById("adTitle").value.trim(),
+            ad_type: document.getElementById("adType").value,
+            media_url: document.getElementById("adMediaUrl").value.trim(),
+            cta_text: document.getElementById("adCtaText").value.trim() || "Contact Advertiser",
+            cta_url: document.getElementById("adCtaUrl").value.trim(),
+            target_mode: targetMode,
+            target_tenant_ids: targetMode === "specific" ? selectedTenants : [],
+            duration_seconds: parseInt(document.getElementById("adDuration").value, 10) || 15,
+            reward_minutes: parseInt(document.getElementById("adRewardMins").value, 10) || 15,
+            reward_rate_limit: document.getElementById("adRateLimit").value.trim() || "2M/2M",
+            cooldown_hours: parseInt(document.getElementById("adCooldownHours").value, 10) || 6,
+            expires_at: rawExp ? new Date(rawExp).toISOString() : "",
+            is_active: document.getElementById("adIsActive").checked
+        };
+
+        const btn = document.getElementById("adSubmitBtn");
+        btn.disabled = true;
+        try {
+            if (editId) {
+                await apiFetch(`/ads/${editId}`, { method: "PATCH", body: JSON.stringify(payload) });
+                showToast("Ad campaign updated.");
+            } else {
+                await apiFetch("/ads", { method: "POST", body: JSON.stringify(payload) });
+                showToast("Ad campaign published to targeted portals!");
+            }
+            document.getElementById("adModal")?.classList.remove("open");
+            await loadAds();
+            loadAuditLogs();
+        } catch (err) {
+            showToast(err.message, "error");
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    window.__gmToggleAd = async (adId) => {
+        const ad = cachedAds.find(a => a.id === adId);
+        if (!ad) return;
+        try {
+            await apiFetch(`/ads/${adId}`, {
+                method: "PATCH",
+                body: JSON.stringify({ is_active: !ad.is_active })
+            });
+            showToast(ad.is_active ? "Campaign paused." : "Campaign resumed.");
+            await loadAds();
+        } catch (err) {
+            showToast(err.message, "error");
+        }
+    };
+
+    window.__gmDeleteAd = async (adId, btnEl) => {
+        if (btnEl && btnEl.dataset.confirming !== "1") {
+            btnEl.dataset.confirming = "1";
+            btnEl.textContent = "Confirm?";
+            setTimeout(() => {
+                if (btnEl && btnEl.dataset.confirming === "1") {
+                    btnEl.dataset.confirming = "0";
+                    btnEl.innerHTML = `<i data-lucide="trash-2" width="13"></i>`;
+                    lucide.createIcons({ root: btnEl });
+                }
+            }, 4000);
+            return;
+        }
+        try {
+            await apiFetch(`/ads/${adId}`, { method: "DELETE" });
+            showToast("Ad campaign deleted.");
+            await loadAds();
+            loadAuditLogs();
+        } catch (err) {
+            showToast(err.message, "error");
+        }
+    };
 
     // =========================================================
     // 7. LEDGER, BROADCAST, ROUTERS, WATCHDOG, AUDIT

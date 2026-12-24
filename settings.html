@@ -410,6 +410,7 @@
         .form-group input, .form-group select { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; outline: none; transition: border 0.2s; color: var(--text-dark); background: var(--card-bg); }
         .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
         .form-group input[readonly] { background: #F8FAFC; color: var(--text-muted); font-family: monospace; font-size: 0.78rem; }
+        .field-lock-hint { font-size: 0.74rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
 
         /* FESTIVE MASTER SWITCH CARD */
         .festive-master-card {
@@ -1256,21 +1257,26 @@
                         <div class="pane-header">
                             <div>
                                 <h2>Admin Credentials</h2>
-                                <p>Update your login username or password. Leave a field blank to keep it unchanged.</p>
+                                <p>Your login email is locked to your account. Enter a new password below to update your sign-in credentials.</p>
                             </div>
                         </div>
-                        <form id="formSecurity">
+                        <form id="formSecurity" autocomplete="off">
+                            <input type="hidden" id="adminUser" value="">
                             <div class="form-grid">
                                 <div class="form-group full">
-                                    <label>New Admin Username</label>
-                                    <input type="text" id="adminUser" placeholder="Enter new username">
+                                    <label>Account Login Email (Locked)</label>
+                                    <input type="email" id="lockedAdminEmail" readonly tabindex="-1" autocomplete="off" placeholder="Loading account email...">
+                                    <span class="field-lock-hint"><i data-lucide="lock" width="12"></i> Your registered login email cannot be changed here.</span>
                                 </div>
                                 <div class="form-group full">
                                     <label>New Admin Password</label>
-                                    <input type="password" id="adminPass" placeholder="Enter new secure password">
+                                    <div class="input-action-wrap">
+                                        <input type="password" id="adminPass" placeholder="Enter new secure password (min 6 characters)" autocomplete="new-password" minlength="6" required>
+                                        <button type="button" class="btn-outline" id="toggleAdminPass"><i data-lucide="eye" width="15"></i> Show</button>
+                                    </div>
                                 </div>
                             </div>
-                            <button type="submit" class="btn-primary" id="btnSecurity"><i data-lucide="shield-check" width="16"></i> Update Credentials</button>
+                            <button type="submit" class="btn-primary" id="btnSecurity"><i data-lucide="shield-check" width="16"></i> Update Password</button>
                         </form>
                     </div>
 
@@ -1334,5 +1340,43 @@
     <script src="settings.js"></script>
     <script src="guard.js"></script>
     <script src="license-badge.js"></script>
+    <script>
+        (function initLockedSecurityTab() {
+            const lockedEmailInput = document.getElementById("lockedAdminEmail");
+            const hiddenAdminUser = document.getElementById("adminUser");
+            if (hiddenAdminUser) hiddenAdminUser.value = "";
+
+            if (lockedEmailInput) {
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const val = localStorage.getItem(localStorage.key(i)) || "";
+                        const parts = val.split(".");
+                        if (parts.length === 3) {
+                            const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+                            const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+                            const payload = JSON.parse(atob(b64 + pad));
+                            if (payload && payload.tenant_id && payload.sub && String(payload.sub).includes("@")) {
+                                lockedEmailInput.value = String(payload.sub).trim().toLowerCase();
+                                break;
+                            }
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            const passInput = document.getElementById("adminPass");
+            const toggleBtn = document.getElementById("toggleAdminPass");
+            if (passInput && toggleBtn) {
+                toggleBtn.addEventListener("click", () => {
+                    const isHidden = passInput.type === "password";
+                    passInput.type = isHidden ? "text" : "password";
+                    toggleBtn.innerHTML = isHidden
+                        ? '<i data-lucide="eye-off" width="15"></i> Hide'
+                        : '<i data-lucide="eye" width="15"></i> Show';
+                    if (window.lucide) lucide.createIcons();
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

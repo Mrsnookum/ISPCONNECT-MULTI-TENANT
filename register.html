@@ -2,137 +2,873 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activate System | ISPConnect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Login &amp; Activate System | ISPConnect</title>
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg">
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* BASE & TYPOGRAPHY */
-        :root{--primary:#10B981;--primary-dark:#059669;--bg:#F8FAFC;--card-bg:#FFFFFF;--text-dark:#111827;--text-muted:#6B7280;--border:#E5E7EB;--shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 10px 10px -5px rgba(0,0,0,0.04);}
-        *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
-        body{background-color:var(--bg);color:var(--text-dark);line-height:1.5;display:flex;flex-direction:column;min-height:100vh;}
-        a{text-decoration:none;color:var(--primary);font-weight:500;cursor:pointer;}
-        
-        /* HEADER */
-        header{background:var(--card-bg);padding:20px 24px;border-bottom:1px solid var(--border);text-align:center;flex-shrink:0;}
-        .logo{font-size:1.25rem;font-weight:800;color:var(--text-dark);display:flex;align-items:center;justify-content:center;gap:8px;}
-        .logo svg{color:var(--primary);}
-        
-        /* MAIN LAYOUT & CARD (Centered & Bigger) */
-        .main-wrapper{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;}
-        .register-container{width:100%;max-width:650px;}
-        .card{background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--border);padding:48px 40px;}
-        
-        /* TABS (For switching Login/Register) */
-        .tabs {display:flex; border-bottom:2px solid var(--border); margin-bottom:32px;}
-        .tab-btn {flex:1; padding:16px; text-align:center; background:none; border:none; font-size:1.1rem; font-weight:600; color:var(--text-muted); cursor:pointer; transition:all 0.3s;}
-        .tab-btn.active {color:var(--primary-dark); border-bottom:3px solid var(--primary); margin-bottom:-2px;}
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --primary-soft: #ECFDF5;
+            --bg: #F1F5F9;
+            --card-bg: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --danger: #DC2626;
+            --danger-soft: #FEF2F2;
+            --warn-bg: #FFFBEB;
+            --warn-border: #FDE68A;
+            --warn-text: #92400E;
+            --shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg);
+            color: var(--text-dark);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+        }
+
+        a { text-decoration: none; color: var(--primary-dark); font-weight: 600; cursor: pointer; }
+        a:hover { text-decoration: underline; }
+
+        /* TOP HEADER */
+        header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            flex-shrink: 0;
+        }
+        .header-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.02em;
+        }
+        .logo:hover { text-decoration: none; }
+        .logo-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 7px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-link:hover { background: #F1F5F9; color: var(--text-dark); text-decoration: none; }
+
+        /* MAIN SPLIT SHELL */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px 44px;
+        }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 1020px;
+            margin: auto 0;
+            display: grid;
+            grid-template-columns: 400px minmax(0, 1fr);
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        /* DESKTOP LEFT BRAND PANEL */
+        .brand-panel {
+            background: linear-gradient(160deg, #022C22 0%, #064E3B 55%, #065F46 100%);
+            color: #FFFFFF;
+            padding: 44px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.32) 0%, transparent 70%);
+            top: -80px;
+            right: -80px;
+            pointer-events: none;
+        }
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(167, 243, 208, 0.28);
+            color: #A7F3D0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 99px;
+            width: fit-content;
+            margin-bottom: 20px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .brand-panel h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.03em;
+            margin-bottom: 14px;
+        }
+        .brand-panel .brand-desc {
+            color: #D1FAE5;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            list-style: none;
+        }
+        .brand-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            font-size: 0.88rem;
+            color: #ECFDF5;
+        }
+        .brand-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.28);
+            color: #6EE7B7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .brand-footer {
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(167, 243, 208, 0.18);
+            font-size: 0.8rem;
+            color: #A7F3D0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* RIGHT FORM CARD */
+        .card {
+            padding: 40px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* ACTIVE SESSION BANNER */
+        .session-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            border: 1px solid #A7F3D0;
+            margin-bottom: 18px;
+            font-size: 0.83rem;
+            color: #065F46;
+            flex-wrap: wrap;
+        }
+        .session-banner.show { display: flex; }
+        .session-go-btn {
+            background: var(--primary-dark);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .session-go-btn:hover { background: #047857; }
+
+        /* SEGMENTED PILL TABS */
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #F1F5F9;
+            padding: 5px;
+            border-radius: 14px;
+            margin-bottom: 28px;
+        }
+        .tab-btn {
+            min-height: 44px;
+            padding: 10px 14px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { color: var(--text-dark); }
+        .tab-btn.active {
+            background: #FFFFFF;
+            color: var(--primary-dark);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
 
         /* VIEW CONTAINERS */
-        .view-section {display:none; animation:fadeIn 0.3s ease-in-out;}
-        .view-section.active {display:block;}
+        .view-section { display: none; animation: fadeIn 0.25s ease; }
+        .view-section.active { display: block; }
+        .step-content { display: none; animation: fadeIn 0.25s ease; }
+        .step-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* STEPPER */
-        .stepper{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px;}
-        .step{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;position:relative;z-index:2;}
-        .step-circle{width:36px;height:36px;border-radius:50%;background:var(--bg);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text-muted);transition:all 0.3s;font-size:0.9rem;}
-        .step-label{font-size:0.8rem;font-weight:600;color:var(--text-muted);transition:all 0.3s;text-transform:uppercase;letter-spacing:0.05em;}
-        .step.active .step-circle{background:var(--primary);border-color:var(--primary);color:#FFF;box-shadow:0 0 0 4px rgba(16,185,129,0.15);}
-        .step.active .step-label{color:var(--text-dark);}
-        .step-line{flex:1;height:2px;background:var(--border);margin:0 -15px;position:relative;top:-12px;z-index:1;}
-        
-        /* FORMS & INPUTS */
-        .step-content{display:none;animation:fadeIn 0.3s ease-in-out;}
-        .step-content.active{display:block;}
-        @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-        h3{font-size:1.75rem;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;}
-        .subtitle{color:var(--text-muted);font-size:1rem;margin-bottom:32px;line-height:1.5;}
-        .form-group{margin-bottom:24px;}
-        .form-group label{display:block;margin-bottom:8px;font-weight:600;font-size:0.95rem;}
-        .form-group input{width:100%;padding:16px;border:1px solid var(--border);border-radius:10px;font-family:inherit;background:#F9FAFB;transition:all 0.2s;font-size:1rem;}
-        .form-group input:focus{outline:none;border-color:var(--primary);background:#FFF;box-shadow:0 0 0 3px rgba(16,185,129,0.1);}
-        .text-center{text-align:center;}
-        .tracking-widest{letter-spacing:0.25em;}
-        .text-2xl{font-size:1.75rem;font-weight:700;}
-        .highlight{font-weight:600;color:var(--text-dark);}
-        
+        /* DESKTOP STEPPER + MOBILE PROGRESS */
+        .mobile-step-header { display: none; margin-bottom: 22px; }
+        .mobile-step-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        .mobile-step-meta span:first-child { color: var(--primary-dark); }
+        .mobile-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: #E2E8F0;
+            overflow: hidden;
+        }
+        .mobile-progress-fill {
+            height: 100%;
+            width: 25%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 99px;
+            transition: width 0.3s ease;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .step { display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 1; position: relative; z-index: 2; }
+        .step-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #F8FAFC;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.25s;
+            font-size: 0.85rem;
+        }
+        .step-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .step.active .step-circle {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFF;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+        }
+        .step.active .step-label { color: var(--text-dark); }
+        .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 -14px; position: relative; top: -11px; z-index: 1; }
+
+        /* HEADINGS & INLINE ALERTS */
+        h3 { font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.025em; color: var(--text-dark); }
+        .subtitle { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 24px; line-height: 1.5; }
+
+        .inline-alert {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            margin-bottom: 18px;
+            line-height: 1.45;
+        }
+        .inline-alert.show { display: flex; }
+        .inline-alert.success { background: var(--primary-soft); color: #065F46; border: 1px solid #A7F3D0; }
+        .inline-alert.error { background: var(--danger-soft); color: #991B1B; border: 1px solid #FECACA; }
+        .inline-alert.warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+        .inline-alert-btn {
+            align-self: flex-start;
+            background: var(--primary-dark);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .inline-alert-btn:hover { background: #047857; }
+
+        /* PERKS STRIP (SINGLE SLEEK ROW) */
+        .trial-strip {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .trial-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 auto;
+            white-space: nowrap;
+            font-size: clamp(0.64rem, 2.7vw, 0.75rem);
+            font-weight: 600;
+            color: #065F46;
+            background: var(--primary-soft);
+            border: 1px solid #A7F3D0;
+            padding: 5px 7px;
+            border-radius: 99px;
+            text-align: center;
+        }
+
+        /* FORMS & INPUTS (16px prevents mobile zoom) */
+        .form-group { margin-bottom: 18px; }
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text-dark);
+        }
+        .label-row label { margin-bottom: 0; }
+        .forgot-link {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+        .forgot-link:hover { text-decoration: underline; }
+
+        .form-group input[type="email"],
+        .form-group input[type="password"],
+        .form-group input[type="text"],
+        .form-group input[type="tel"] {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            background: #F8FAFC;
+            color: var(--text-dark);
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+        }
+
+        .password-wrap { position: relative; display: flex; align-items: center; }
+        .password-wrap input { padding-right: 48px !important; }
+        .pw-toggle {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+        }
+        .pw-toggle:hover { background: #E2E8F0; color: var(--text-dark); }
+
+        .input-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+        .input-hint.ok { color: var(--primary-dark); font-weight: 600; }
+        .input-hint.warn { color: var(--danger); font-weight: 600; }
+
+        .text-center { text-align: center; }
+        .tracking-widest { letter-spacing: 0.35em; }
+        .text-2xl { font-size: 1.65rem !important; font-weight: 800; }
+        .highlight { font-weight: 700; color: var(--text-dark); word-break: break-all; }
+
+        /* TIER CARDS */
+        .tier-heading {
+            font-size: 0.92rem !important;
+            color: var(--primary-dark) !important;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 12px !important;
+        }
+        .tier-card {
+            display: flex !important;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 10px !important;
+            cursor: pointer;
+            background: #FFFFFF;
+            transition: all 0.2s;
+        }
+        .tier-card.selected {
+            border-color: var(--primary);
+            background: #F0FDF9;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        .tier-card input[type="radio"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-dark);
+            flex-shrink: 0;
+        }
+        .tier-title { display: block; font-size: 0.92rem; font-weight: 700; color: var(--text-dark); }
+        .tier-desc { display: block; font-size: 0.8rem; color: var(--text-muted); font-weight: 400; margin-top: 2px; line-height: 1.4; }
+
+        .tier-box-managed {
+            background: var(--primary-soft);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px dashed var(--primary);
+            margin-bottom: 20px;
+        }
+        .tier-box-byoa {
+            display: none;
+            background: #F8FAFC;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px dashed #94A3B8;
+            margin-bottom: 20px;
+        }
+
         /* BUTTONS */
-        .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 24px;border-radius:10px;font-weight:600;cursor:pointer;transition:all 0.3s ease;border:none;width:100%;font-size:1.05rem;}
-        .btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 6px rgba(16,185,129,0.25);}
-        .btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);}
-        .btn-primary:disabled{opacity:0.7;cursor:not-allowed;transform:none;}
-        .btn-secondary{background:transparent;color:var(--text-muted);margin-top:16px;padding:10px;}
-        .btn-secondary:hover{color:var(--text-dark);}
-        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 50px;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            width: 100%;
+            font-size: 0.98rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.26);
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            margin-top: 8px;
+            min-height: 42px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .btn-secondary:hover { color: var(--text-dark); }
+
+        .otp-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+            font-size: 0.86rem;
+        }
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--primary-dark);
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            padding: 6px 2px;
+        }
+        .link-btn:disabled { color: var(--text-muted); cursor: not-allowed; }
+        .link-btn.muted { color: var(--text-muted); }
+
+        .card-footer-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
         /* PAYMENT BOX */
-        .payment-box{background:#F9FAFB;border:1px solid var(--border);border-radius:12px;padding:32px 24px;text-align:center;margin-bottom:24px;}
-        .payment-box span{display:block;color:var(--text-muted);font-size:0.875rem;font-weight:700;margin-bottom:8px;letter-spacing:0.05em;text-transform:uppercase;}
-        .payment-box h2{font-size:3rem;color:var(--primary-dark);font-weight:800;letter-spacing:-0.03em;}
-        .payhero-badge{display:inline-flex;align-items:center;gap:6px;background:#ECFDF5;color:#065F46;padding:6px 12px;border-radius:99px;font-size:0.8rem;font-weight:600;margin-top:12px;}
+        .payment-box {
+            background: linear-gradient(180deg, #F0FDF9 0%, #FFFFFF 100%);
+            border: 1.5px solid #A7F3D0;
+            border-radius: 16px;
+            padding: 24px 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .payment-box span.fee-label {
+            display: block;
+            color: #047857;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .payment-box h2 {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+        .payment-includes { font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; }
+        .payhero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid #A7F3D0;
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            margin-top: 12px;
+        }
 
         /* SPINNER */
-        .spinner{border:3px solid rgba(255,255,255,0.3);border-radius:50%;border-top:3px solid #FFF;width:20px;height:20px;animation:spin 1s linear infinite;display:none;}
-        @keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        .spinner {
+            border: 2.5px solid rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            border-top: 2.5px solid #FFFFFF;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.85s linear infinite;
+            display: none;
+            flex-shrink: 0;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* CUSTOM MODAL */
-        .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(17,24,39,0.7);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:center;z-index:999;opacity:0;visibility:hidden;transition:all 0.3s;}
-        .modal-overlay.active{opacity:1;visibility:visible;}
-        .modal-box{background:#FFF;padding:40px;border-radius:16px;width:90%;max-width:420px;text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);transform:translateY(20px);transition:all 0.3s;}
-        .modal-overlay.active .modal-box{transform:translateY(0);}
-        .modal-icon{width:64px;height:64px;background:#FEE2E2;color:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;}
-        .modal-icon.success{background:#D1FAE5;color:var(--primary-dark);}
-        .modal-box h3{font-size:1.5rem;margin-bottom:12px;font-weight:700;color:var(--text-dark);}
-        .modal-box p{color:var(--text-muted);margin-bottom:32px;line-height:1.6;}
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-box {
+            background: #FFFFFF;
+            padding: 28px 24px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 92dvh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: translateY(14px);
+            transition: all 0.25s ease;
+        }
+        .modal-overlay.active .modal-box { transform: translateY(0); }
+        .modal-box.left-aligned { text-align: left; }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .modal-close-x {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: none;
+            background: #F1F5F9;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close-x:hover { background: #E2E8F0; color: var(--text-dark); }
+        .modal-icon {
+            width: 58px;
+            height: 58px;
+            background: #FEE2E2;
+            color: var(--danger);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+        }
+        .modal-icon.success { background: #D1FAE5; color: var(--primary-dark); }
+        .modal-box h3 { font-size: 1.3rem; margin-bottom: 8px; }
+        .modal-box p { color: var(--text-muted); margin-bottom: 22px; font-size: 0.92rem; line-height: 1.55; }
 
-        /* MOBILE ADJUSTMENTS */
-        @media (max-width: 600px) {
-            .card{padding:32px 20px;}
-            .step-label{display:none;} 
-            .stepper{margin-bottom:32px;}
-            h3{font-size:1.5rem;}
+        /* MOBILE-FIRST BREAKPOINTS */
+        @media (max-width: 920px) {
+            .auth-shell { grid-template-columns: 1fr; max-width: 500px; }
+            .brand-panel { display: none; }
+            .card { padding: 30px 26px; }
+        }
+
+        @media (max-width: 540px) {
+            header { padding: 12px 14px; }
+            .header-link span { display: none; }
+            .main-wrapper {
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 20px 14px calc(24px + env(safe-area-inset-bottom));
+            }
+            .auth-shell {
+                margin: auto 0;
+                border-radius: 18px;
+                box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.14);
+            }
+            .card { padding: 24px 18px 26px; }
+            .tabs { margin-bottom: 22px; }
+            .stepper { display: none; }
+            .mobile-step-header { display: block; }
+            h3 { font-size: 1.38rem; }
+            .subtitle { font-size: 0.88rem; margin-bottom: 20px; }
+            .payment-box h2 { font-size: 2.15rem; }
+            .modal-overlay { align-items: center; padding: 16px; }
+            .modal-box {
+                border-radius: 20px;
+                max-width: 100%;
+                padding: 24px 20px;
+            }
         }
     </style>
 </head>
 <body>
 
     <header>
-        <div class="logo">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
-            ISPConnect
+        <div class="header-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-badge">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                </span>
+                ISPConnect
+            </a>
+            <a href="index.html" class="header-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <span>Home</span>
+            </a>
         </div>
     </header>
 
-    <div class="main-wrapper">
-        <div class="register-container">
+    <main class="main-wrapper">
+        <div class="auth-shell">
+
+            <!-- DESKTOP BRAND PANEL -->
+            <aside class="brand-panel">
+                <div>
+                    <div class="brand-pill">Automated Wi-Fi &amp; PPPoE Billing</div>
+                    <h1>Run your ISP from anywhere.</h1>
+                    <p class="brand-desc">Connect MikroTik routers in minutes, automate M-Pesa STK Push payments, and monitor live sessions right from your phone.</p>
+                    <ul class="brand-features">
+                        <li>
+                            <span class="brand-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><strong>14-day free trial</strong> plus 10 free SMS &amp; KES 20 fee credits on activation</span>
+                        </li>
+                        <li>
+                            <span class="brand-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><strong>1-click MikroTik onboarding</strong> with anti-bypass &amp; Lite Mode support</span>
+                        </li>
+                        <li>
+                            <span class="brand-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><strong>Instant M-Pesa settlement</strong> via PayHero &amp; manual fallback</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="brand-footer">
+                    <span>ISPConnect Cloud</span>
+                    <span>Secure SSL &amp; JWT Auth</span>
+                </div>
+            </aside>
+
+            <!-- AUTH FORM CARD -->
             <div class="card">
-                
-                <!-- TABS -->
-                <div class="tabs">
-                    <button class="tab-btn active" id="tabLogin" onclick="switchView('login')">Login</button>
-                    <button class="tab-btn" id="tabRegister" onclick="switchView('register')">Register ISP</button>
+                <div class="session-banner" id="activeSessionBanner">
+                    <span id="activeSessionText">You are already signed in.</span>
+                    <button type="button" class="session-go-btn" id="btnGoDashboard">Open Dashboard &rarr;</button>
+                </div>
+
+                <!-- PILL TABS -->
+                <div class="tabs" role="tablist">
+                    <button type="button" class="tab-btn active" id="tabLogin" role="tab">Login</button>
+                    <button type="button" class="tab-btn" id="tabRegister" role="tab">Register ISP</button>
                 </div>
 
                 <!-- LOGIN VIEW -->
                 <div class="view-section active" id="viewLogin">
-                    <h3>Admin Login</h3>
-                    <p class="subtitle">Access your ISP dashboard.</p>
-                    
+                    <h3>Welcome back</h3>
+                    <p class="subtitle">Sign in to manage your routers, customers, and M-Pesa revenue.</p>
+
+                    <div class="inline-alert" id="loginBanner" role="alert"></div>
+
                     <div class="form-group">
-                        <label>Email Address</label>
-                        <input type="email" id="loginEmail" placeholder="admin@company.com">
+                        <label for="loginEmail">Email Address</label>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            placeholder="admin@company.com"
+                            inputmode="email"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            autocorrect="off"
+                            spellcheck="false"
+                        >
                     </div>
+
                     <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" id="loginPassword" placeholder="••••••••">
+                        <div class="label-row">
+                            <label for="loginPassword">Password</label>
+                            <button type="button" class="forgot-link" id="btnForgotOpen">Forgot password?</button>
+                        </div>
+                        <div class="password-wrap">
+                            <input
+                                type="password"
+                                id="loginPassword"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                            >
+                            <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Toggle password visibility">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
                     </div>
-                    
-                    <button class="btn btn-primary" id="btnLogin" onclick="processLogin()">
-                        <div class="spinner" id="spinLogin"></div> <span id="textLogin">Sign In</span>
+
+                    <button type="button" class="btn btn-primary" id="btnLogin">
+                        <div class="spinner" id="spinLogin"></div>
+                        <span id="textLogin">Sign In</span>
                     </button>
+
+                    <div class="card-footer-link">
+                        New ISP? <a id="linkToRegister">Create an account</a>
+                    </div>
                 </div>
 
                 <!-- REGISTER VIEW -->
                 <div class="view-section" id="viewRegister">
-                    <!-- STEPPER -->
+                    <!-- COMPACT MOBILE PROGRESS -->
+                    <div class="mobile-step-header">
+                        <div class="mobile-step-meta">
+                            <span id="mobileStepCount">Step 1 of 4</span>
+                            <span id="mobileStepTitle">Enter Email</span>
+                        </div>
+                        <div class="mobile-progress-track">
+                            <div class="mobile-progress-fill" id="mobileProgressFill"></div>
+                        </div>
+                    </div>
+
+                    <!-- DESKTOP STEPPER -->
                     <div class="stepper">
                         <div class="step active" id="stepIndicator1">
                             <div class="step-circle">1</div>
@@ -157,17 +893,34 @@
 
                     <!-- STEP 1: EMAIL -->
                     <div class="step-content active" id="stepContent1">
-                        <h3>System Setup</h3>
-                        <p class="subtitle">Enter your master admin email to begin.</p>
-                        <div class="form-group">
-                            <label>Admin Email</label>
-                            <input type="email" id="regEmail" placeholder="admin@yourisp.com">
+                        <h3>Create ISP Account</h3>
+                        <p class="subtitle">Verify your master admin email to start your setup.</p>
+
+                        <div class="trial-strip">
+                            <span class="trial-chip">14-Day Free Trial</span>
+                            <span class="trial-chip">10 Free SMS</span>
+                            <span class="trial-chip">KES 20 Fee Credit</span>
                         </div>
-                        <button class="btn btn-primary" id="btnEmail" onclick="sendEmailCode()">
-                            <div class="spinner" id="spinEmail"></div> <span id="textEmail">Send Verification Code</span>
+
+                        <div class="form-group">
+                            <label for="regEmail">Admin Email</label>
+                            <input
+                                type="email"
+                                id="regEmail"
+                                placeholder="admin@yourisp.com"
+                                inputmode="email"
+                                autocomplete="email"
+                                autocapitalize="none"
+                                autocorrect="off"
+                                spellcheck="false"
+                            >
+                        </div>
+                        <button type="button" class="btn btn-primary" id="btnEmail">
+                            <div class="spinner" id="spinEmail"></div>
+                            <span id="textEmail">Send Verification Code</span>
                         </button>
-                        <div style="text-align:center;margin-top:24px;font-size:0.95rem;">
-                            Already activated? <a onclick="switchView('login')">Login here</a>
+                        <div class="card-footer-link">
+                            Already activated? <a id="linkToLogin">Login here</a>
                         </div>
                     </div>
 
@@ -176,164 +929,245 @@
                         <h3>Verify Email</h3>
                         <p class="subtitle">Enter the 6-digit code sent to <br><span id="displayEmail" class="highlight"></span></p>
                         <div class="form-group">
-                            <input type="text" id="emailVerifyCode" placeholder="000000" maxlength="6" class="text-center tracking-widest text-2xl">
+                            <input
+                                type="text"
+                                id="emailVerifyCode"
+                                placeholder="000000"
+                                maxlength="6"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                class="text-center tracking-widest text-2xl"
+                            >
                         </div>
-                        <button class="btn btn-primary" id="btnVerifyEmail" onclick="verifyEmailCode()">Verify Code</button>
-                        <button class="btn btn-secondary" onclick="showStep(1, false)">Change Email</button>
+                        <button type="button" class="btn btn-primary" id="btnVerifyEmail">
+                            <div class="spinner" id="spinVerifyEmail"></div>
+                            <span id="textVerifyEmail">Verify Code</span>
+                        </button>
+                        <div class="otp-actions">
+                            <button type="button" class="link-btn muted" id="btnChangeEmail">&larr; Change Email</button>
+                            <button type="button" class="link-btn" id="btnResendRegCode">Resend Code</button>
+                        </div>
                     </div>
 
                     <!-- STEP 2: BUSINESS & PAYMENT TIER -->
                     <div class="step-content" id="stepContent2">
                         <h3>Business Details</h3>
-                        <p class="subtitle">Tell us about your ISP and select your payment tier.</p>
-                        
+                        <p class="subtitle">Tell us about your ISP and choose how you collect M-Pesa.</p>
+
                         <div class="form-group">
-                            <label>Company / ISP Name</label>
-                            <input type="text" id="companyName" placeholder="e.g. FastNet Kenya">
+                            <label for="companyName">Company / ISP Name</label>
+                            <input type="text" id="companyName" placeholder="e.g. FastNet Kenya" autocomplete="organization">
                         </div>
                         <div class="form-group">
-                            <label>Admin Phone Number</label>
-                            <input type="tel" id="phoneNumber" placeholder="07XXXXXXXX" maxlength="10">
+                            <label for="phoneNumber">Admin Phone Number</label>
+                            <input type="tel" id="phoneNumber" placeholder="07XXXXXXXX" maxlength="13" inputmode="tel" autocomplete="tel">
                         </div>
-                        
-                        <!-- MULTI-TENANT PAYMENT TIER SELECTION -->
-                        <div class="form-group" style="margin-top: 32px;">
-                            <label style="font-size: 1.1rem; color: var(--primary-dark); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px;">Select Payment Tier</label>
-                            
-                            <!-- Tier 1 Radio -->
-                            <label style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; cursor: pointer; background: #F9FAFB;" id="tier1Label">
-                                <input type="radio" name="paymentTier" value="managed" checked style="margin-top: 4px; width: auto;" onchange="toggleTierInputs()">
+
+                        <div class="form-group" style="margin-top: 22px;">
+                            <label class="tier-heading">Select Payment Tier</label>
+
+                            <label class="tier-card selected" id="tier1Label">
+                                <input type="radio" name="paymentTier" value="managed" checked>
                                 <div>
-                                    <strong style="display: block; font-size: 1rem; color: var(--text-dark);">Tier 1: Managed API (Recommended)</strong>
-                                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">Provide your Till/Paybill. We handle the PayHero API. (KES 1.50/transaction markup applies).</span>
+                                    <span class="tier-title">Tier 1: Managed API (Recommended)</span>
+                                    <span class="tier-desc">Provide your Till/Paybill. We handle the PayHero API. (KES 1.50/transaction markup applies).</span>
                                 </div>
                             </label>
 
-                            <!-- Tier 2 Radio -->
-                            <label style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; background: #FFF;" id="tier2Label">
-                                <input type="radio" name="paymentTier" value="byoa" style="margin-top: 4px; width: auto;" onchange="toggleTierInputs()">
+                            <label class="tier-card" id="tier2Label">
+                                <input type="radio" name="paymentTier" value="byoa">
                                 <div>
-                                    <strong style="display: block; font-size: 1rem; color: var(--text-dark);">Tier 2: Bring Your Own API</strong>
-                                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">Provide your own PayHero API Key and Channel ID. (Zero transaction markup).</span>
+                                    <span class="tier-title">Tier 2: Bring Your Own API</span>
+                                    <span class="tier-desc">Provide your own PayHero API Key and Channel ID. (Zero transaction markup).</span>
                                 </div>
                             </label>
                         </div>
 
-                        <!-- DYNAMIC INPUTS BASED ON TIER SELECTION -->
-                        <div id="managedInputs" style="background: #ECFDF5; padding: 16px; border-radius: 12px; border: 1px dashed var(--primary); margin-bottom: 24px;">
+                        <div id="managedInputs" class="tier-box-managed">
                             <div class="form-group" style="margin-bottom: 0;">
-                                <label>Your Till or Paybill Number</label>
-                                <input type="text" id="managedTill" placeholder="e.g. 123456" style="background: #FFF;">
+                                <label for="managedTill">Your Till or Paybill Number</label>
+                                <input type="text" id="managedTill" placeholder="e.g. 123456" inputmode="numeric" style="background: #FFF;">
                             </div>
                         </div>
 
-                        <div id="byoaInputs" style="display: none; background: #F3F4F6; padding: 16px; border-radius: 12px; border: 1px dashed var(--text-muted); margin-bottom: 24px;">
+                        <div id="byoaInputs" class="tier-box-byoa">
                             <div class="form-group">
-                                <label>PayHero API Key</label>
-                                <input type="text" id="byoaApiKey" placeholder="Basic ..." style="background: #FFF;">
+                                <label for="byoaApiKey">PayHero API Key</label>
+                                <input type="text" id="byoaApiKey" placeholder="Basic ..." autocomplete="off" style="background: #FFF;">
                             </div>
                             <div class="form-group" style="margin-bottom: 0;">
-                                <label>PayHero Channel ID</label>
-                                <input type="text" id="byoaChannelId" placeholder="e.g. 1234" style="background: #FFF;">
+                                <label for="byoaChannelId">PayHero Channel ID</label>
+                                <input type="text" id="byoaChannelId" placeholder="e.g. 1234" inputmode="numeric" style="background: #FFF;">
                             </div>
                         </div>
 
-                        <button class="btn btn-primary" onclick="submitBusiness()">Continue to Security</button>
+                        <button type="button" class="btn btn-primary" id="btnSubmitBusiness">Continue to Security</button>
                     </div>
 
-                    <!-- STEP 2.5: SMS VERIFY (Kept in DOM but skipped) -->
+                    <!-- STEP 2.5: SMS VERIFY (Kept in DOM for compatibility) -->
                     <div class="step-content" id="stepContent2-verify">
                         <h3>Verify Phone Number</h3>
                         <p class="subtitle">Enter the 6-digit code sent via SMS to <br><span id="displayPhone" class="highlight"></span></p>
                         <div class="form-group">
-                            <input type="text" id="smsVerifyCode" placeholder="000000" maxlength="6" class="text-center tracking-widest text-2xl">
+                            <input type="text" id="smsVerifyCode" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" class="text-center tracking-widest text-2xl">
                         </div>
-                        <button class="btn btn-primary" id="btnVerifySms" onclick="verifySmsCode()">Verify Code</button>
-                        <button class="btn btn-secondary" onclick="showStep(2, false)">Change Number</button>
+                        <button type="button" class="btn btn-primary" id="btnVerifySms">Verify Code</button>
+                        <button type="button" class="btn btn-secondary" id="btnChangePhone">Change Number</button>
                     </div>
 
                     <!-- STEP 3: SECURITY -->
                     <div class="step-content" id="stepContent3">
                         <h3>Master Password</h3>
-                        <p class="subtitle">Create the login credentials for your dashboard.</p>
+                        <p class="subtitle">Create your admin sign-in credentials.</p>
                         <div class="form-group">
-                            <label>Admin Full Name</label>
-                            <input type="text" id="fullName" placeholder="John Doe">
+                            <label for="fullName">Admin Full Name</label>
+                            <input type="text" id="fullName" placeholder="John Doe" autocomplete="name">
                         </div>
                         <div class="form-group">
-                            <label>Password</label>
-                            <input type="password" id="password" placeholder="Min 8 characters">
+                            <label for="password">Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="password" placeholder="Min 8 characters" autocomplete="new-password">
+                                <button type="button" class="pw-toggle" data-target="password" aria-label="Toggle password visibility">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                </button>
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label>Confirm Password</label>
-                            <input type="password" id="confirmPassword" placeholder="Repeat password">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="confirmPassword" placeholder="Repeat password" autocomplete="new-password">
+                                <button type="button" class="pw-toggle" data-target="confirmPassword" aria-label="Toggle confirm password visibility">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                </button>
+                            </div>
+                            <div class="input-hint" id="regPwHint">Use at least 8 characters.</div>
                         </div>
-                        <button class="btn btn-primary" onclick="submitSecurity()">Continue to Activation</button>
+                        <button type="button" class="btn btn-primary" id="btnSecurity">
+                            <div class="spinner" id="spinSecurity"></div>
+                            <span id="textSecurity">Continue to Activation</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnBackToBusiness">&larr; Back to Business Details</button>
                     </div>
 
                     <!-- STEP 4: PAYMENT (PayHero) -->
                     <div class="step-content" id="stepContent4">
                         <h3>System Activation</h3>
                         <p class="subtitle">Pay the one-time onboarding fee to unlock your ISP dashboard.</p>
-                        
+
                         <div class="payment-box">
-                            <span>ONBOARDING FEE</span>
+                            <span class="fee-label">One-Time Onboarding Fee</span>
                             <h2>KES 350</h2>
+                            <div class="payment-includes">Includes 14-day free trial &bull; 10 free SMS &bull; KES 20 fee credit</div>
                             <div class="payhero-badge">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                                Powered by PayHero
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                Powered by PayHero M-Pesa
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label>M-Pesa Number</label>
-                            <input type="tel" id="paymentPhone" maxlength="10">
-                            <div style="font-size:0.85rem;color:var(--text-muted);margin-top:8px;">You will receive an STK push on this number.</div>
+                            <label for="paymentPhone">M-Pesa Number</label>
+                            <input type="tel" id="paymentPhone" maxlength="13" placeholder="07XXXXXXXX" inputmode="tel" autocomplete="tel">
+                            <div class="input-hint">You will receive an M-Pesa STK Push prompt on this number.</div>
                         </div>
 
-                        <button class="btn btn-primary" id="btnPay" onclick="initiatePayment()">
-                            <div class="spinner" id="spinPay"></div> <span id="payText">Pay with PayHero</span>
+                        <button type="button" class="btn btn-primary" id="btnPay">
+                            <div class="spinner" id="spinPay"></div>
+                            <span id="payText">Pay KES 350 with M-Pesa</span>
                         </button>
                     </div>
-                </div> <!-- End Register View -->
-
+                </div>
             </div>
+        </div>
+    </main>
+
+    <!-- CUSTOM NOTICE MODAL -->
+    <div class="modal-overlay" id="customModal">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon"></div>
+            <h3 id="modalTitle">Notice</h3>
+            <p id="modalMessage">Message content goes here.</p>
+            <button type="button" class="btn btn-primary" id="btnModalClose">Close</button>
         </div>
     </div>
 
-    <!-- CUSTOM MODAL -->
-    <div class="modal-overlay" id="customModal">
-        <div class="modal-box">
-            <div class="modal-icon" id="modalIcon">
-                <!-- Icon injected by JS -->
+    <!-- FORGOT PASSWORD MODAL (2-STEP EMAIL OTP RESET) -->
+    <div class="modal-overlay" id="forgotModal">
+        <div class="modal-box left-aligned">
+            <div class="modal-head">
+                <h3 id="fpTitle">Reset Password</h3>
+                <button type="button" class="modal-close-x" id="btnCloseForgot" aria-label="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
             </div>
-            <h3 id="modalTitle">Notice</h3>
-            <p id="modalMessage">Message content goes here.</p>
-            <button class="btn btn-primary" style="width:100%;" onclick="closeModal()">Close</button>
+
+            <div class="inline-alert" id="fpAlert" role="alert"></div>
+
+            <!-- FORGOT STEP 1: REQUEST CODE -->
+            <div id="fpStep1">
+                <p style="margin-bottom: 18px;">Enter your registered admin email and we'll send a 6-digit password reset code.</p>
+                <div class="form-group">
+                    <label for="fpEmail">Registered Email</label>
+                    <input
+                        type="email"
+                        id="fpEmail"
+                        placeholder="admin@company.com"
+                        inputmode="email"
+                        autocapitalize="none"
+                        autocorrect="off"
+                        spellcheck="false"
+                    >
+                </div>
+                <button type="button" class="btn btn-primary" id="btnFpSend">
+                    <div class="spinner" id="spinFpSend"></div>
+                    <span id="textFpSend">Send Reset Code</span>
+                </button>
+            </div>
+
+            <!-- FORGOT STEP 2: ENTER OTP + NEW PASSWORD -->
+            <div id="fpStep2" style="display: none;">
+                <p style="margin-bottom: 16px;">Enter the 6-digit code sent to <span id="fpEmailDisplay" class="highlight"></span> and choose a new password.</p>
+                <div class="form-group">
+                    <label for="fpCode">6-Digit Reset Code</label>
+                    <input
+                        type="text"
+                        id="fpCode"
+                        placeholder="000000"
+                        maxlength="6"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        class="text-center tracking-widest text-2xl"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="fpNewPassword">New Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="fpNewPassword" placeholder="Min 6 characters" autocomplete="new-password">
+                        <button type="button" class="pw-toggle" data-target="fpNewPassword" aria-label="Toggle new password visibility">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="fpConfirmPassword">Confirm New Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="fpConfirmPassword" placeholder="Re-enter new password" autocomplete="new-password">
+                        <button type="button" class="pw-toggle" data-target="fpConfirmPassword" aria-label="Toggle confirm password visibility">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" id="btnFpReset">
+                    <div class="spinner" id="spinFpReset"></div>
+                    <span id="textFpReset">Reset Password</span>
+                </button>
+                <div class="otp-actions">
+                    <button type="button" class="link-btn muted" id="btnFpChangeEmail">&larr; Change Email</button>
+                    <button type="button" class="link-btn" id="btnFpResend">Resend Code</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <script src="register.js"></script>
-    <script>
-        function toggleTierInputs() {
-            const tier = document.querySelector('input[name="paymentTier"]:checked').value;
-            const managedInputs = document.getElementById('managedInputs');
-            const byoaInputs = document.getElementById('byoaInputs');
-            const tier1Label = document.getElementById('tier1Label');
-            const tier2Label = document.getElementById('tier2Label');
-
-            if (tier === 'managed') {
-                managedInputs.style.display = 'block';
-                byoaInputs.style.display = 'none';
-                tier1Label.style.background = '#F9FAFB';
-                tier2Label.style.background = '#FFF';
-            } else {
-                managedInputs.style.display = 'none';
-                byoaInputs.style.display = 'block';
-                tier1Label.style.background = '#FFF';
-                tier2Label.style.background = '#F9FAFB';
-            }
-        }
-    </script>
 </body>
 </html>

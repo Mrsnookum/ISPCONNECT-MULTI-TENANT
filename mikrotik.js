@@ -109,6 +109,23 @@ document.addEventListener("DOMContentLoaded", () => {
             .replace(/'/g, '&#39;');
     }
 
+    function isLiteBoardClient(r) {
+        if (!r) return false;
+        if (r.is_lite_board) return true;
+        const b = String(r.board_name || '').trim().toLowerCase();
+        return b === 'hap' || b.includes('rb941') || b.includes('941-2nd') || b.includes('hap lite') || b.includes('hap-lite');
+    }
+
+    function renderLiteBadge(r) {
+        if (r.lite_mode) {
+            return `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:0.68rem;font-weight:700;background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;vertical-align:middle;">Lite Mode</span>`;
+        }
+        if (isLiteBoardClient(r)) {
+            return `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:0.68rem;font-weight:700;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;vertical-align:middle;" title="Low-RAM RB941 detected — open Manage to enable Lite Mode">Lite Ready</span>`;
+        }
+        return '';
+    }
+
     function formatLogTime(isoStr) {
         if (!isoStr) return '--';
         try {
@@ -811,9 +828,9 @@ document.addEventListener("DOMContentLoaded", () => {
             tbody.innerHTML = filtered.map(r => `
                 <tr>
                     <td>${new Date(r.created_at).toLocaleDateString()}</td>
-                    <td><strong>${r.name || r.identity}</strong></td>
-                    <td>${r.identity}</td>
-                    <td>${r.ip_address || 'Unknown'}</td>
+                    <td><strong>${escapeHtml(r.name || r.identity)}</strong>${renderLiteBadge(r)}</td>
+                    <td>${escapeHtml(r.identity)}</td>
+                    <td>${escapeHtml(r.ip_address || 'Unknown')}</td>
                     <td>${renderHealthCell(r)}</td>
                     <td><span class="badge" style="padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; background: ${r.status === 'Online' ? 'var(--primary-light)' : '#FEE2E2'}; color: ${r.status === 'Online' ? 'var(--primary)' : '#EF4444'};">${r.status}</span></td>
                     <td style="text-align: right;"><button class="btn btn-sm action-btn btn-manage-router" data-id="${r.id}" style="padding: 4px 10px; border: 1px solid #E2E8F0; background: transparent; border-radius: 6px; cursor: pointer; color: var(--text-dark); font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='transparent'">Manage</button></td>
@@ -825,6 +842,141 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
         if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // --- LITE MODE (RB941) MANAGE MODAL SECTION ---
+    function renderManageLiteModeSection(r) {
+        const existing = document.getElementById('liteModeManageBox');
+        const showLite = Boolean(r && (r.lite_mode || isLiteBoardClient(r)));
+
+        if (!showLite) {
+            if (existing) existing.style.display = 'none';
+            return;
+        }
+
+        let box = existing;
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'liteModeManageBox';
+            const healthScriptBox = document.getElementById('healthScriptBox');
+            const anchorParent = healthScriptBox?.parentElement;
+            if (anchorParent && anchorParent.parentNode) {
+                anchorParent.parentNode.insertBefore(box, anchorParent.nextSibling);
+            } else {
+                const formEl = document.getElementById('formManageRouter');
+                if (formEl && formEl.parentNode) {
+                    formEl.parentNode.insertBefore(box, formEl);
+                } else {
+                    return;
+                }
+            }
+        }
+
+        box.style.display = 'block';
+        const isActive = Boolean(r.lite_mode);
+
+        if (isActive) {
+            box.style.cssText = 'display:block;margin:14px 0;padding:12px 14px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;';
+            box.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;color:#065F46;">
+                            <i data-lucide="zap" width="15" style="color:#059669;"></i>
+                            Lite Mode Active (RB941)
+                        </div>
+                        <div style="font-size:0.74rem;color:#047857;margin-top:2px;">
+                            Low-RAM &amp; CPU optimizations are locked in. Active sessions stay protected.
+                        </div>
+                    </div>
+                    <button type="button" id="btnGenerateLiteScript" style="padding:6px 11px;border-radius:8px;border:1px solid #6EE7B7;background:#FFFFFF;color:#047857;font-size:0.74rem;font-weight:600;cursor:pointer;">
+                        Get Script
+                    </button>
+                </div>
+                <div style="margin-top:8px;font-size:0.72rem;color:#047857;background:rgba(255,255,255,0.65);border-radius:8px;padding:7px 9px;line-height:1.4;">
+                    <strong>Tip:</strong> On RouterOS v7, an optional off-peak reboot (e.g. 3 AM) frees any previously cached RAM.
+                </div>
+                <div class="winbox-addr-row" id="liteScriptBox" style="display:none;margin-top:10px;align-items:flex-start;">
+                    <span id="liteScriptText" style="word-break:break-all;font-size:0.72rem;line-height:1.45;"></span>
+                    <button type="button" class="btn-copy" id="btnCopyLiteScript" style="padding:6px;" title="Copy Lite Mode Script">
+                        <i data-lucide="copy" width="14"></i>
+                    </button>
+                </div>
+            `;
+        } else {
+            box.style.cssText = 'display:block;margin:14px 0;padding:12px 14px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;';
+            box.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:190px;">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;color:#92400E;">
+                            <i data-lucide="cpu" width="15" style="color:#D97706;"></i>
+                            Low-RAM Router Detected (${escapeHtml(r.board_name || 'RB941')})
+                        </div>
+                        <div style="font-size:0.74rem;color:#B45309;margin-top:2px;line-height:1.4;">
+                            Switch to <strong>Lite Mode</strong> to cap DNS/log RAM and stop crashes—<strong>zero online customers dropped</strong>.
+                        </div>
+                    </div>
+                    <button type="button" id="btnGenerateLiteScript" style="padding:8px 13px;border-radius:8px;border:none;background:#D97706;color:#FFFFFF;font-size:0.76rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+                        Enable Lite Mode
+                    </button>
+                </div>
+                <div class="winbox-addr-row" id="liteScriptBox" style="display:none;margin-top:10px;align-items:flex-start;">
+                    <span id="liteScriptText" style="word-break:break-all;font-size:0.72rem;line-height:1.45;"></span>
+                    <button type="button" class="btn-copy" id="btnCopyLiteScript" style="padding:6px;" title="Copy Lite Mode Script">
+                        <i data-lucide="copy" width="14"></i>
+                    </button>
+                </div>
+                <div id="liteRebootTip" style="display:none;margin-top:8px;font-size:0.72rem;color:#92400E;background:rgba(255,255,255,0.75);border-radius:8px;padding:7px 9px;line-height:1.4;"></div>
+            `;
+        }
+
+        const genBtn = box.querySelector('#btnGenerateLiteScript');
+        const copyBtn = box.querySelector('#btnCopyLiteScript');
+
+        genBtn?.addEventListener('click', async () => {
+            if (!activeRouter) return;
+            const origLabel = genBtn.textContent;
+            genBtn.disabled = true;
+            genBtn.textContent = 'Loading...';
+            try {
+                const res = await fetch(`${API_BASE}/api/provision/routers/${encodeURIComponent(activeRouter.id)}/lite-optimize-script`, {
+                    headers: { 'Authorization': `Bearer ${ispToken}` }
+                });
+                if (checkAuthError(res)) return;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Failed to generate Lite Mode script');
+
+                const scriptTextEl = box.querySelector('#liteScriptText');
+                const scriptBoxEl = box.querySelector('#liteScriptBox');
+                const tipEl = box.querySelector('#liteRebootTip');
+
+                if (scriptTextEl) scriptTextEl.textContent = data.script || '';
+                if (scriptBoxEl) scriptBoxEl.style.display = 'flex';
+                if (tipEl) {
+                    const tipMsg = data.reboot_tip || 'Paste in WinBox Terminal (0 customers dropped). Optional off-peak reboot (e.g. 3 AM) frees cached RAM on RouterOS v7.';
+                    tipEl.innerHTML = `<strong>Next:</strong> Paste this in WinBox Terminal—your router will confirm <strong>Lite Mode Active</strong> on its next heartbeat (~60s). ${escapeHtml(tipMsg)}`;
+                    tipEl.style.display = 'block';
+                }
+
+                if (data.script && navigator.clipboard) {
+                    navigator.clipboard.writeText(data.script).catch(() => {});
+                }
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: box });
+                showToast('Lite Mode command copied — paste in WinBox Terminal (0 users dropped)');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                genBtn.disabled = false;
+                genBtn.textContent = origLabel;
+            }
+        });
+
+        copyBtn?.addEventListener('click', () => {
+            const script = box.querySelector('#liteScriptText')?.textContent || '';
+            if (!script) return;
+            navigator.clipboard.writeText(script).then(() => showToast('Lite Mode script copied!'));
+        });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons({ root: box });
     }
 
     // --- MANAGE ROUTER MODAL LOGIC ---
@@ -880,6 +1032,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const healthScriptBox = document.getElementById('healthScriptBox');
         if (healthScriptBox) healthScriptBox.style.display = 'none';
+
+        renderManageLiteModeSection(activeRouter);
 
         const syslogScriptBox = document.getElementById('syslogScriptBox');
         if (syslogScriptBox) syslogScriptBox.style.display = 'none';
@@ -1204,7 +1358,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (r.last_seen_at) {
                         const lastSeen = new Date(r.last_seen_at);
                         const diffMinutes = (now - lastSeen) / (1000 * 60);
-                        if (diffMinutes > 3) {
+                        const offlineGraceMins = (r.lite_mode || isLiteBoardClient(r)) ? 4 : 3;
+                        if (diffMinutes > offlineGraceMins) {
                             r.status = 'Offline';
                         }
                     }
@@ -1391,7 +1546,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- UNIVERSAL COPY BUTTON LOGIC ---
     document.querySelectorAll('.btn-copy').forEach(btn => {
-        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript' || btn.id === 'btnCopyHealthScript' || btn.id === 'btnCopySyslogScript' || btn.id === 'btnCopyAntiTetherScript' || btn.classList.contains('pr-copy-link-btn')) return;
+        if (btn.id === 'btnCopyWinbox' || btn.id === 'btnCopyPppoeScript' || btn.id === 'btnCopyHealthScript' || btn.id === 'btnCopySyslogScript' || btn.id === 'btnCopyAntiTetherScript' || btn.id === 'btnCopyLiteScript' || btn.classList.contains('pr-copy-link-btn')) return;
         btn.removeAttribute('onclick');
         btn.addEventListener('click', () => {
             let textToCopy = "";

@@ -137,6 +137,9 @@
             right: -80px;
             pointer-events: none;
         }
+        .brand-content {
+            animation: fadeIn 0.25s ease;
+        }
         .brand-pill {
             display: inline-flex;
             align-items: center;
@@ -768,7 +771,29 @@
 
             <!-- DESKTOP BRAND PANEL -->
             <aside class="brand-panel">
-                <div>
+                <!-- LOGIN PANEL CONTENT -->
+                <div id="panelLoginContent" class="brand-content">
+                    <div class="brand-pill">ISP Command Center</div>
+                    <h1>Your network at a glance.</h1>
+                    <p class="brand-desc">Monitor live MikroTik routers, track M-Pesa collections, and manage active hotspot &amp; PPPoE users in real time.</p>
+                    <ul class="brand-features">
+                        <li>
+                            <span class="brand-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><strong>Live Router Health &amp; Logs</strong> — track CPU, RAM, uptime &amp; Lite Mode across all sites</span>
+                        </li>
+                        <li>
+                            <span class="brand-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><strong>M-Pesa Revenue &amp; Approvals</strong> — review STK Push payouts &amp; clear manual confirmations</span>
+                        </li>
+                        <li>
+                            <span class="brand-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><strong>Vouchers, Sessions &amp; SMS</strong> — control active subscribers, plans &amp; customer alerts</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- REGISTER PANEL CONTENT -->
+                <div id="panelRegisterContent" class="brand-content" style="display: none;">
                     <div class="brand-pill">Automated Wi-Fi &amp; PPPoE Billing</div>
                     <h1>Run your ISP from anywhere.</h1>
                     <p class="brand-desc">Connect MikroTik routers in minutes, automate M-Pesa STK Push payments, and monitor live sessions right from your phone.</p>
@@ -787,6 +812,7 @@
                         </li>
                     </ul>
                 </div>
+
                 <div class="brand-footer">
                     <span>ISPConnect Cloud</span>
                     <span>Secure SSL &amp; JWT Auth</span>

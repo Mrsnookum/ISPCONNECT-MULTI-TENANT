@@ -141,13 +141,22 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (_) {}
     };
 
-    // --- VIEW CONTROLLER (LOGIN VS REGISTER + URL SYNC) ---
+    // --- VIEW CONTROLLER (LOGIN VS REGISTER + BRAND PANEL + URL SYNC) ---
     window.switchView = function (viewId) {
         const target = viewId === "register" ? "register" : "login";
-        document.getElementById("tabLogin").classList.toggle("active", target === "login");
-        document.getElementById("tabRegister").classList.toggle("active", target === "register");
-        document.getElementById("viewLogin").classList.toggle("active", target === "login");
-        document.getElementById("viewRegister").classList.toggle("active", target === "register");
+        const isLogin = target === "login";
+
+        document.getElementById("tabLogin").classList.toggle("active", isLogin);
+        document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+        document.getElementById("viewLogin").classList.toggle("active", isLogin);
+        document.getElementById("viewRegister").classList.toggle("active", !isLogin);
+
+        const loginPanel = document.getElementById("panelLoginContent");
+        const registerPanel = document.getElementById("panelRegisterContent");
+        if (loginPanel && registerPanel) {
+            loginPanel.style.display = isLogin ? "block" : "none";
+            registerPanel.style.display = isLogin ? "none" : "block";
+        }
 
         try {
             const url = new URL(window.location.href);
